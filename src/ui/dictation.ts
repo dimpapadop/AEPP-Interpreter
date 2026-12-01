@@ -9,6 +9,12 @@ import { esc } from './util';
 
 const CONSENT_KEY = 'aepp.dictation.consent';
 const LOG_MAX = 40;
+/** Φράσεις της ΓΛΩΣΣΑΣ/Ψευδογλώσσας για ευνοϊκή στάθμιση στον αναγνωριστή (όπου υποστηρίζεται). */
+const BIAS = ['βέλος', 'βελάκι', 'εκχώρηση', 'γράψε', 'διάβασε', 'εμφάνισε', 'αν', 'τότε', 'αλλιώς', 'αλλιώς αν', 'τέλος αν', 'για', 'από', 'μέχρι', 'με βήμα',
+  'τέλος επανάληψης', 'όσο', 'επανάλαβε', 'αρχή επανάληψης', 'μέχρις ότου', 'επίλεξε', 'περίπτωση', 'τέλος επιλογών', 'πρόγραμμα', 'τέλος προγράμματος', 'αλγόριθμος',
+  'μεταβλητές', 'σταθερές', 'ακέραιες', 'πραγματικές', 'λογικές', 'χαρακτήρες', 'αρχή', 'κάλεσε', 'διαδικασία', 'συνάρτηση', 'τέλος διαδικασίας', 'τέλος συνάρτησης',
+  'συν', 'πλην', 'επί', 'διά', 'ντιβ', 'μοντ', 'μικρότερο', 'μεγαλύτερο', 'ίσο με', 'διαφορετικό', 'και', 'ή', 'όχι', 'αληθής', 'ψευδής', 'θέση', 'αγκύλη', 'κλείνει αγκύλη',
+  'παρένθεση', 'κλείνει παρένθεση', 'εισαγωγικά', 'δεδομένα', 'αποτελέσματα', 'αντιμετάθεσε', 'νέα γραμμή', 'σβήσε τελευταία λέξη', 'αναίρεση'];
 
 export interface DictationCtx {
   editor: CodeEditor;
@@ -84,6 +90,7 @@ export class Dictation {
       safeSet(CONSENT_KEY, JSON.stringify({ v: CONSENT_VERSION, provider: this.provider.id, at: new Date().toISOString() }));
     }
     this.voice = emptyVoice();
+    this.speech.phrases = [...BIAS, ...this.context().names.slice(0, 120)];
     this.status('Μιλήστε — γράφω στη θέση του δρομέα.');
     this.speech.start();
   }
@@ -131,18 +138,19 @@ export class Dictation {
     el.className = `dict-status${error ? ' is-error' : ''}`;
   }
 
-  /** Ονόματα που υπάρχουν ήδη στον κώδικα (δεν «διορθώνονται» ποτέ σε εντολές). */
-  private known(): Set<string> {
-    const out = new Set<string>();
-    for (const m of this.ctx.editor.value.matchAll(/[\p{L}_][\p{L}\p{N}_]*/gu)) {
-      if (!KEYWORDS.has(normalizeWord(m[0]))) out.add(norm(m[0]));
-    }
-    return out;
+  /** Ονόματα που υπάρχουν ήδη στον κώδικα (δεν «διορθώνονται» ποτέ σε εντολές· η υπαγόρευση «κουμπώνει» πάνω τους). */
+  private context() {
+    const doc = this.ctx.editor.value.replace(/'[^'\n]*'|"[^"\n]*"|![^\n]*/g, ' ');
+    const names = new Set<string>();
+    for (const m of doc.matchAll(/[\p{L}_][\p{L}\p{N}_]*/gu)) if (!KEYWORDS.has(normalizeWord(m[0])) && !/^[ΑΤΗΣΕΛ]_[ΜΤΡ]?$|^(ΗΜ|ΣΥΝ|ΕΦ|ΛΟΓ|Ε)$/u.test(normalizeWord(m[0]))) names.add(m[0]);
+    const alg = /^\s*αλγ[οό]ριθμος\s+([\p{L}_][\p{L}\p{N}_]*)/imu.exec(this.ctx.editor.value)?.[1];
+    return { names: [...names], known: new Set([...names].map(norm)), algorithm: alg };
   }
+  private known(): Set<string> { return this.context().known; }
 
   private final(alts: { t: string; c: number }[]) {
     const known = this.known();
-    const best = pickBest(alts, known);
+    const best = pickBest(alts.map((a) => ({ ...a, t: a.t })), known);
     this.voice = applyUtterance(this.voice, best.t);
     this.interim = '';
     clearTimeout(this.timer);
@@ -157,14 +165,30 @@ export class Dictation {
   }
 
   /** Ξαναγράφει την περιοχή υπαγόρευσης από ό,τι ακούστηκε (+ ό,τι ακούγεται τώρα). */
-  private render(known = this.known()) {
+  private render(_known?: Set<string>) {
     const raw = this.voice.raw;
     const text = this.interim ? `${raw}${raw && !raw.endsWith('\n') ? ' ' : ''}${this.interim}` : raw;
     if (!text.trim() && !this.ctx.editor.dictActive) { this.showNotes([]); return undefined; }
-    const conv = convertDictation(text, { known });
+    const c = this.regionlessContext();
+    const conv = convertDictation(text, { known: c.known, names: c.names, algorithm: c.algorithm, speech: true });
     this.ctx.editor.dictApply(conv.lines, this.format);
     this.showNotes(this.interim ? [] : conv.notes);
     return conv;
+  }
+
+  /** Ονόματα του κώδικα ΕΚΤΟΣ της περιοχής που γράφεται τώρα (για να μην «κουμπώνει» η υπαγόρευση στον εαυτό της). */
+  private regionlessContext() {
+    const ed = this.ctx.editor;
+    const r = ed.dictRange;
+    if (!r) return this.context();
+    const v = ed.value;
+    const saved = v;
+    const without = v.slice(0, r.from) + v.slice(r.to);
+    const doc = without.replace(/'[^'\n]*'|"[^"\n]*"|![^\n]*/g, ' ');
+    const names = new Set<string>();
+    for (const m of doc.matchAll(/[\p{L}_][\p{L}\p{N}_]*/gu)) if (!KEYWORDS.has(normalizeWord(m[0]))) names.add(m[0]);
+    const alg = /^\s*αλγ[οό]ριθμος\s+([\p{L}_][\p{L}\p{N}_]*)/imu.exec(saved)?.[1];
+    return { names: [...names], known: new Set([...names].map(norm)), algorithm: alg };
   }
 
   /** Η περιοχή «κλειδώνει» (έγινε κανονικός κώδικας)· η επόμενη φράση γράφεται στη νέα θέση του δρομέα. */
@@ -190,7 +214,8 @@ export class Dictation {
     const to = sel.empty ? v.state.doc.lineAt(sel.head).to : sel.to;
     const text = v.state.sliceDoc(from, to);
     if (!text.trim()) { this.status('Η γραμμή είναι κενή.', true); return; }
-    const conv = convertDictation(text, { known: this.known() });
+    const c = this.context();
+    const conv = convertDictation(text, { known: c.known, names: c.names, algorithm: c.algorithm });
     if (!conv.lines.length) return;
     this.ctx.editor.replaceWithLines(from, to, conv.lines, this.format);
     this.$('dict-strip').hidden = false;

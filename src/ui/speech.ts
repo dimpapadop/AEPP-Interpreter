@@ -6,8 +6,9 @@ interface SRInstance {
   lang: string; continuous: boolean; interimResults: boolean; maxAlternatives: number;
   onresult: ((e: SREvent) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null; onstart: (() => void) | null;
   start(): void; stop(): void; abort(): void;
+  processLocally?: boolean; phrases?: unknown;
 }
-type SRCtor = new () => SRInstance;
+type SRCtor = (new () => SRInstance) & { available?: (o: { langs: string[]; processLocally: boolean }) => Promise<string> };
 
 const ctor = (): SRCtor | undefined => {
   const w = window as unknown as { SpeechRecognition?: SRCtor; webkitSpeechRecognition?: SRCtor };
@@ -49,6 +50,14 @@ export class SpeechSession {
   private next = 0;
   private starts: number[] = [];
   private idle?: ReturnType<typeof setTimeout>;
+  /** Φράσεις για ευνοϊκή στάθμιση (contextual biasing), όπου το υποστηρίζει ο browser. */
+  phrases: string[] = [];
+  private biasOk = true;
+  private local = false;
+  private lastFinal = '';
+  private readonly android = /Android/i.test(navigator.userAgent);
+  /** Αληθές όταν η αναγνώριση γίνεται στη συσκευή (χωρίς αποστολή ήχου). */
+  get onDevice() { return this.local; }
   constructor(private readonly h: SpeechHandlers, private readonly lang = 'el-GR') {}
 
   get listening() { return this.wanted; }
@@ -60,8 +69,12 @@ export class SpeechSession {
     if (!C) { this.h.onError('unsupported'); return; }
     this.wanted = true;
     this.starts = [];
-    this.begin(C);
     this.h.onState(true);
+    // Αν ο browser έχει ήδη εγκατεστημένο μοντέλο ελληνικών στη συσκευή, η αναγνώριση γίνεται τοπικά.
+    const avail = C.available?.({ langs: [this.lang], processLocally: true });
+    if (avail && typeof avail.then === 'function') {
+      avail.then((a) => { this.local = a === 'available'; }, () => { this.local = false; }).finally(() => { if (this.wanted) this.begin(C); });
+    } else this.begin(C);
   }
 
   private begin(C: SRCtor) {
@@ -74,7 +87,13 @@ export class SpeechSession {
     r.continuous = true;
     r.interimResults = true;
     r.maxAlternatives = 5;
+    if (this.local) r.processLocally = true;
+    const W = window as unknown as { SpeechRecognitionPhrase?: new (p: string, boost: number) => unknown };
+    if (this.biasOk && W.SpeechRecognitionPhrase && this.phrases.length) {
+      try { r.phrases = this.phrases.slice(0, 200).map((p) => new W.SpeechRecognitionPhrase!(p, 3)); } catch { this.biasOk = false; }
+    }
     this.next = 0;
+    this.lastFinal = '';
     r.onresult = (e) => {
       this.bump();
       let interim = '';
@@ -85,7 +104,14 @@ export class SpeechSession {
             this.next = i + 1;
             const alts: { t: string; c: number }[] = [];
             for (let j = 0; j < (res.length ?? 1); j++) { const a = res[j]; if (a?.transcript?.trim()) alts.push({ t: a.transcript.trim(), c: a.confidence ?? 0 }); }
-            if (alts.length) this.h.onFinal(alts);
+            // Android: κάθε τελικό αποτέλεσμα μπορεί να περιέχει ξανά όλο το προηγούμενο κείμενο
+            const full = alts[0]?.t ?? '';
+            if (this.android && this.lastFinal && full.length > this.lastFinal.length && full.startsWith(this.lastFinal)) {
+              for (const a of alts) if (a.t.startsWith(this.lastFinal)) a.t = a.t.slice(this.lastFinal.length).trim();
+            }
+            if (full) this.lastFinal = full;
+            const clean = alts.filter((a) => a.t);
+            if (clean.length) this.h.onFinal(clean);
           }
         } else interim += res[0].transcript;
       }
@@ -93,6 +119,8 @@ export class SpeechSession {
     };
     r.onerror = (e) => {
       if (e.error === 'no-speech' || e.error === 'aborted') return;
+      if (e.error === 'phrases-not-supported') { this.biasOk = false; return; } // συνεχίζει χωρίς στάθμιση (επανεκκίνηση στο onend)
+      if (this.local && (e.error === 'language-not-supported' || e.error === 'service-not-allowed')) { this.local = false; return; }
       this.fail(e.error);
     };
     r.onend = () => {

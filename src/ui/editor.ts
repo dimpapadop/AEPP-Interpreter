@@ -275,6 +275,8 @@ export class CodeEditor {
   }
 
   get dictActive(): boolean { return !!this.view.state.field(dictField).region; }
+  /** Τρέχουσα περιοχή υπαγόρευσης (για να εξαιρείται από τα «γνωστά» ονόματα). */
+  get dictRange(): { from: number; to: number } | null { const r = this.view.state.field(dictField).region; return r ? { from: r.start, to: r.end } : null; }
 
   /** Γράφει (ή ξαναγράφει) τις γραμμές της υπαγόρευσης στην περιοχή του δρομέα, με εσοχές από τον γύρω κώδικα. */
   dictApply(lines: string[], format: boolean) {

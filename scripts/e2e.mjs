@@ -633,6 +633,14 @@ const FAKE_SR = () => {
     await say('τέλος επαναλήψεις');
     assert((await ed()) === 'ΓΡΑΨΕ α\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ', JSON.stringify(await ed()));
   });
+  await check('υπαγόρευση: εκχώρηση με «βελάκι», «βάλε … στο …», «εκχώρηση» και «κούμπωμα» στα ονόματα του κώδικα', async () => {
+    await page.click('#btn-dictate'); await setCode(page, 'ΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: S, i, μέσος_όρος\nΑΡΧΗ\n'); await page.evaluate(() => { const v = window.aepp.editor.view; v.dispatch({ selection: { anchor: v.state.doc.length } }); }); await page.click('#btn-dictate');
+    await say('Σ βελάκι μηδέν.');
+    await say('βάλε στο ι την τιμή ένα');
+    await say('μέσος όρος εκχώρηση Σ διά ι');
+    const c = await ed();
+    assert(c.endsWith('ΑΡΧΗ\n  S ← 0\n  i ← 1\n  μέσος_όρος ← S / i'), JSON.stringify(c));
+  });
   await check('υπαγόρευση: ονόματα που υπάρχουν ήδη στον κώδικα δεν γίνονται εντολές', async () => {
     await page.click('#btn-dictate'); await setCode(page, 'γραψαι ← 1'); await cursorAt(10); await page.click('#btn-dictate');
     await say('γράψε γραψαι');

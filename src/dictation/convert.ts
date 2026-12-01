@@ -1,4 +1,4 @@
-import { FILLERS, GREEK_LETTERS, KEYWORD_WORDS, LATIN_LETTERS, rulesFor, rulesForPhon, SINGLE_RULES, type MarkName, type Out } from './lexicon';
+import { FILLERS, GREEK_LETTERS, KEYWORD_WORDS, LATIN_COMMON, LATIN_LETTERS, rulesFor, rulesForPhon, SINGLE_RULES, type MarkName, type Out } from './lexicon';
 import { isNumberWord, parseNumberWords } from './numbers';
 import { KEYWORDS, normalizeWord } from '../engine/lexer';
 import { phon } from './phonetic';
@@ -31,15 +31,21 @@ export interface Conversion { tokens: Tok[]; lines: string[]; notes: Note[] }
 export interface ConvertOptions {
   /** Κανονικοποιημένα ονόματα που υπάρχουν ήδη στον κώδικα — δεν «διορθώνονται» ποτέ προς λέξη-κλειδί. */
   known?: Set<string>;
+  /** Τα ονόματα (όπως γράφτηκαν) που υπάρχουν ήδη στον κώδικα — η υπαγόρευση «κουμπώνει» πάνω τους (π.χ. «ι» → i, «μέσος όρος» → μέσος_όρος). */
+  names?: string[];
+  /** Κείμενο από αναγνώριση ομιλίας: τα σημεία στίξης που προσθέτει ο αναγνωριστής αγνοούνται. */
+  speech?: boolean;
+  /** Όνομα του ΑΛΓΟΡΙΘΜΟΥ του εγγράφου (για το «τέλος αλγορίθμου»). */
+  algorithm?: string;
 }
 
 const LS = new Set([
   'ΠΡΟΓΡΑΜΜΑ', 'ΑΛΓΟΡΙΘΜΟΣ', 'ΤΕΛΟΣ', 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ', 'ΤΕΛΟΣ_ΑΝ', 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ', 'ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ', 'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ', 'ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ',
   'ΣΤΑΘΕΡΕΣ', 'ΜΕΤΑΒΛΗΤΕΣ', 'ΑΡΧΗ', 'ΑΝ', 'ΑΛΛΙΩΣ', 'ΑΛΛΙΩΣ_ΑΝ', 'ΓΙΑ', 'ΟΣΟ', 'ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ', 'ΜΕΧΡΙΣ_ΟΤΟΥ', 'ΕΠΙΛΕΞΕ', 'ΠΕΡΙΠΤΩΣΗ',
-  'ΔΙΑΒΑΣΕ', 'ΓΡΑΨΕ', 'ΕΜΦΑΝΙΣΕ', 'ΕΚΤΥΠΩΣΕ', 'ΚΑΛΕΣΕ', 'ΔΙΑΔΙΚΑΣΙΑ', 'ΣΥΝΑΡΤΗΣΗ', 'ΑΝΤΙΜΕΤΑΘΕΣΕ', 'ΑΚΕΡΑΙΕΣ', 'ΠΡΑΓΜΑΤΙΚΕΣ', 'ΛΟΓΙΚΕΣ', 'ΧΑΡΑΚΤΗΡΕΣ',
+  'ΔΙΑΒΑΣΕ', 'ΓΡΑΨΕ', 'ΕΜΦΑΝΙΣΕ', 'ΕΚΤΥΠΩΣΕ', 'ΚΑΛΕΣΕ', 'ΔΙΑΔΙΚΑΣΙΑ', 'ΣΥΝΑΡΤΗΣΗ', 'ΑΝΤΙΜΕΤΑΘΕΣΕ', 'ΑΚΕΡΑΙΕΣ', 'ΠΡΑΓΜΑΤΙΚΕΣ', 'ΛΟΓΙΚΕΣ', 'ΧΑΡΑΚΤΗΡΕΣ', 'ΔΕΔΟΜΕΝΑ', 'ΑΠΟΤΕΛΕΣΜΑΤΑ',
 ]);
 const DECL = new Set(['ΑΚΕΡΑΙΕΣ', 'ΠΡΑΓΜΑΤΙΚΕΣ', 'ΛΟΓΙΚΕΣ', 'ΧΑΡΑΚΤΗΡΕΣ']);
-const LISTKW = new Set(['ΔΙΑΒΑΣΕ', 'ΓΡΑΨΕ', 'ΕΜΦΑΝΙΣΕ', 'ΕΚΤΥΠΩΣΕ', 'ΚΑΛΕΣΕ', 'ΑΝΤΙΜΕΤΑΘΕΣΕ', ...DECL]);
+const LISTKW = new Set(['ΔΙΑΒΑΣΕ', 'ΓΡΑΨΕ', 'ΕΜΦΑΝΙΣΕ', 'ΕΚΤΥΠΩΣΕ', 'ΚΑΛΕΣΕ', 'ΑΝΤΙΜΕΤΑΘΕΣΕ', 'ΔΕΔΟΜΕΝΑ', 'ΑΠΟΤΕΛΕΣΜΑΤΑ', ...DECL]);
 const CMP = new Set(['<', '<=', '>', '>=', '<>', '=']);
 const AFTER_CMP = new Set(['απο', 'του', 'της', 'με', 'προς', 'των']);
 const END_AFTER = new Set(['ΤΟΤΕ', 'ΑΡΧΗ', 'ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ', 'ΤΕΛΟΣ_ΑΝ', 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ', 'ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ', 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ', 'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ', 'ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ', 'ΑΛΛΙΩΣ', 'ΣΤΑΘΕΡΕΣ', 'ΜΕΤΑΒΛΗΤΕΣ']);
@@ -77,7 +83,7 @@ function pushOut(out: Tok[], o: Out, src: string, ruleFirst: string) {
   }
 }
 
-function stageA(raws: Raw[], notes: Note[], known: Set<string>): Tok[] {
+function stageA(raws: Raw[], notes: Note[], known: Set<string>, speech = false): Tok[] {
   const out: Tok[] = [];
   const words = raws.map((r) => (r.t === 'word' ? r.n : '\u0000'));
   let i = 0;
@@ -86,8 +92,10 @@ function stageA(raws: Raw[], notes: Note[], known: Set<string>): Tok[] {
     if (r.t === 'nl') { out.push({ k: 'nl', v: '', src: '' }); i++; continue; }
     if (r.t === 'str') { out.push({ k: 'str', v: quoteStr(r.raw), src: r.raw }); i++; continue; }
     if (r.t === 'num') { out.push({ k: 'num', v: r.raw, src: r.n, ...(r.n.includes(',') ? { flag: 'info' as const, note: `«${r.n}» → ${r.raw} (δεκαδικός με τελεία)` } : {}) }); i++; continue; }
-    if (r.t === 'sym') { out.push(op(sym(r.raw), r.raw)); i++; continue; }
-    if (FILLERS.has(r.n)) { i++; continue; }
+    if (r.t === 'sym') {
+      if (speech && (r.raw === ',' || r.raw === ':')) { i++; continue; } // στίξη του αναγνωριστή, όχι κώδικας
+      out.push(op(sym(r.raw), r.raw)); i++; continue;
+    }
     if (r.n === 'η') {
       if (r.raw === 'ή' || r.raw === 'Ή') out.push({ k: 'op', v: 'Ή', src: r.raw });
       else out.push({ k: 'id', v: r.raw, src: r.raw, amb: 'eta' });
@@ -156,6 +164,7 @@ function stageA(raws: Raw[], notes: Note[], known: Set<string>): Tok[] {
         continue;
       }
     }
+    if (FILLERS.has(r.n)) { i++; continue; }
     const nw = isNumberWord(r.n) ? parseNumberWords(words, i) : undefined;
     if (nw) { out.push({ k: 'num', v: String(nw.value), src: raws.slice(i, i + nw.len).map((x) => x.raw).join(' '), sp: true }); i += nw.len; continue; }
     const up = normalizeWord(r.raw);
@@ -166,8 +175,161 @@ function stageA(raws: Raw[], notes: Note[], known: Set<string>): Tok[] {
   return out;
 }
 
+// ---------- Βοηθητικά σταδίου Β ----------
+const LETTER_CLASS: Record<string, string> = {};
+for (const [cls, chars] of Object.entries({ a: 'αa', v: 'βbv', g: 'γg', d: 'δd', e: 'εe', z: 'ζz', i: 'ηιiυy', th: 'θ', k: 'κk', l: 'λl', m: 'μm', n: 'νn', ks: 'ξ', o: 'οωo', p: 'πp', r: 'ρr', s: 'σςs', t: 'τt', f: 'φf', x: 'χxh', ps: 'ψ', j: 'j', c: 'c', q: 'q', w: 'w' })) {
+  for (const ch of chars) LETTER_CLASS[ch] = cls;
+}
+const nameKey = (s: string) => (s.length === 1 ? `#${LETTER_CLASS[norm(s)] ?? norm(s)}` : phon(s.replace(/_/g, ' ')).replace(/ /g, '_'));
+
+/** Αντιστοιχίζει ονόματα (και διαδοχικές λέξεις) σε ονόματα που υπάρχουν ήδη στον κώδικα, αν η αντιστοίχιση είναι μοναδική. */
+function snapKnown(t: Tok[], names: string[]): Tok[] {
+  const byKey = new Map<string, Set<string>>();
+  for (const n of names) {
+    const k = nameKey(n);
+    (byKey.get(k) ?? byKey.set(k, new Set()).get(k)!).add(n);
+  }
+  const exact = new Set(names);
+  const uniq = (k: string) => { const s = byKey.get(k); return s && s.size === 1 ? [...s][0] : undefined; };
+  const out: Tok[] = [];
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    if (x.k !== 'id' || x.amb) { out.push(x); continue; }
+    let done = false;
+    for (const n of [3, 2]) {
+      const run = t.slice(i, i + n);
+      if (run.length === n && run.every((y) => y.k === 'id' && !y.amb)) {
+        const name = uniq(nameKey(run.map((y) => y.v).join('_')));
+        if (name) { out.push({ k: 'id', v: name, src: run.map((y) => y.src).join(' '), flag: 'info', note: `«${run.map((y) => y.src).join(' ')}» → ${name}` }); i += n - 1; done = true; break; }
+      }
+    }
+    if (done) continue;
+    if (exact.has(x.v)) { out.push(x); continue; }
+    const name = uniq(nameKey(x.v));
+    if (name && name !== x.v) { out.push({ ...x, v: name, flag: x.flag ?? 'info', note: `«${x.src}» → ${name} (όνομα του κώδικα)` }); continue; }
+    out.push(x);
+  }
+  return out;
+}
+
+/** Τέλος της ομάδας αγκυλών που ξεκινά στο `a` ('[') ή -1. */
+function groupEnd(t: Tok[], a: number): number {
+  let d = 0;
+  for (let e = a; e < t.length; e++) {
+    if (t[e].k === 'op' && t[e].v === '[') d++;
+    else if (t[e].k === 'op' && t[e].v === ']') { d--; if (!d) return e; }
+    else if (t[e].k === 'nl' || (t[e].k === 'kw' && LS.has(t[e].v))) return -1;
+  }
+  return -1;
+}
+
+function autoCloseBrackets(t: Tok[]): Tok[] {
+  const out = [...t];
+  for (let i = 0; i < out.length; i++) {
+    const x = out[i];
+    if (!(x.k === 'op' && x.v === '[' && norm(x.src) === 'αγκυλη' && out[i - 1]?.k === 'id')) continue;
+    if (groupEnd(out, i) >= 0) continue;
+    let e = i + 1;
+    const atom = () => {
+      if (!(out[e]?.k === 'id' || out[e]?.k === 'num')) return false;
+      e++;
+      // «± αριθμός» ανήκει στον δείκτη μόνο αν ακολουθεί εκχώρηση (στόχος, π.χ. Α[j - 1] ←)
+      if (out[e]?.k === 'op' && (out[e].v === '+' || out[e].v === '-') && out[e + 1]?.k === 'num' && out[e + 2]?.k === 'op' && out[e + 2].v === '←') e += 2;
+      return true;
+    };
+    if (!atom()) continue;
+    if (out[e]?.k === 'op' && out[e].v === ',' && (out[e + 1]?.k === 'id' || out[e + 1]?.k === 'num')) { e++; atom(); }
+    out.splice(e, 0, { k: 'op', v: ']', src: '' });
+  }
+  return out;
+}
+
+const PREP = new Set(['στο', 'στη', 'στην', 'στον', 'σε', 'στα', 'στις'].map(norm));
+/** Τέλος απλής μεταβλητής ή στοιχείου πίνακα που ξεκινά στο `a` (αποκλειστικό) ή -1. */
+function lvalueEnd(t: Tok[], a: number): number {
+  if (t[a]?.k !== 'id') return -1;
+  if (t[a + 1]?.k === 'op' && t[a + 1].v === '[') { const e = groupEnd(t, a + 1); return e < 0 ? -1 : e + 1; }
+  return a + 1;
+}
+function putAssign(t: Tok[]): Tok[] {
+  const out: Tok[] = [];
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    if (!(x.k === 'mark' && x.mark === 'put')) { out.push(x); continue; }
+    let e = i + 1;
+    while (e < t.length && !(t[e].k === 'nl' || (t[e].k === 'kw' && LS.has(t[e].v)) || (t[e].k === 'mark' && t[e].mark === 'put') || (e > i + 1 && isAssignStart(t, e)))) e++;
+    const S = t.slice(i + 1, e);
+    const isPrep = (y?: Tok) => !!y && y.k === 'id' && PREP.has(norm(y.src));
+    const isValueWord = (y?: Tok) => !!y && y.k === 'id' && ['τιμη', 'τιμη το', 'αριθμο'].includes(norm(y.src));
+    let X: Tok[] | undefined, Y: Tok[] | undefined;
+    if (isPrep(S[0])) {
+      const xe = lvalueEnd(S, 1);
+      if (xe > 0) { X = S.slice(1, xe); Y = S.slice(xe); }
+    } else {
+      for (let p = S.length - 2; p >= 1; p--) {
+        if (isPrep(S[p]) && lvalueEnd(S, p + 1) === S.length) { Y = S.slice(0, p); X = S.slice(p + 1); break; }
+      }
+      if (!X) {
+        const xe = lvalueEnd(S, 0);
+        if (xe > 0) { X = S.slice(0, xe); Y = S.slice(xe); if (Y[0]?.k === 'op' && (Y[0].v === '=' || Y[0].v === '←')) Y = Y.slice(1); }
+      }
+    }
+    while (Y && (isValueWord(Y[0]) || (Y[0]?.k === 'id' && norm(Y[0].src) === 'με'))) Y = Y.slice(1);
+    if (!X || !Y || !Y.length) { out.push({ k: 'id', v: x.src, src: x.src, flag: 'check', note: `Δεν κατάλαβα το «${x.src} …»· πείτε π.χ. «βάλε στο σ το μηδέν» ή «σ βέλος μηδέν».` }); continue; }
+    X[0] = { ...X[0], flag: 'info', note: `«${x.src} …» → εκχώρηση ${X.map((y) => y.v).join('')} ← …` };
+    out.push(...X, { k: 'op', v: '←', src: x.src }, ...Y);
+    i = e - 1;
+  }
+  return out;
+}
+
+function dataLists(t: Tok[]): Tok[] {
+  const out: Tok[] = [];
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    out.push(x);
+    if (!(x.k === 'kw' && (x.v === 'ΔΕΔΟΜΕΝΑ' || x.v === 'ΑΠΟΤΕΛΕΣΜΑΤΑ'))) continue;
+    if (t[i + 1]?.k === 'op' && t[i + 1].v === '/') continue; // γράφτηκε ήδη με //
+    let e = i + 1;
+    while (e < t.length && !(t[e].k === 'nl' || (t[e].k === 'kw' && LS.has(t[e].v)) || isAssignStart(t, e))) e++;
+    out.push({ k: 'op', v: '//', src: '' }, ...t.slice(i + 1, e), { k: 'op', v: '//', src: '' });
+    i = e - 1;
+  }
+  return out;
+}
+
+const BOUNDARY_KW = new Set([...END_AFTER, 'ΕΠΑΝΑΛΑΒΕ']);
+/** «στο σ εκχωρείται η τιμή 0» → σ ← 0 (η πρόθεση πριν από τον στόχο παραλείπεται). */
+function dropPrep(t: Tok[]): Tok[] {
+  const out = [...t];
+  for (let i = 0; i < out.length; i++) {
+    const x = out[i];
+    if (!(x.k === 'id' && PREP.has(norm(x.src)))) continue;
+    const e = lvalueEnd(out, i + 1);
+    if (e > 0 && out[e]?.k === 'op' && out[e].v === '←') { out.splice(i, 1); }
+  }
+  return out;
+}
+function joinTargets(t: Tok[]): Tok[] {
+  const out = [...t];
+  for (let i = 0; i < out.length; i++) {
+    if (!(out[i].k === 'op' && out[i].v === '←')) continue;
+    let s = i;
+    while (s > 0 && out[s - 1].k === 'id' && !out[s - 1].amb) s--;
+    const n = i - s;
+    if (n < 2 || n > 3) continue;
+    const before = out[s - 1];
+    const boundary = !before || before.k === 'nl' || (before.k === 'kw' && BOUNDARY_KW.has(before.v)) || isOpEnd(before);
+    if (!boundary || out.slice(s, i).some((y) => y.v.length < 3)) continue;
+    const name = out.slice(s, i).map((y) => y.v).join('_');
+    out.splice(s, n, { k: 'id', v: name, src: out.slice(s, i).map((y) => y.src).join(' '), flag: 'info', note: `όνομα «${name}»` });
+    i = s + 1;
+  }
+  return out;
+}
+
 // ---------- Στάδιο Β: διορθώσεις επιπέδου έκφρασης ----------
-function stageB(toks: Tok[], notes: Note[]): Tok[] {
+function stageB(toks: Tok[], notes: Note[], opts: ConvertOptions = {}): Tok[] {
   let t = toks;
 
   // Β1. Γράμματα: «λατινικό <όνομα>» και ονόματα ελληνικών γραμμάτων
@@ -182,6 +344,17 @@ function stageB(toks: Tok[], notes: Note[]): Tok[] {
         if (letter) { b1.push({ k: 'id', v: letter, src: `${x.src} ${nx.src}`, flag: 'info', note: `«${x.src} ${nx.src}» → ${letter}` }); i++; continue; }
         notes.push({ level: 'check', text: `Δεν αναγνωρίστηκε λατινικό γράμμα για «${nx.src}»· γράψτε το χειροκίνητα.` });
       }
+      continue;
+    }
+    const prevB = b1[b1.length - 1];
+    const namePos = !isOpEnd(prevB) && !(prevB?.k === 'mark' && prevB.mark === 'put');
+    if (x.k === 'id' && !x.amb && namePos && norm(x.src) in LATIN_COMMON) {
+      const l = LATIN_COMMON[norm(x.src)];
+      b1.push({ ...x, v: l, flag: 'info', note: `«${x.src}» → ${l}` });
+      continue;
+    }
+    if (x.k === 'id' && !x.amb && namePos && norm(x.src) === 'σε' && (t[i + 1]?.k === 'op' && (t[i + 1].v === '←' || CMP.has(t[i + 1].v) || ['+', '-', '*', '/'].includes(t[i + 1].v)) || !t[i + 1] || t[i + 1].k === 'nl' || (t[i + 1].k === 'kw' && LS.has(t[i + 1].v)))) {
+      b1.push({ ...x, v: 'σ', flag: 'check', note: '«σε» → σ (όνομα μεταβλητής)' });
       continue;
     }
     if (x.k === 'id' && !x.amb && x.src.length > 1 && norm(x.src) in GREEK_LETTERS) {
@@ -206,6 +379,9 @@ function stageB(toks: Tok[], notes: Note[]): Tok[] {
     b2.push(x);
   }
   t = b2;
+
+  // Β2β. «Κούμπωμα» σε ονόματα που υπάρχουν ήδη στον κώδικα
+  if (opts.names?.length) t = snapKnown(t, opts.names);
 
   // Β3. Δεκαδικοί
   const b3: Tok[] = [];
@@ -233,7 +409,7 @@ function stageB(toks: Tok[], notes: Note[]): Tok[] {
     }
     b3.push(x);
   }
-  t = b3;
+  t = b3.map((x) => (x.k === 'mark' && (x.mark === 'dot' || x.mark === 'decimal') ? { k: 'nl', v: '', src: x.src } : x));
 
   // Β4. Αμφίσημες λέξεις (ή/η, υπόλοιπο, φορές)
   const b4: Tok[] = [];
@@ -256,6 +432,19 @@ function stageB(toks: Tok[], notes: Note[]): Tok[] {
 
   // Β5. Μοναδιαίο πρόσημο
   t.forEach((x, i) => { if (x.k === 'op' && x.v === '-' && !isOpEnd(t[i - 1])) x.u = true; });
+
+  // Β5β. «βήμα» μόνο του: ΜΕ_ΒΗΜΑ μέσα σε ΓΙΑ … ΜΕΧΡΙ …, αλλιώς όνομα
+  t = t.map((x, i) => {
+    if (!(x.k === 'mark' && x.mark === 'step')) return x;
+    let hasTo = false;
+    for (let j = i - 1; j >= 0; j--) {
+      const y = t[j];
+      if (y.k === 'nl') break;
+      if (y.k === 'kw' && y.v === 'ΜΕΧΡΙ') hasTo = true;
+      if (y.k === 'kw' && LS.has(y.v)) return y.v === 'ΓΙΑ' && hasTo ? { k: 'kw', v: 'ΜΕ_ΒΗΜΑ', src: x.src } : { k: 'id', v: x.src, src: x.src };
+    }
+    return { k: 'id', v: x.src, src: x.src };
+  });
 
   // Β6. Πίνακες: «πίνακας Α 10 θέσεων», «Α θέση ι», «Π γραμμή ι στήλη ζ»
   const atomEnd = (a: number): number => {
@@ -299,6 +488,9 @@ function stageB(toks: Tok[], notes: Note[]): Tok[] {
   }
   t = b6;
 
+  // Β6β. «Α αγκύλη i» χωρίς «κλείνει αγκύλη» → Α[i]
+  t = autoCloseBrackets(t);
+
   // Β7. «τετραγωνική ρίζα του χ» → Τ_Ρ(χ)
   const b7: Tok[] = [];
   for (let i = 0; i < t.length; i++) {
@@ -338,6 +530,16 @@ function stageB(toks: Tok[], notes: Note[]): Tok[] {
     b8.push(x);
   }
   t = b8;
+
+  // Β8β. «βάλε στο Χ (την τιμή) Υ» / «βάλε Υ στο Χ» → Χ ← Υ
+  t = putAssign(t);
+
+  // Β8γ. ΔΕΔΟΜΕΝΑ // α, β // και ΑΠΟΤΕΛΕΣΜΑΤΑ // … //
+  t = dataLists(t);
+
+  // Β8δ. Όνομα πολλών λέξεων πριν από «←» (π.χ. «μέσος όρος βέλος …») → μέσος_όρος
+  t = dropPrep(t);
+  t = joinTargets(t);
 
   // Β9. Δηλώσεις: ΑΚΕΡΑΙΕΣ: α, β, Π[3, 4]
   const b9: Tok[] = [];
@@ -397,7 +599,8 @@ function isAssignStart(t: Tok[], p: number): boolean {
 }
 
 // ---------- Στάδιο Γ: διαχωρισμός σε γραμμές ----------
-function stageC(toks: Tok[]): Tok[][] {
+function stageC(toks: Tok[], algorithm?: string): Tok[][] {
+  let algName = algorithm;
   const lines: Tok[][] = [];
   let cur: Tok[] = [];
   const flush = () => { if (cur.length) lines.push(cur); cur = []; };
@@ -425,11 +628,19 @@ function stageC(toks: Tok[]): Tok[][] {
     // ΤΕΛΟΣ <όνομα>, ΠΡΟΓΡΑΜΜΑ <όνομα>, ΑΛΓΟΡΙΘΜΟΣ <όνομα>
     if (x.k === 'kw' && (x.v === 'ΤΕΛΟΣ' || x.v === 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ' || x.v === 'ΠΡΟΓΡΑΜΜΑ' || x.v === 'ΑΛΓΟΡΙΘΜΟΣ')) {
       const nx = toks[i + 1];
-      if (nx?.k === 'id' && !isAssignStart(toks, i + 1)) { cur.push(nx); i++; }
+      if (nx?.k === 'id' && !isAssignStart(toks, i + 1)) { cur.push(nx); i++; if (x.v === 'ΑΛΓΟΡΙΘΜΟΣ') algName = nx.v; }
+      else if (x.v === 'ΤΕΛΟΣ' && algName) cur.push({ k: 'id', v: algName, src: '', flag: 'info', note: `«τέλος» → ΤΕΛΟΣ ${algName} (όνομα του αλγορίθμου)` });
       flush();
     }
   }
   flush();
+  // Συμπλήρωση ΤΟΤΕ / ΕΠΑΝΑΛΑΒΕ όταν η κεφαλίδα έχει ολοκληρωθεί (ακολουθεί άλλη εντολή) αλλά η λέξη δεν ειπώθηκε.
+  lines.forEach((l, li) => {
+    if (li === lines.length - 1 || l.length < 2) return;
+    const f = l[0], last = l[l.length - 1];
+    const need = f.k === 'kw' && (f.v === 'ΑΝ' || f.v === 'ΑΛΛΙΩΣ_ΑΝ') ? 'ΤΟΤΕ' : f.k === 'kw' && f.v === 'ΟΣΟ' ? 'ΕΠΑΝΑΛΑΒΕ' : '';
+    if (need && !(last.k === 'kw' && last.v === need)) l.push({ k: 'kw', v: need, src: '', flag: 'check', note: `Προστέθηκε «${need}» στο τέλος της γραμμής ${li + 1} (δεν ειπώθηκε).` });
+  });
   return lines;
 }
 
@@ -458,6 +669,7 @@ const CLOSERS = new Set(Object.values(OPEN));
 function review(lines: Tok[][], toks: Tok[], notes: Note[], known: Set<string>) {
   // σημειώσεις για tokens με επισήμανση
   for (const t of toks) if (t.flag && t.note) notes.push({ level: t.flag, text: t.note });
+  for (const l of lines) for (const t of l) if (t.flag && t.note && !toks.includes(t)) notes.push({ level: t.flag, text: t.note });
   // λέξεις που μοιάζουν με λέξεις-κλειδιά
   const count = new Map<string, number>();
   for (const t of toks) if (t.k === 'id') count.set(norm(t.src), (count.get(norm(t.src)) ?? 0) + 1);
@@ -492,8 +704,8 @@ export function convertDictation(text: string, opts: ConvertOptions = {}): Conve
   const notes: Note[] = [];
   const known = opts.known ?? new Set<string>();
   const raws = tokenizeRaw(text);
-  const toks = stageB(stageA(raws, notes, known), notes);
-  const lines = stageC(toks);
+  const toks = stageB(stageA(raws, notes, known, opts.speech), notes, opts);
+  const lines = stageC(toks, opts.algorithm);
   review(lines, toks, notes, known);
   return { tokens: toks, lines: lines.map(renderLine), notes };
 }
