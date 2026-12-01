@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
-import { compile, condText, InputQueue, Session, takeSnapshot, type Diagnostic, type OutputLine } from '../engine';
+import { compile, condText, InputQueue, Session, takeSnapshot, type ArrAccess, type Diagnostic, type OutputLine, type TraceEvent } from '../engine';
+import { TraceRecorder } from '../trace/trace';
 import type { At, FromWorker, Observe, PauseReason, ToWorker } from './protocol';
 import { NO_OBSERVE } from './protocol';
 
@@ -20,6 +21,37 @@ let wake: (() => void) | undefined;
 let pumpId = 0;
 /** Αν η αναμονή εισόδου προέκυψε μέσα σε βηματική εκτέλεση, μετά την είσοδο ξαναγίνεται παύση στο επόμενο βήμα. */
 let inputSingle = false;
+let recorder: TraceRecorder | undefined;
+let ring: ArrAccess[] = [];
+let mainName = 'Κυρίως';
+let lastTrace = 0;
+
+function listener(e: TraceEvent) {
+  if (observe.trace) recorder?.event(e);
+  if (observe.arrays) {
+    if (e.t === 'aread') ring.push({ k: e.cond ? 'c' : 'r', scope: e.scope, name: e.name, idx: e.idx, v: e.v });
+    else if (e.t === 'set' && e.idx) ring.push({ k: e.sw ? 's' : 'w', scope: e.scope, name: e.name, idx: e.idx, v: e.v });
+    if (ring.length > 64) ring.splice(0, ring.length - 64);
+  }
+}
+/** Συνδέει/αποσυνδέει την καταγραφή ανάλογα με τα πάνελ που ζητούν δεδομένα. */
+function wire() {
+  const s = session;
+  if (!s) return;
+  s.interp.listener = observe.trace || observe.arrays ? listener : undefined;
+  if (observe.trace && !recorder) {
+    recorder = new TraceRecorder(mainName);
+    // Αν η καταγραφή ξεκινά κατά την εκτέλεση, ξεκινά από το εκκρεμές βήμα.
+    if (s.cur && s.status !== 'done' && s.status !== 'error') recorder.step(s.cur, s.steps, s.interp.frame?.sub?.key ?? null);
+  }
+  s.onStep = observe.trace ? (y, n) => recorder?.step(y, n, s.interp.frame?.sub?.key ?? null) : undefined;
+}
+function flushTrace(final: boolean) {
+  if (!observe.trace || !recorder) return;
+  const b = recorder.drain(final);
+  if (b.rows.length || final) post({ type: 'trace', batch: b });
+  lastTrace = performance.now();
+}
 
 // Παραχώρηση στον βρόχο γεγονότων χωρίς καθυστέρηση setTimeout.
 const channel = new MessageChannel();
@@ -38,13 +70,19 @@ function at(): At {
     cond: lc ? { loc: lc.loc, txt: condText(lc), v: lc.v, stmt: lc.stmt, br: lc.br } : undefined,
   };
 }
-const snap = () => (wantsSnap() ? takeSnapshot(session!) : undefined);
+function takeSnap() {
+  const sn = takeSnapshot(session!);
+  if (observe.arrays) sn.recent = ring.slice();
+  return sn;
+}
+const snap = () => (wantsSnap() ? takeSnap() : undefined);
 function flush() {
   if (buffer.length) { post({ type: 'output', lines: buffer }); buffer = []; }
 }
 
 function pause(reason: PauseReason) {
   state = 'paused';
+  flushTrace(false);
   post({ type: 'paused', reason, at: at(), snap: snap(), consumed: consumed() });
 }
 
@@ -58,29 +96,34 @@ async function pump(single: boolean) {
     if (my !== pumpId) return;
     if (pauseReq) { pauseReq = false; flush(); pause('pause'); return; }
     const slow = !single && speedMs > 0;
+    if (single || slow) ring = [];
     const st = single || slow ? s.advance(1) : s.advance(Infinity, performance.now() + 25);
     flush();
     if (st === 'running') {
       if (s.hitBreakpoint) { pause('breakpoint'); return; }
       if (single) { pause('step'); return; }
       if (slow) {
+        flushTrace(false);
         post({ type: 'active', at: at(), snap: snap(), consumed: consumed() });
         await sleep(speedMs);
         continue;
       }
       post({ type: 'progress', steps: s.steps, line: s.line, consumed: consumed() });
-      if (wantsSnap() && performance.now() - lastSnap > 200) { lastSnap = performance.now(); post({ type: 'snapshot', at: at(), snap: takeSnapshot(s) }); }
+      if (wantsSnap() && performance.now() - lastSnap > 200) { lastSnap = performance.now(); post({ type: 'snapshot', at: at(), snap: takeSnap() }); }
+      if (observe.trace && performance.now() - lastTrace > 150) flushTrace(false);
       await tick();
       continue;
     }
     if (st === 'input') {
       state = 'input';
       inputSingle = single;
+      flushTrace(false);
       const req = s.pendingRead!;
       post({ type: 'input-request', name: req.name, varType: req.type, line: req.loc.line, at: at(), snap: snap() });
       return;
     }
     state = 'done';
+    flushTrace(true);
     post({ type: 'done', status: st, error: s.error, diagnostics, steps: s.steps, consumed: consumed(), elapsedMs: performance.now() - started, snap: snap(), at: s.cur ? at() : undefined });
     return;
   }
@@ -102,6 +145,9 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
       }
       observe = msg.observe;
       speedMs = msg.speedMs;
+      mainName = compiled.program?.name ?? 'Κυρίως';
+      recorder = undefined;
+      ring = [];
       queue = msg.input.interactive ? undefined : new InputQueue(msg.input.values, msg.input.onExhausted);
       buffer = [];
       session = new Session(compiled, {
@@ -112,12 +158,14 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
         onOutput: (l) => buffer.push(l),
       });
       session.breakpoints = new Set(msg.breakpoints);
+      wire();
       if (msg.start === 'step') {
         // Φτάνει μέχρι την πρώτη εντολή χωρίς να εκτελέσει τίποτα.
         const st = session.advance(1);
         flush();
         if (st === 'running') { pause('start'); return; }
         state = 'done';
+        flushTrace(true);
         post({ type: 'done', status: st === 'done' ? 'done' : 'error', error: session.error, diagnostics, steps: session.steps, consumed: consumed(), elapsedMs: 0, snap: snap() });
         return;
       }
@@ -144,7 +192,11 @@ self.onmessage = (ev: MessageEvent<ToWorker>) => {
       return;
     case 'observe':
       observe = msg.observe;
-      if (session && (state === 'paused' || state === 'done' || state === 'input') && wantsSnap()) post({ type: 'snapshot', at: at(), snap: takeSnapshot(session) });
+      wire();
+      if (session && (state === 'paused' || state === 'done' || state === 'input')) {
+        if (wantsSnap()) post({ type: 'snapshot', at: at(), snap: takeSnap() });
+        if (observe.trace) flushTrace(state === 'done');
+      }
       return;
   }
 };

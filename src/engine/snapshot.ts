@@ -23,6 +23,8 @@ export interface VarSnap {
 }
 export interface FrameSnap { name: string; sub: string | null; callLine?: number; vars: VarSnap[] }
 export interface CondSnap { loc?: Loc; txt?: string; v: boolean; stmt: number; br: number }
+/** Πρόσφατη πρόσβαση σε στοιχείο πίνακα: r = ανάγνωση, c = ανάγνωση μέσα σε συνθήκη (σύγκριση), w = εγγραφή, s = εγγραφή από ΑΝΤΙΜΕΤΑΘΕΣΕ. */
+export interface ArrAccess { k: 'r' | 'c' | 'w' | 's'; scope: string; name: string; idx: number[]; v?: Scalar }
 export interface Snapshot {
   frames: FrameSnap[];
   cond?: CondSnap;
@@ -34,6 +36,8 @@ export interface Snapshot {
   /** Κλειδί υποπρογράμματος στο οποίο βρίσκεται η εκτέλεση (null = κυρίως τμήμα). */
   sub: string | null;
   status: string;
+  /** Πρόσφατες προσβάσεις σε πίνακες (μόνο όταν ζητείται από το πάνελ πινάκων). */
+  recent?: ArrAccess[];
 }
 
 export const MAX_SNAPSHOT_CELLS = 20_000;

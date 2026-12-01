@@ -1,3 +1,4 @@
+import type { TraceBatch } from '../trace/trace';
 import type { CondSnap, Diagnostic, Limits, Mode, OutputLine, Phase, Snapshot, StaticType, Value } from '../engine';
 
 /** Ποια προαιρετικά πάνελ ζητούν δεδομένα (όσα δεν ζητούνται, δεν υπολογίζονται ούτε αποστέλλονται). */
@@ -40,4 +41,5 @@ export type FromWorker =
   | { type: 'paused'; reason: PauseReason; at: At; snap?: Snapshot; consumed: number }
   | { type: 'active'; at: At; snap?: Snapshot; consumed: number }
   | { type: 'snapshot'; at: At; snap: Snapshot }
+  | { type: 'trace'; batch: TraceBatch }
   | { type: 'done'; status: 'done' | 'error'; error?: Diagnostic; diagnostics: Diagnostic[]; steps: number; consumed: number; elapsedMs: number; snap?: Snapshot; at?: At };

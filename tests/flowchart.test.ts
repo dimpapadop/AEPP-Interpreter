@@ -169,6 +169,7 @@ describe('Ορθότητα: το διάγραμμα ακολουθεί την π
       '02-mesos-oros': ['3', '10', '15', '17'], '03-mesos-oros-pseudo': ['3', '10', '15', '17'], '04-max-min-pinaka': '5 3 9 1 9 4 7 2 8 6'.split(' '),
       '05-fysalida': '5 3 9 1 -2 4 7 0'.split(' '), '06-diadiki-anazitisi': ['13'], '07-dysdiastatos': '1 2 3 4 5 6 7 8 9 10 11 12'.split(' '),
       '08-ypoprogrammata': ['5', '9'], '09-epilexe': ['25', '-1', '16'], '10-syxnotites': ['6', '1', '2', '2', '3', '6', '6'],
+      '11-grammiki-anazitisi': '14 3 27 9 3 18 5 22 9'.split(' '), '12-eythia-antallagi': '34 7 23 32 5 62'.split(' '), '13-metrites-athroismata': '8 5 -3 0 12 -7 4 0 -1'.split(' '),
     };
     for (const f of readdirSync(new URL('../examples/', import.meta.url)).filter((x) => x.endsWith('.glo'))) {
       const id = f.replace('.glo', '');

@@ -70,6 +70,17 @@ for (const [label, opts] of [
     assert(out === '100', `έξοδος: ${JSON.stringify(out)}`);
     if (mobile) assert(await page.isVisible('#console'), 'η κονσόλα δεν εμφανίστηκε');
   });
+  await check(`${label}: όλα τα πάνελ ανοιχτά — χωρίς οριζόντια υπερχείλιση, καρτέλες χρησιμοποιήσιμες`, async () => {
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ variables: true, flowchart: true, trace: true, arrays: true, input: true, debugbar: true, keywords: true }));
+    if (mobile) await page.click('[data-tab-set=tools]');
+    await page.waitForTimeout(200);
+    const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, tabs: [...document.querySelectorAll('.dock-tab > button:first-child')].map((b) => Math.round(b.getBoundingClientRect().height)) }));
+    assert(o.sw <= o.cw, `scrollWidth ${o.sw} > ${o.cw}`);
+    assert(o.tabs.length === 5, `καρτέλες ${o.tabs.length}`);
+    if (opts.hasTouch || opts.isMobile) assert(o.tabs.every((h) => h >= 40), `ύψος καρτελών ${o.tabs}`);
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ variables: false, flowchart: false, trace: false, arrays: false, input: false, debugbar: false, keywords: false }));
+    if (mobile) await page.click('[data-tab-set=code]');
+  });
   await check(`${label}: στοιχεία αφής ≥ 44px`, async () => {
     if (!opts.hasTouch && !opts.isMobile) return;
     const small = await page.evaluate(() => [...document.querySelectorAll('.topbar button, .mobile-tabs button, .pane-head button')]
@@ -386,6 +397,117 @@ for (const [label, opts] of [
     await page.evaluate(() => window.AEPPInterpreter.setAllowedTools(null));
     assert(await page.isVisible('#dock'), 'το πάνελ έπρεπε να επανέλθει (οι προτιμήσεις του χρήστη διατηρήθηκαν)');
     await page.evaluate(() => window.AEPPInterpreter.setPanels({ flowchart: false }));
+  });
+
+  // ---------- v0.4: πίνακας τιμών και οπτικοποίηση πινάκων ----------
+  const closeAll = () => page.evaluate(() => { window.AEPPInterpreter.setAllowedTools(null); window.AEPPInterpreter.setPanels({ variables: false, flowchart: false, trace: false, arrays: false, input: false, debugbar: false }); });
+  await check('v0.4: πίνακας τιμών — πραγματικά βήματα, στήλες, μόνο αλλαγές', async () => {
+    await closeAll();
+    await setCode(page, SUMCODE);
+    assert(await page.isHidden('#dock'), 'το dock έπρεπε να είναι κρυφό');
+    await page.click('#btn-tools'); await page.check('#tg-trace'); await page.keyboard.press('Escape');
+    await page.waitForSelector('#dock .tt-panel');
+    assert((await page.textContent('#dock')).includes('συμπληρώνεται κατά την εκτέλεση'), 'λείπει το μήνυμα κενού πίνακα');
+    await page.click('#btn-run'); await waitState(page, 'idle');
+    await page.waitForSelector('#dock table.tt tbody tr:not(.pad)');
+    const heads = await page.$$eval('#dock table.tt th', (t) => t.map((x) => x.textContent));
+    assert(heads.join('|').startsWith('Βήμα|Γρ.|S|i|Συνθήκη|Είσοδος|Έξοδος'), heads.join('|'));
+    const rows = await page.$$eval('#dock table.tt tbody tr:not(.pad)', (r) => r.map((x) => [...x.children].map((c) => c.textContent)));
+    assert(rows.length >= 12, `γραμμές ${rows.length}`);
+    assert(rows[0][2] === '0', 'S ← 0 → S=0: ' + rows[0].join(','));
+    assert(rows.some((r) => r[4].includes('i (1) ≤ 3 → ΑΛΗΘΗΣ')), 'λείπει ο έλεγχος ΓΙΑ');
+    assert(rows[rows.length - 1][6] === '6', 'έξοδος 6 στην τελευταία γραμμή: ' + rows[rows.length - 1].join(','));
+    const n1 = rows.length;
+    await page.check('[data-tt=changes]');
+    const n2 = await page.locator('#dock table.tt tbody tr:not(.pad)').count();
+    assert(n2 < n1 && n2 === 9, `μόνο αλλαγές: ${n2} από ${n1}`);
+    await page.uncheck('[data-tt=changes]');
+  });
+  await check('v0.4: πίνακας τιμών — εξαγωγή CSV και PDF, κλικ σε γραμμή', async () => {
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click('[data-tt=csv]')]);
+    const csv = (await import('node:fs')).readFileSync(await d.path(), 'utf8');
+    assert(csv.startsWith('﻿Βήμα,Γραμμή,S,i,Συνθήκη') && csv.includes('i (1) ≤ 3 → ΑΛΗΘΗΣ'), csv.slice(0, 120));
+    assert(d.suggestedFilename().endsWith('.csv'), d.suggestedFilename());
+    const api = await page.evaluate(() => window.AEPPInterpreter.getTraceCsv() === undefined ? null : window.AEPPInterpreter.getTraceCsv().slice(0, 10));
+    assert(api && api.startsWith('﻿'), 'getTraceCsv');
+    const [pop] = await Promise.all([page.context().waitForEvent('page'), page.click('[data-tt=pdf]')]);
+    await pop.waitForLoadState();
+    assert((await pop.locator('table th').count()) >= 5, 'εκτύπωση');
+    await pop.close();
+    await page.click('#dock table.tt .link >> nth=2');
+    const line = await page.evaluate(() => { const v = window.aepp.editor.view; return v.state.doc.lineAt(v.state.selection.main.head).number; });
+    assert(line === 2, `γραμμή ${line}`);
+  });
+  await check('v0.4: πίνακας τιμών — μεγάλο ιστορικό είναι εικονικοποιημένο και φράσσεται', async () => {
+    await setCode(page, 'σ ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 15000\n  σ ← σ + i\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ');
+    await page.click('#btn-run'); await waitState(page, 'idle');
+    await page.waitForFunction(() => document.querySelector('#dock .tt-panel .fc-warn')?.textContent.includes('περιορισμένο'), null, { timeout: 8000 });
+    const n = await page.locator('#dock table.tt tbody tr:not(.pad)').count();
+    assert(n > 5 && n < 120, `ορατές γραμμές ${n}`);
+  });
+  await check('v0.4: πίνακας τιμών — άνοιγμα κατά την εκτέλεση δηλώνει μερική καταγραφή', async () => {
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ trace: false }));
+    await setCode(page, SUMCODE);
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ debugbar: true }));
+    await page.click('#btn-step'); await waitState(page, 'paused');
+    await page.click('#db-step'); await waitState(page, 'paused');
+    await page.click('#db-step'); await waitState(page, 'paused');
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ trace: true }));
+    await page.click('#db-step'); await waitState(page, 'paused');
+    await page.waitForFunction(() => document.querySelector('#dock .tt-panel .fc-warn')?.textContent.includes('ξεκίνησε από το βήμα'), null, { timeout: 5000 });
+    await page.click('#btn-stop'); await waitState(page, 'idle');
+  });
+  await check('v0.4: οπτικοποίηση 1Δ — ανάγνωση/σύγκριση/εγγραφή, δείκτες παρακολούθησης', async () => {
+    await closeAll();
+    const code = (await import('node:fs')).readFileSync(new globalThis.URL('../examples/12-eythia-antallagi.glo', import.meta.url), 'utf8');
+    await setCode(page, code);
+    await page.evaluate(() => { window.AEPPInterpreter.setInput('34 7 23 32 5 62'); window.AEPPInterpreter.setPanels({ arrays: true, debugbar: true }); window.AEPPInterpreter.setBreakpoints([12]); });
+    assert(await page.isVisible('#dock'), 'dock');
+    await page.click('#db-resume'); await waitState(page, 'paused'); // πριν τη γραμμή 12 (ΑΝ Α[i] > Α[j])
+    await page.waitForSelector('#dock .vc');
+    assert((await page.locator('#dock .vc').count()) === 6, 'έπρεπε να υπάρχουν 6 κελιά');
+    assert((await page.textContent('#dock .ar-info')).includes('i = 1') && (await page.textContent('#dock .ar-info')).includes('j = 2'), await page.textContent('#dock .ar-info'));
+    assert((await page.locator('#dock .vc em').count()) >= 2, 'λείπουν οι ετικέτες δεικτών');
+    await page.click('#db-step'); await waitState(page, 'paused'); // εκτελέστηκε ο έλεγχος: ανάγνωση σε συνθήκη
+    assert((await page.locator('#dock .vc.is-c').count()) === 2, `συγκρίσεις: ${await page.locator('#dock .vc.is-c').count()}`);
+    await page.click('#db-step'); await waitState(page, 'paused'); // εκτελέστηκε temp ← Α[i]: ανάγνωση χωρίς συνθήκη
+    assert((await page.locator('#dock .vc.is-r').count()) >= 1, 'ανάγνωση');
+    await page.click('#db-step'); await waitState(page, 'paused'); // εκτελέστηκε Α[i] ← Α[j]: ανάγνωση + εγγραφή
+    assert((await page.locator('#dock .vc.is-w').count()) >= 1, 'εγγραφή');
+    await page.evaluate(() => window.AEPPInterpreter.setBreakpoints([]));
+    await page.click('#db-resume'); await waitState(page, 'idle');
+    const vals = await page.$$eval('#dock .vc b', (b) => b.map((x) => x.textContent));
+    assert(vals.join(',') === '5,7,23,32,34,62', vals.join(','));
+  });
+  await check('v0.4: οπτικοποίηση 2Δ — πλέγμα με επικεφαλίδες γραμμών/στηλών', async () => {
+    const code = (await import('node:fs')).readFileSync(new globalThis.URL('../examples/07-dysdiastatos.glo', import.meta.url), 'utf8');
+    await setCode(page, code);
+    await page.evaluate(() => { window.AEPPInterpreter.setInput('1,2,3,4\n5,6,7,8\n9,10,11,12'); window.AEPPInterpreter.setBreakpoints([16]); });
+    await page.click('#db-resume'); await waitState(page, 'paused');
+    assert((await page.locator('#dock .vc').count()) === 12, 'κελιά 2Δ');
+    assert((await page.locator('#dock .vg-ch .vh').count()) === 4 && (await page.locator('#dock .vg-rh .vh').count()) === 3, 'επικεφαλίδες');
+    assert((await page.locator('#dock .vh.is-w').count()) >= 2, 'ενεργή γραμμή/στήλη');
+    await page.evaluate(() => window.AEPPInterpreter.setBreakpoints([]));
+    await page.click('#db-resume'); await waitState(page, 'idle');
+  });
+  await check('v0.4: οπτικοποίηση — μεγάλος πίνακας χωρίς πάγωμα (εικονικοποίηση)', async () => {
+    await setCode(page, 'ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5000\n  Α[i] ← i\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ');
+    const t0 = Date.now();
+    await page.click('#db-resume'); await waitState(page, 'idle');
+    await page.waitForSelector('#dock .vc');
+    const n = await page.locator('#dock .vc').count();
+    assert(n > 0 && n < 400, `ορατά κελιά ${n}`);
+    assert(Date.now() - t0 < 8000, 'αργή εκτέλεση');
+    const h = await page.evaluate(() => document.querySelector('#dock .vg-sp').style.height);
+    assert(parseInt(h) > 5000, 'ύψος ' + h);
+  });
+  await check('v0.4: όλα τα πάνελ κρυφά όταν δεν ζητούνται (καμία επιβάρυνση)', async () => {
+    await closeAll();
+    assert(await page.isHidden('#dock'), 'dock');
+    await setCode(page, 'σ ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 20000\n  σ ← σ + i\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΓΡΑΨΕ σ');
+    await page.click('#btn-run'); await waitState(page, 'idle');
+    assert((await output(page)).endsWith('200010000'), await output(page));
+    assert((await page.evaluate(() => window.AEPPInterpreter.getTraceTable())) === undefined, 'δεν έπρεπε να καταγραφεί τίποτα');
   });
   if (shots) await page.screenshot({ path: join(shots, '1280-dark-panels.png') });
   await ctx.close();

@@ -8,6 +8,9 @@ import { Dock } from './ui/dock';
 import { Runtime } from './ui/runtime';
 import { VariablesPanel } from './ui/panels/variables';
 import { FlowchartPanel } from './ui/panels/flowchart';
+import { TracePanel } from './ui/panels/trace';
+import { ArraysPanel } from './ui/panels/arrays';
+import { collectIndexUses } from './trace/arrayvars';
 import { BOOL_LABEL, esc, sliceLoc } from './ui/util';
 import { loadPrefs, savePrefs, safeRead, safeSet, PRESETS, type PanelId, type Prefs, type Theme } from './ui/prefs';
 import { formatSource } from './ui/format';
@@ -15,7 +18,7 @@ import { EXAMPLES } from './ui/examples';
 import { copyText, download, readTextFile } from './ui/files';
 import type { At, FromWorker, Observe } from './worker/protocol';
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const app = $('app');
 const prefs = loadPrefs();
@@ -135,13 +138,20 @@ const flowchartPanel = new FlowchartPanel({
   onNodeClick: (line) => { if (isMobile()) setTab('code'); editor.goToLine(line); },
   getName: () => fileName,
 });
+const tracePanel = new TracePanel(prefs, persist, {
+  getName: () => fileName,
+  onRowClick: (line) => { if (isMobile()) setTab('code'); editor.goToLine(line); },
+});
+const arraysPanel = new ArraysPanel();
 dock.register(variablesPanel);
 dock.register(flowchartPanel);
+dock.register(tracePanel);
+dock.register(arraysPanel);
 dock.register({ id: 'input', title: 'Δεδομένα', el: inputSection, setVisible: () => undefined });
 
 const DOCK_ORDER: PanelId[] = ['variables', 'flowchart', 'trace', 'arrays', 'input'];
 const CHECKS: [string, keyof Prefs['panels']][] = [
-  ['tg-debugbar', 'debugbar'], ['tg-variables', 'variables'], ['tg-flowchart', 'flowchart'], ['tg-input', 'input'], ['tg-keywords', 'keywords'],
+  ['tg-debugbar', 'debugbar'], ['tg-variables', 'variables'], ['tg-flowchart', 'flowchart'], ['tg-trace', 'trace'], ['tg-arrays', 'arrays'], ['tg-input', 'input'], ['tg-keywords', 'keywords'],
 ];
 function syncPanels() {
   if (dock.isOpen('flowchart')) refreshFlowchart();
@@ -254,7 +264,7 @@ const listeners: Record<string, Set<(d: unknown) => void>> = {};
 const emit = (ev: string, data?: unknown) => listeners[ev]?.forEach((f) => { try { f(data); } catch { /* ο παραλήπτης δεν πρέπει να επηρεάζει την εκτέλεση */ } });
 
 function observeFlags(): Observe {
-  return { vars: dock.isOpen('variables'), trace: false, arrays: false };
+  return { vars: dock.isOpen('variables'), trace: dock.isOpen('trace'), arrays: dock.isOpen('arrays') };
 }
 function pushObserve() { rt.setObserve(observeFlags()); }
 
@@ -299,11 +309,16 @@ function dbStatusHtml(at: At, note?: string) {
   return `${note ? `<b>${esc(note)}</b> · ` : ''}Επόμενη: γραμμή <b>${at.line}</b> <code>${esc(line)}</code> · βήμα ${nf(at.steps)}${cond}`;
 }
 
+function feedSnap(snap: Snapshot | undefined, at: At | undefined) {
+  variablesPanel.update(snap, at, runSource);
+  if (snap) arraysPanel.update(snap);
+}
+
 function applyAt(at: At, snap: Snapshot | undefined, note?: string) {
   lastAt = at;
   editor.setActiveLine(at.line);
   $('db-status').innerHTML = dbStatusHtml(at, note);
-  variablesPanel.update(snap, at, runSource);
+  feedSnap(snap, at);
   flowchartPanel.setActive(at);
 }
 
@@ -331,7 +346,10 @@ rt.onMessage = (m: FromWorker) => {
       inputPanel.setConsumed(m.consumed);
       break;
     case 'snapshot':
-      variablesPanel.update(m.snap, m.at, runSource);
+      feedSnap(m.snap, m.at);
+      break;
+    case 'trace':
+      tracePanel.add(m.batch);
       break;
     case 'active':
       inputPanel.setConsumed(m.consumed);
@@ -353,7 +371,7 @@ rt.onMessage = (m: FromWorker) => {
       $('input-label').textContent = `Δώστε τιμή για ${m.name} (${typeLabel}) — γραμμή ${m.line}`;
       inputRow.hidden = false;
       setStatus('αναμονή εισόδου', 'is-running');
-      if (debugSession || prefs.speedMs) applyAt(m.at, m.snap, 'Αναμονή εισόδου'); else variablesPanel.update(m.snap, m.at, runSource);
+      if (debugSession || prefs.speedMs) applyAt(m.at, m.snap, 'Αναμονή εισόδου'); else feedSnap(m.snap, m.at);
       if (isMobile()) setTab('output');
       inputField.value = '';
       inputField.focus();
@@ -363,7 +381,7 @@ rt.onMessage = (m: FromWorker) => {
       con.flush();
       inputPanel.setConsumed(m.consumed);
       const warnings = m.diagnostics.filter((d) => d.severity === 'warning');
-      if (m.snap) variablesPanel.update(m.snap, m.at, runSource);
+      if (m.snap) feedSnap(m.snap, m.at);
       if (m.status === 'done') {
         setStatus(`ολοκληρώθηκε · ${nf(m.steps)} βήματα · ${(m.elapsedMs / 1000).toLocaleString('el-GR', { maximumFractionDigits: 2 })} s`, 'is-ok');
         editor.markError(null, warnings);
@@ -423,6 +441,9 @@ async function startSession(start: 'run' | 'step'): Promise<void> {
   lastAt = undefined;
   debugSession = start === 'step';
   variablesPanel.reset();
+  tracePanel.reset(src);
+  arraysPanel.reset();
+  arraysPanel.setUses(res.program ? collectIndexUses(res.program) : undefined);
   setStatus(start === 'step' ? 'έναρξη βηματικής εκτέλεσης…' : 'εκτελείται…', 'is-running');
   inputPanel.setConsumed(0);
   const interactive = inputPanel.interactive;
@@ -702,6 +723,7 @@ window.addEventListener('keydown', (e) => {
   else if ((mod && e.key === 'Enter') || e.key === 'F5') { e.preventDefault(); resumeOrRun(); }
   else if (e.key === 'F10') { e.preventDefault(); stepOrStart(); }
   else if (e.key === 'F9' && document.activeElement?.closest('.cm-editor') === null) { e.preventDefault(); editor.toggleBreakpointAtCursor(); }
+  else if (e.key === 'Escape' && document.querySelector('.menu:not([hidden])')) { document.querySelectorAll<HTMLElement>('.menu').forEach((m) => { m.hidden = true; }); document.querySelectorAll('[aria-haspopup]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
   else if (e.key === 'Escape' && (rt.state === 'running' || rt.state === 'input') && !dlg.open) stop();
   else if (mod && (e.key === 's' || e.key === 'S')) { e.preventDefault(); saveFile(); }
   else if (mod && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); fileCode.click(); }
@@ -801,6 +823,12 @@ const api = {
   getState: () => rt.state,
   getOutput: () => con.programOutput,
   getResult: () => lastResult,
+  /** Πίνακας τιμών της τελευταίας εκτέλεσης ως CSV (UTF-8 με BOM) — απαιτεί ανοιχτό το πάνελ «Πίνακας τιμών» κατά την εκτέλεση. */
+  getTraceCsv: () => tracePanel.csv(),
+  /** Πίνακας τιμών ως πίνακας κελιών (κεφαλίδα + γραμμές). */
+  getTraceTable: () => (tracePanel.model.rows.length ? tracePanel.table() : undefined),
+  /** Αυτόνομο SVG του τρέχοντος διαγράμματος ροής (απαιτεί ανοιχτό το πάνελ). */
+  getFlowchartSvg: () => flowchartPanel.exportSvgString(),
   getBreakpoints: () => editor.breakpoints,
   setBreakpoints: (lines: number[]) => editor.setBreakpoints(lines),
   /** Περιορίζει τα διαθέσιμα εργαλεία (π.χ. `['variables']`)· `null` τα επιτρέπει όλα. Τα εργαλεία που δεν επιτρέπονται δεν ανοίγουν ποτέ, ούτε αυτόματα ούτε από τον χρήστη. */
