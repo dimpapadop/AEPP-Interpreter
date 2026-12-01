@@ -1,0 +1,35 @@
+name: Build Studio package
+on:
+  push:
+    branches: [studio-unified]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Assemble Studio
+        run: |
+          mkdir -p package/interpreter-v052
+          cp -r dist/. package/interpreter-v052/
+          cp studio/teacher.html studio/student.html studio/config.example.js studio/README.md package/
+          cp docs/studio/MASTER_RULES.md package/
+          cp AGENTS.md package/
+          test -f package/interpreter-v052/index.html
+          test ! -f package/config.js
+          cd package
+          zip -qr ../AEPP-Studio-0.5.0-Interpreter-0.5.2.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AEPP-Studio-0.5.0-Interpreter-0.5.2
+          path: AEPP-Studio-0.5.0-Interpreter-0.5.2.zip
+          retention-days: 30
