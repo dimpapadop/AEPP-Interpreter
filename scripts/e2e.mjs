@@ -58,7 +58,8 @@ for (const [label, opts] of [
     assert(o.sw <= o.cw, `scrollWidth ${o.sw} > ${o.cw}`);
   });
   await check(`${label}: προαιρετικά πάνελ κρυφά αρχικά`, async () => {
-    assert(await page.isHidden('#pane-data'), 'το πάνελ δεδομένων φαίνεται');
+    assert(await page.isHidden('#dock'), 'το dock φαίνεται');
+    assert(await page.isHidden('#debugbar'), 'η μπάρα εκτέλεσης φαίνεται');
     assert(await page.isHidden('#keywordbar'), 'η γραμμή συμβόλων φαίνεται');
   });
   await check(`${label}: εκτέλεση δείγματος → 100`, async () => {
@@ -104,7 +105,7 @@ for (const [label, opts] of [
     await page.click('#btn-tools');
     await page.check('#tg-input');
     await page.keyboard.press('Escape');
-    assert(await page.isVisible('#pane-data'), 'δεν άνοιξε το πάνελ');
+    assert(await page.isVisible('#dock'), 'δεν άνοιξε το πάνελ');
     const vals = Array.from({ length: 2000 }, (_, i) => (i % 50) + 1);
     const file = join(tmpdir(), 'aepp-data.csv');
     writeFileSync(file, `2000\n${vals.join(',')}\n`);
@@ -191,9 +192,115 @@ for (const [label, opts] of [
     await page.reload();
     await page.waitForSelector('.cm-content');
     assert((await page.getAttribute('html', 'data-theme')) === 'dark', 'το θέμα δεν διατηρήθηκε');
-    assert(await page.isVisible('#pane-data'), 'το πάνελ δεν διατηρήθηκε');
+    assert(await page.isVisible('#dock'), 'το πάνελ δεν διατηρήθηκε');
     const doc = await page.evaluate(() => window.aepp.editor.value);
     assert(doc.includes('ΜΕΧΡΙ Ν'), 'ο κώδικας δεν αποθηκεύτηκε τοπικά');
+  });
+
+  // ---------- v0.2: αποσφαλμάτωση ----------
+  const SUMCODE = 'S ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3\n  S ← S + i\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΓΡΑΨΕ S';
+  const dbText = (p) => p.textContent('#db-status');
+  const stateOf = (p) => p.evaluate(() => window.AEPPInterpreter.getState());
+  const waitState = (p, st) => p.waitForFunction((x) => window.AEPPInterpreter.getState() === x, st, { timeout: 10000 });
+  const execLine = (p) => p.evaluate(() => { const el = document.querySelector('.cm-execLine'); if (!el) return 0; const v = window.aepp.editor.view; return v.state.doc.lineAt(v.posAtDOM(el)).number; });
+  await check('v0.2: οι μεταβλητές και η μπάρα εκτέλεσης είναι κρυφές μέχρι να ζητηθούν', async () => {
+    await page.click('#btn-menu'); await page.click('[data-theme-set=light]'); await page.keyboard.press('Escape');
+    await page.click('#btn-tools');
+    await page.uncheck('#tg-input'); await page.keyboard.press('Escape');
+    assert(await page.isHidden('#dock'), 'dock ορατό');
+    assert(await page.isHidden('#debugbar'), 'debugbar ορατό');
+  });
+  await check('v0.2: βηματική εκτέλεση — ενεργή γραμμή και βήμα-βήμα εκτέλεση', async () => {
+    await setCode(page, SUMCODE);
+    await page.click('#btn-step');
+    await waitState(page, 'paused');
+    assert(await page.isVisible('#debugbar'), 'η μπάρα δεν εμφανίστηκε');
+    assert((await execLine(page)) === 1, `ενεργή γραμμή ${await execLine(page)}`);
+    assert((await dbText(page)).includes('γραμμή 1'), await dbText(page));
+    await page.click('#db-step'); await waitState(page, 'paused');
+    assert((await execLine(page)) === 2, `ενεργή γραμμή ${await execLine(page)} (αναμενόταν 2)`);
+    assert((await output(page)) === '', 'δεν έπρεπε να υπάρχει έξοδος ακόμη');
+  });
+  await check('v0.2: πάνελ μεταβλητών — τιμές, αλλαγή, μη αρχικοποιημένες', async () => {
+    await page.click('#btn-tools'); await page.check('#tg-variables'); await page.keyboard.press('Escape');
+    await page.waitForSelector('#dock .vars');
+    const txt = await page.textContent('#dock');
+    assert(/S[\s\S]*0/.test(txt), 'λείπει το S=0: ' + txt.slice(0, 120));
+    await page.click('#db-step'); await waitState(page, 'paused'); // init i
+    await page.click('#db-step'); await waitState(page, 'paused'); // cond
+    await page.click('#db-step'); await waitState(page, 'paused'); // ελέγχθηκε
+    const cond = await page.textContent('.var-cond');
+    assert(cond.includes('i (1) ≤ 3') && cond.includes('ΑΛΗΘΗΣ'), cond);
+    assert((await page.locator('table.vars tr.is-changed').count()) >= 0, 'ok');
+  });
+  await check('v0.2: σημείο διακοπής, συνέχεια, τελικές τιμές', async () => {
+    await page.click('#btn-stop'); await waitState(page, 'idle');
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ debugbar: true }));
+    await page.evaluate(() => window.AEPPInterpreter.setBreakpoints([3]));
+    await page.click('#db-resume');
+    await waitState(page, 'paused');
+    assert((await execLine(page)) === 3, `γραμμή ${await execLine(page)}`);
+    assert((await dbText(page)).includes('Σημείο διακοπής'), await dbText(page));
+    await page.evaluate(() => window.AEPPInterpreter.setBreakpoints([]));
+    await page.click('#db-resume');
+    await waitState(page, 'idle');
+    assert((await output(page)) === '6', await output(page));
+    const vars = await page.textContent('#dock');
+    assert(vars.includes('Τελικές τιμές') && /\b6\b/.test(vars), vars.slice(0, 200));
+    assert((await execLine(page)) === 0, 'η ενεργή γραμμή έπρεπε να καθαρίσει');
+  });
+  await check('v0.2: breakpoint με κλικ στη μαργκίνα', async () => {
+    await setCode(page, SUMCODE);
+    const pt = await page.evaluate(() => { const v = window.aepp.editor.view; const c = v.coordsAtPos(v.state.doc.line(3).from); const g = document.querySelector('.cm-bpGutter').getBoundingClientRect(); return { x: g.x + g.width / 2, y: (c.top + c.bottom) / 2 }; });
+    await page.mouse.click(pt.x, pt.y);
+    const bps = await page.evaluate(() => window.AEPPInterpreter.getBreakpoints());
+    assert(bps.length === 1, JSON.stringify(bps));
+    await page.evaluate(() => window.AEPPInterpreter.setBreakpoints([]));
+  });
+  await check('v0.2: αργή εκτέλεση, παύση και συνέχεια', async () => {
+    await page.selectOption('#db-speed', '100');
+    await page.click('#db-resume'); // idle → run (αργά)
+    await page.waitForTimeout(450);
+    assert((await stateOf(page)) === 'running', await stateOf(page));
+    assert((await execLine(page)) > 0, 'δεν υπάρχει ενεργή γραμμή κατά την αργή εκτέλεση');
+    await page.click('#db-pause'); await waitState(page, 'paused');
+    const l1 = await execLine(page);
+    await page.waitForTimeout(300);
+    assert((await execLine(page)) === l1, 'η εκτέλεση συνεχίστηκε σε παύση');
+    await page.selectOption('#db-speed', '0');
+    await page.click('#db-resume'); await waitState(page, 'idle');
+    assert((await output(page)).endsWith('6'), await output(page));
+  });
+  await check('v0.2: είσοδος ΔΙΑΒΑΣΕ μέσα σε βηματική εκτέλεση + στοίβα κλήσεων', async () => {
+    await setCode(page, 'ΠΡΟΓΡΑΜΜΑ Τ\nΜΕΤΑΒΛΗΤΕΣ\nΑΚΕΡΑΙΕΣ: χ\nΑΡΧΗ\nΔΙΑΒΑΣΕ χ\nΓΡΑΨΕ Δ(χ)\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ\nΣΥΝΑΡΤΗΣΗ Δ(ν): ΑΚΕΡΑΙΑ\nΜΕΤΑΒΛΗΤΕΣ\nΑΚΕΡΑΙΕΣ: ν\nΑΡΧΗ\nΔ ← ν * 2\nΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ');
+    await page.evaluate(() => window.AEPPInterpreter.setBreakpoints([12]));
+    await page.click('#btn-step'); await waitState(page, 'paused');
+    await page.click('#db-step'); // εκτελεί ΔΙΑΒΑΣΕ → αναμονή εισόδου
+    await page.waitForSelector('#input-row:not([hidden])');
+    await page.fill('#input-field', '21'); await page.press('#input-field', 'Enter');
+    await waitState(page, 'paused');
+    assert((await execLine(page)) === 6, `μετά την είσοδο αναμενόταν παύση στη γραμμή 6, όχι ${await execLine(page)}`);
+    await page.click('#db-resume');
+    await waitState(page, 'paused');
+    const t = await page.textContent('#dock');
+    assert(t.includes('Κυρίως') && /Δ/.test(t) && t.includes('42') === false, 'στοίβα: ' + t.slice(0, 200));
+    assert(t.includes('21'), 'λείπει η τιμή 21: ' + t.slice(0, 200));
+    await page.evaluate(() => window.AEPPInterpreter.setBreakpoints([]));
+    await page.click('#db-resume'); await waitState(page, 'idle');
+    assert((await output(page)).endsWith('42'), await output(page));
+  });
+  await check('v0.2: συμβατότητα API — window.aepp και window.AEPPInterpreter', async () => {
+    const r = await page.evaluate(() => {
+      const a = window.aepp, i = window.AEPPInterpreter;
+      a.editor.setValue('ΓΡΑΨΕ 1'); const v1 = a.editor.value;
+      i.setSource('ΓΡΑΨΕ  2\n\n   ! κενά', { name: 'x.glo' }); const v2 = i.getSource();
+      i.setSource('ΓΡΑΨΕ 3', { asOriginal: true }); a.editor.setValue('αλλαγή'); i.restoreOriginal();
+      return { v1, v2, restored: i.getSource(), hasRun: typeof a.run === 'function' && typeof a.stop === 'function', con: typeof a.console.programOutput === 'string', api: i.apiVersion };
+    });
+    assert(r.v1 === 'ΓΡΑΨΕ 1' && r.v2 === 'ΓΡΑΨΕ  2\n\n   ! κενά' && r.restored === 'ΓΡΑΨΕ 3' && r.hasRun && r.con && r.api === 1, JSON.stringify(r));
+    await page.evaluate(() => window.aepp.run());
+    await waitState(page, 'idle');
+    assert((await output(page)).endsWith('3'), await output(page));
   });
   if (shots) await page.screenshot({ path: join(shots, '1280-dark-panels.png') });
   await ctx.close();

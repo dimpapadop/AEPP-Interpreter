@@ -1,6 +1,6 @@
 import type * as A from './ast';
 import { GlossaError, type Diagnostic } from './errors';
-import { Interpreter, type ReadRequest, type Yield } from './interpreter';
+import { Interpreter, type ReadRequest, type StepYield, type Yield } from './interpreter';
 import { parse } from './parser';
 import { analyze, type Analysis } from './semantic';
 import type { Value } from './values';
@@ -57,6 +57,14 @@ export class Session {
   line = 0;
   pendingRead?: ReadRequest;
   error?: Diagnostic;
+  /** Γραμμές με σημείο διακοπής (breakpoints). */
+  breakpoints = new Set<number>();
+  /** Η εντολή που πρόκειται να εκτελεστεί (το τελευταίο βήμα που λήφθηκε). */
+  cur?: StepYield;
+  /** Αληθές όταν η τελευταία advance() σταμάτησε σε σημείο διακοπής. */
+  hitBreakpoint = false;
+  /** Καλείται σε κάθε νέο βήμα (πριν εκτελεστεί η εντολή) — π.χ. για πίνακα τιμών. */
+  onStep?: (y: StepYield, n: number) => void;
   readonly interp: Interpreter;
   private gen: Generator<Yield, void, string | undefined>;
   private limits: Limits;
@@ -93,6 +101,7 @@ export class Session {
    */
   advance(maxSteps = Infinity, deadline = Infinity): SessionStatus {
     if (this.status !== 'running') return this.status;
+    this.hitBreakpoint = false;
     let budget = maxSteps;
     try {
       let send = this.nextInput;
@@ -104,9 +113,12 @@ export class Session {
         const y = r.value;
         if (y.k === 'step') {
           this.line = y.loc.line;
+          this.cur = y;
           if (++this.steps > this.limits.maxSteps) {
             throw new GlossaError('limit', `Υπέρβαση ορίου βημάτων (${this.limits.maxSteps.toLocaleString('el-GR')}) — πιθανή ατέρμονη επανάληψη`, y.loc);
           }
+          this.onStep?.(y, this.steps);
+          if (this.breakpoints.size && this.breakpoints.has(y.loc.line)) { this.hitBreakpoint = true; return this.status; }
           if (--budget <= 0) return this.status;
           if ((this.steps & 1023) === 0 && performance.now() > deadline) return this.status;
         } else {

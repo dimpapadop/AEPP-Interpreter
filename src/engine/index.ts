@@ -8,3 +8,5 @@ export { Interpreter, type ReadRequest, type Frame, type Cell } from './interpre
 export * from './values';
 export * from './input';
 export * from './session';
+export * from './snapshot';
+export { condText, type TraceEvent, type StepYield, type Phase, type LastCond } from './interpreter';

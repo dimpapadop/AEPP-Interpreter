@@ -1,7 +1,9 @@
 import type { Mode, Separator } from '../engine';
 
 export type Theme = 'system' | 'light' | 'dark';
-export type Preset = 'simple' | 'teaching' | 'custom';
+export type Preset = 'simple' | 'debug' | 'teaching' | 'arrays' | 'custom';
+export type PanelId = 'variables' | 'flowchart' | 'trace' | 'arrays' | 'input';
+export interface Panels { input: boolean; keywords: boolean; variables: boolean; flowchart: boolean; trace: boolean; arrays: boolean; debugbar: boolean }
 
 export interface Prefs {
   theme: Theme;
@@ -9,9 +11,15 @@ export interface Prefs {
   wrap: boolean;
   mode: Mode;
   /** Προαιρετικά πάνελ — όλα κρυφά αρχικά. */
-  panels: { input: boolean; keywords: boolean };
+  panels: Panels;
   preset: Preset;
   split: number; // ποσοστό πλάτους επεξεργαστή (desktop)
+  dockW: number; // πλάτος πάνελ εργαλείων σε px (desktop)
+  dockTab: PanelId;
+  speedMs: number;
+  watch: string[];
+  showPrev: boolean;
+  trace: { changesOnly: boolean; cols: string[] };
   input: {
     mode: 'interactive' | 'text' | 'file';
     text: string;
@@ -29,15 +37,24 @@ export const DEFAULT_PREFS: Prefs = {
   fontSize: 15,
   wrap: false,
   mode: 'auto',
-  panels: { input: false, keywords: false },
+  panels: { input: false, keywords: false, variables: false, flowchart: false, trace: false, arrays: false, debugbar: false },
   preset: 'simple',
   split: 58,
+  dockW: 400,
+  dockTab: 'variables',
+  speedMs: 0,
+  watch: [],
+  showPrev: false,
+  trace: { changesOnly: false, cols: [] },
   input: { mode: 'interactive', text: '', fileText: '', fileName: '', separator: 'auto', decimalComma: false, onExhausted: 'error' },
 };
 
-export const PRESETS: Record<Exclude<Preset, 'custom'>, { label: string; panels: Prefs['panels'] }> = {
-  simple: { label: 'Απλό (επεξεργαστής + έξοδος)', panels: { input: false, keywords: false } },
-  teaching: { label: 'Διδασκαλία (+ δεδομένα, σύμβολα)', panels: { input: true, keywords: true } },
+const OFF: Panels = { input: false, keywords: false, variables: false, flowchart: false, trace: false, arrays: false, debugbar: false };
+export const PRESETS: Record<Exclude<Preset, 'custom'>, { label: string; panels: Panels }> = {
+  simple: { label: 'Απλή (επεξεργαστής + έξοδος)', panels: { ...OFF } },
+  debug: { label: 'Αποσφαλμάτωση', panels: { ...OFF, debugbar: true, variables: true } },
+  teaching: { label: 'Διδασκαλία', panels: { ...OFF, debugbar: true, variables: true, flowchart: true, keywords: true } },
+  arrays: { label: 'Πίνακες', panels: { ...OFF, debugbar: true, variables: true, arrays: true, input: true } },
 };
 
 function safeGet(key: string): string | null {
@@ -53,7 +70,7 @@ export function loadPrefs(): Prefs {
   if (!raw) return structuredClone(DEFAULT_PREFS);
   try {
     const p = JSON.parse(raw) as Partial<Prefs>;
-    return { ...DEFAULT_PREFS, ...p, panels: { ...DEFAULT_PREFS.panels, ...p.panels }, input: { ...DEFAULT_PREFS.input, ...p.input } };
+    return { ...DEFAULT_PREFS, ...p, panels: { ...DEFAULT_PREFS.panels, ...p.panels }, input: { ...DEFAULT_PREFS.input, ...p.input }, trace: { ...DEFAULT_PREFS.trace, ...p.trace } };
   } catch {
     return structuredClone(DEFAULT_PREFS);
   }

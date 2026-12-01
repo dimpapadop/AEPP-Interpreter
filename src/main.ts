@@ -1,16 +1,20 @@
 import './ui/styles.css';
 import { openSearchPanel } from '@codemirror/search';
-import { compile, convertInput, isArray, type CompileResult, type Diagnostic, type FreeVariable, type Mode, type Value } from './engine';
+import { compile, convertInput, isArray, type CompileResult, type Diagnostic, type FreeVariable, type Mode, type Snapshot, type Value } from './engine';
 import { CodeEditor } from './ui/editor';
 import { ConsoleView } from './ui/console';
 import { InputPanel } from './ui/inputPanel';
-import { loadPrefs, savePrefs, safeRead, safeSet, PRESETS, type Prefs, type Theme } from './ui/prefs';
+import { Dock } from './ui/dock';
+import { Runtime } from './ui/runtime';
+import { VariablesPanel } from './ui/panels/variables';
+import { BOOL_LABEL, esc, sliceLoc } from './ui/util';
+import { loadPrefs, savePrefs, safeRead, safeSet, PRESETS, type PanelId, type Prefs, type Theme } from './ui/prefs';
 import { formatSource } from './ui/format';
 import { EXAMPLES } from './ui/examples';
 import { copyText, download, readTextFile } from './ui/files';
-import type { FromWorker, ToWorker } from './worker/protocol';
+import type { At, FromWorker, Observe } from './worker/protocol';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const app = $('app');
 const prefs = loadPrefs();
@@ -43,9 +47,10 @@ const editor = new CodeEditor({
   onChange: (doc) => {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => safeSet(SRC_KEY, doc), 300);
+    emit('change', { length: doc.length });
   },
   lint: (doc) => compileCached(doc).diagnostics,
-  onRun: () => void run(),
+  onRun: () => resumeOrRun(),
   onStop: () => stop(),
   onSave: () => saveFile(),
 });
@@ -74,10 +79,6 @@ function loadSource(src: string, name: string, asOriginal = true) {
 // ---------- Κονσόλα ----------
 const con = new ConsoleView($('console'));
 con.onLineClick = (line) => { if (isMobile()) setTab('code'); editor.goToLine(line); };
-
-// ---------- Πάνελ δεδομένων ----------
-const dataPane = $('pane-data');
-const inputPanel = new InputPanel(dataPane, prefs, persist, () => setPanel('input', false));
 
 // ---------- Θέμα, γραμματοσειρά ----------
 function applyTheme(t: Theme) {
@@ -115,31 +116,57 @@ kb.addEventListener('click', (e) => {
   if (b) editor.insert(KEYWORDS[Number(b.dataset.i)][1]);
 });
 
-function setPanel(which: 'input' | 'keywords', on: boolean, fromPreset = false) {
-  prefs.panels[which] = on;
-  if (!fromPreset) prefs.preset = 'custom';
-  syncPanels();
-  persist();
-}
+const dockEl = $('dock');
+const variablesPanel = new VariablesPanel(prefs, persist);
+const inputSection = document.createElement('section');
+const inputPanel = new InputPanel(inputSection, prefs, persist, () => dock.setOpen('input', false));
+const dock = new Dock(dockEl, $('dock-tabs'), $('dock-body'), $('splitter-dock'), prefs, {
+  mobileToolsVisible: () => !isMobile() || app.dataset.tab === 'tools',
+  onChange: () => { persist(); syncPanels(); pushObserve(); },
+});
+dock.register(variablesPanel);
+dock.register({ id: 'input', title: 'Δεδομένα', el: inputSection, setVisible: () => undefined });
+
+const DOCK_ORDER: PanelId[] = ['variables', 'flowchart', 'trace', 'arrays', 'input'];
+const CHECKS: [string, keyof Prefs['panels']][] = [
+  ['tg-debugbar', 'debugbar'], ['tg-variables', 'variables'], ['tg-input', 'input'], ['tg-keywords', 'keywords'],
+];
 function syncPanels() {
-  dataPane.hidden = !prefs.panels.input;
-  $('tab-data').hidden = !prefs.panels.input;
+  dock.sync();
   kb.hidden = !prefs.panels.keywords;
-  ($('tg-input') as HTMLInputElement).checked = prefs.panels.input;
-  ($('tg-keywords') as HTMLInputElement).checked = prefs.panels.keywords;
+  $('tab-tools').hidden = !dock.anyOpen();
+  if (!dock.anyOpen() && app.dataset.tab === 'tools') setTab('code');
+  for (const [id, key] of CHECKS) { const el = document.getElementById(id) as HTMLInputElement | null; if (el) el.checked = prefs.panels[key]; }
   ($('preset') as HTMLSelectElement).value = prefs.preset;
-  if (!prefs.panels.input && app.dataset.tab === 'data') setTab('code');
+  dockEl.style.setProperty('--dock-w', `${prefs.dockW}px`);
+  syncRunUi();
 }
-$('tg-input').onchange = (e) => setPanel('input', (e.target as HTMLInputElement).checked);
-$('tg-keywords').onchange = (e) => setPanel('keywords', (e.target as HTMLInputElement).checked);
+for (const [id, key] of CHECKS) {
+  const el = document.getElementById(id) as HTMLInputElement | null;
+  if (!el) continue;
+  el.onchange = () => {
+    if (DOCK_ORDER.includes(key as PanelId)) {
+      dock.setOpen(key as PanelId, el.checked);
+      if (el.checked && isMobile()) setTab('tools');
+    } else {
+      prefs.panels[key] = el.checked;
+      prefs.preset = 'custom';
+      syncPanels();
+      persist();
+    }
+  };
+}
 $('preset').onchange = (e) => {
   const v = (e.target as HTMLSelectElement).value as Prefs['preset'];
   prefs.preset = v;
-  if (v !== 'custom') { prefs.panels = { ...PRESETS[v].panels }; }
+  if (v !== 'custom') {
+    prefs.panels = { ...PRESETS[v].panels };
+    prefs.dockTab = DOCK_ORDER.find((id) => prefs.panels[id]) ?? prefs.dockTab;
+  }
   syncPanels();
+  pushObserve();
   persist();
 };
-syncPanels();
 
 // ---------- Λειτουργία γλώσσας ----------
 const modeSel = $('mode') as HTMLSelectElement;
@@ -159,49 +186,97 @@ function forceLint() {
 compileCached(editor.value);
 
 // ---------- Καρτέλες κινητού ----------
-function setTab(tab: 'code' | 'output' | 'data') {
+function setTab(tab: 'code' | 'output' | 'tools') {
   app.dataset.tab = tab;
   document.querySelectorAll<HTMLButtonElement>('[data-tab-set]').forEach((b) => {
     if (b.dataset.tabSet === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   if (tab === 'output') $('output-dot').hidden = true;
+  dock.refreshVisibility();
 }
 document.querySelectorAll<HTMLButtonElement>('[data-tab-set]').forEach((b) => { b.onclick = () => setTab(b.dataset.tabSet as 'code'); });
 
 // ---------- Εκτέλεση (Web Worker) ----------
-let worker: Worker | undefined;
-let running = false;
+const rt = new Runtime();
 let lastDiagnostics: Diagnostic[] = [];
+let runSource = '';
+let runLines: string[] = [];
+let lastAt: At | undefined;
+let lastStart: 'run' | 'step' = 'run';
+let debugSession = false;
+let lastResult: RunSummary | undefined;
 const statusEl = $('run-status');
 const inputRow = $('input-row') as HTMLFormElement;
 const inputField = $('input-field') as HTMLInputElement;
+const nf = (n: number) => n.toLocaleString('el-GR');
 
-function spawnWorker() {
-  worker = new Worker(new URL('./worker/engine.worker.ts', import.meta.url), { type: 'module' });
-  worker.onmessage = (ev: MessageEvent<FromWorker>) => onWorkerMessage(ev.data);
-  worker.onerror = (e) => {
-    con.error({ kind: 'runtime', severity: 'error', message: `Εσωτερικό σφάλμα εκτελεστή: ${e.message}` });
-    finishRun();
-    worker?.terminate();
-    worker = undefined;
-  };
+interface RunSummary { status: 'done' | 'error' | 'stopped'; steps: number; error?: Diagnostic; output: string; finishedAt: number }
+const listeners: Record<string, Set<(d: unknown) => void>> = {};
+const emit = (ev: string, data?: unknown) => listeners[ev]?.forEach((f) => { try { f(data); } catch { /* ο παραλήπτης δεν πρέπει να επηρεάζει την εκτέλεση */ } });
+
+function observeFlags(): Observe {
+  return { vars: dock.isOpen('variables'), trace: false, arrays: false };
 }
-spawnWorker();
+function pushObserve() { rt.setObserve(observeFlags()); }
 
 function setStatus(text: string, cls = '') {
   statusEl.textContent = text;
   statusEl.className = `status ${cls}`;
 }
 
-function setRunning(on: boolean) {
-  running = on;
-  $('btn-run').hidden = on;
-  $('btn-stop').hidden = !on;
+const speedActive = () => (prefs.panels.debugbar || debugSession ? prefs.speedMs : 0);
+
+function syncDebugbar() {
+  const show = prefs.panels.debugbar || (rt.active && debugSession);
+  $('debugbar').hidden = !show;
+  const st = rt.state;
+  const idle = st === 'idle';
+  ($('db-resume') as HTMLButtonElement).disabled = !(idle || st === 'paused');
+  $('db-resume').querySelector('span')!.textContent = idle ? 'Εκτέλεση' : 'Συνέχεια';
+  ($('db-pause') as HTMLButtonElement).disabled = st !== 'running';
+  ($('db-step') as HTMLButtonElement).disabled = !(idle || st === 'paused');
+  ($('db-restart') as HTMLButtonElement).disabled = idle && !runSource;
+  ($('db-speed') as HTMLSelectElement).value = String(prefs.speedMs);
+  if (idle && !lastAt) $('db-status').textContent = prefs.panels.debugbar ? 'Πατήστε «Βήμα» για βηματική εκτέλεση ή «Εκτέλεση». Κάντε κλικ στον αριθμό γραμμής για σημείο διακοπής.' : '';
 }
 
-const nf = (n: number) => n.toLocaleString('el-GR');
+function syncRunUi() {
+  const active = rt.active;
+  $('btn-run').hidden = active;
+  $('btn-stop').hidden = !active;
+  syncDebugbar();
+}
+rt.onState = () => { syncRunUi(); emit('state', rt.state); };
+rt.onCrash = (msg) => {
+  con.error({ kind: 'runtime', severity: 'error', message: `Εσωτερικό σφάλμα εκτελεστή: ${msg}` });
+  finishRun(false);
+};
 
-function onWorkerMessage(m: FromWorker) {
+function dbStatusHtml(at: At, note?: string) {
+  const line = (runLines[at.line - 1] ?? '').trim();
+  const c = at.cond;
+  const cond = c ? ` · συνθήκη: <code>${esc(c.txt ?? sliceLoc(runSource, c.loc))}</code> → <b class="${c.v ? 'ok' : 'no'}">${BOOL_LABEL(c.v)}</b>` : '';
+  return `${note ? `<b>${esc(note)}</b> · ` : ''}Επόμενη: γραμμή <b>${at.line}</b> <code>${esc(line)}</code> · βήμα ${nf(at.steps)}${cond}`;
+}
+
+function applyAt(at: At, snap: Snapshot | undefined, note?: string) {
+  lastAt = at;
+  editor.setActiveLine(at.line);
+  $('db-status').innerHTML = dbStatusHtml(at, note);
+  variablesPanel.update(snap, at, runSource);
+}
+
+function finishRun(clearUi = true) {
+  inputRow.hidden = true;
+  debugSession = false;
+  editor.setActiveLine(null);
+  lastAt = undefined;
+  if (clearUi) $('db-status').textContent = '';
+  if (isMobile() && document.activeElement === inputField) inputField.blur();
+  syncRunUi();
+}
+
+rt.onMessage = (m: FromWorker) => {
   switch (m.type) {
     case 'output':
       con.pushLines(m.lines);
@@ -211,6 +286,22 @@ function onWorkerMessage(m: FromWorker) {
       setStatus(`εκτελείται… ${nf(m.steps)} βήματα`, 'is-running');
       inputPanel.setConsumed(m.consumed);
       break;
+    case 'snapshot':
+      variablesPanel.update(m.snap, m.at, runSource);
+      break;
+    case 'active':
+      inputPanel.setConsumed(m.consumed);
+      setStatus('αργή εκτέλεση…', 'is-running');
+      applyAt(m.at, m.snap);
+      break;
+    case 'paused': {
+      con.flush();
+      inputPanel.setConsumed(m.consumed);
+      const note = m.reason === 'breakpoint' ? 'Σημείο διακοπής' : m.reason === 'pause' ? 'Παύση' : undefined;
+      setStatus(m.reason === 'breakpoint' ? `σημείο διακοπής — γραμμή ${m.at.line}` : 'σε παύση', 'is-running');
+      applyAt(m.at, m.snap, note);
+      break;
+    }
     case 'input-request': {
       con.flush();
       const typeLabel = { int: 'ακέραιος', real: 'αριθμός', bool: 'ΑΛΗΘΗΣ/ΨΕΥΔΗΣ', str: 'κείμενο', any: 'τιμή' }[m.varType];
@@ -218,6 +309,7 @@ function onWorkerMessage(m: FromWorker) {
       $('input-label').textContent = `Δώστε τιμή για ${m.name} (${typeLabel}) — γραμμή ${m.line}`;
       inputRow.hidden = false;
       setStatus('αναμονή εισόδου', 'is-running');
+      if (debugSession || prefs.speedMs) applyAt(m.at, m.snap, 'Αναμονή εισόδου'); else variablesPanel.update(m.snap, m.at, runSource);
       if (isMobile()) setTab('output');
       inputField.value = '';
       inputField.focus();
@@ -227,6 +319,7 @@ function onWorkerMessage(m: FromWorker) {
       con.flush();
       inputPanel.setConsumed(m.consumed);
       const warnings = m.diagnostics.filter((d) => d.severity === 'warning');
+      if (m.snap) variablesPanel.update(m.snap, m.at, runSource);
       if (m.status === 'done') {
         setStatus(`ολοκληρώθηκε · ${nf(m.steps)} βήματα · ${(m.elapsedMs / 1000).toLocaleString('el-GR', { maximumFractionDigits: 2 })} s`, 'is-ok');
         editor.markError(null, warnings);
@@ -235,44 +328,39 @@ function onWorkerMessage(m: FromWorker) {
         setStatus(m.error.kind === 'limit' ? 'διακόπηκε' : 'σφάλμα', 'is-error');
         editor.markError(m.error.loc?.line ?? null, [...warnings, m.error]);
       }
+      lastResult = { status: m.status, steps: m.steps, error: m.error, output: con.programOutput, finishedAt: Date.now() };
       finishRun();
+      emit('done', lastResult);
       break;
     }
   }
-}
-
-function finishRun() {
-  setRunning(false);
-  inputRow.hidden = true;
-  if (isMobile() && document.activeElement === inputField) inputField.blur();
-}
+};
 
 inputRow.onsubmit = (e) => {
   e.preventDefault();
-  if (!worker || !running) return;
+  if (rt.state !== 'input') return;
   const v = inputField.value;
   inputRow.hidden = true;
   setStatus('εκτελείται…', 'is-running');
-  post({ type: 'input', value: v });
+  rt.sendInput(v);
 };
 inputField.addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); });
 
-function post(m: ToWorker) { worker!.postMessage(m); }
-
-async function run() {
-  if (running) return;
+async function startSession(start: 'run' | 'step'): Promise<void> {
+  if (rt.active) return;
   const src = editor.value;
   const res = compile(src, prefs.mode);
   lastDiagnostics = res.diagnostics;
   con.flush();
   const time = new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  con.push('run', `▶ Εκτέλεση ${time}`);
-  if (isMobile()) setTab('output');
+  con.push('run', `${start === 'step' ? '⏭ Βηματική εκτέλεση' : '▶ Εκτέλεση'} ${time}`);
+  if (isMobile() && start === 'run') setTab('output');
   if (!res.ok) {
     const err = res.diagnostics.find((d) => d.severity === 'error')!;
     con.error(err);
     setStatus('σφάλμα', 'is-error');
     editor.markError(err.loc?.line ?? null, res.diagnostics);
+    if (isMobile()) setTab('output');
     return;
   }
   for (const w of res.diagnostics.filter((d) => d.severity === 'warning')) con.error(w);
@@ -284,30 +372,58 @@ async function run() {
     if (r === null) { con.push('info', 'Η εκτέλεση ακυρώθηκε.'); return; }
     initialValues = r;
   }
-  if (!worker) spawnWorker();
-  setRunning(true);
-  setStatus('εκτελείται…', 'is-running');
+  runSource = src;
+  runLines = src.split('\n');
+  lastStart = start;
+  lastAt = undefined;
+  debugSession = start === 'step';
+  variablesPanel.reset();
+  setStatus(start === 'step' ? 'έναρξη βηματικής εκτέλεσης…' : 'εκτελείται…', 'is-running');
   inputPanel.setConsumed(0);
   const interactive = inputPanel.interactive;
-  post({
-    type: 'run', source: src, mode: prefs.mode, decimalComma: prefs.input.decimalComma, initialValues,
+  rt.start({
+    source: src, mode: prefs.mode, decimalComma: prefs.input.decimalComma, initialValues, start,
     input: { interactive, values: interactive ? [] : inputPanel.getValues(), onExhausted: prefs.input.onExhausted },
+    breakpoints: editor.breakpoints, speedMs: speedActive(), observe: observeFlags(),
   });
+  emit('state', rt.state);
 }
+const run = () => startSession('run');
 
 function stop() {
-  if (!running) return;
-  worker?.terminate();
-  worker = undefined;
+  if (!rt.active) return;
+  rt.stop();
   con.flush();
   con.error({ kind: 'limit', severity: 'error', message: 'Η εκτέλεση διακόπηκε από τον χρήστη.' });
   setStatus('διακόπηκε', 'is-error');
+  lastResult = { status: 'stopped', steps: lastAt?.steps ?? 0, output: con.programOutput, finishedAt: Date.now() };
   finishRun();
-  spawnWorker();
+  emit('done', lastResult);
 }
 
+/** Συνέχεια (αν είναι σε παύση) ή έναρξη εκτέλεσης. */
+function resumeOrRun() { if (rt.state === 'paused') rt.resume(); else void run(); }
+/** Επόμενο βήμα (αν είναι σε παύση) ή έναρξη βηματικής εκτέλεσης. */
+function stepOrStart() { if (rt.state === 'paused') rt.step(); else if (rt.state === 'idle') void startSession('step'); }
+async function restart() {
+  if (rt.active) { rt.stop(); finishRun(); }
+  await startSession(lastStart);
+}
+
+editor.onBreakpointsChanged = (lines) => rt.setBreakpoints(lines);
 $('btn-run').onclick = () => void run();
 $('btn-stop').onclick = () => stop();
+$('btn-step').onclick = () => stepOrStart();
+$('db-resume').onclick = () => resumeOrRun();
+$('db-pause').onclick = () => rt.pause();
+$('db-step').onclick = () => stepOrStart();
+$('db-restart').onclick = () => void restart();
+$('db-bp').onclick = () => editor.toggleBreakpointAtCursor();
+($('db-speed') as HTMLSelectElement).onchange = (e) => {
+  prefs.speedMs = Number((e.target as HTMLSelectElement).value);
+  persist();
+  rt.setSpeed(prefs.speedMs);
+};
 $('btn-clear').onclick = () => { con.clear(); setStatus(''); };
 $('btn-copy').onclick = async () => { const ok = await copyText(con.text); setStatus(ok ? 'αντιγράφηκε' : 'η αντιγραφή απέτυχε'); };
 $('btn-export').onclick = () => download('exodos.txt', `${con.text}\n`);
@@ -399,7 +515,7 @@ fileCode.onchange = async () => {
 const fileData = $('file-data') as HTMLInputElement;
 fileData.onchange = async () => {
   const f = fileData.files?.[0];
-  if (f) { if (!prefs.panels.input) setPanel('input', true); await inputPanel.loadFile(f); }
+  if (f) { if (!prefs.panels.input) dock.setOpen('input', true); if (isMobile()) setTab('tools'); await inputPanel.loadFile(f); }
   fileData.value = '';
 };
 
@@ -458,7 +574,7 @@ function showExamples() {
       prefs.input.text = x.data;
       prefs.input.fileName = '';
       prefs.input.mode = 'text';
-      setPanel('input', true);
+      dock.setOpen('input', true);
       inputPanel.refresh();
       persist();
     }
@@ -515,7 +631,7 @@ splitter.addEventListener('pointerdown', (e) => {
   splitter.setPointerCapture(e.pointerId);
   splitter.classList.add('is-drag');
   const rect = ws.getBoundingClientRect();
-  const side = dataPane.hidden ? 0 : (vertical() ? 0 : dataPane.getBoundingClientRect().width);
+  const side = dockEl.hidden ? 0 : (vertical() ? 0 : dockEl.getBoundingClientRect().width + 6);
   const move = (ev: PointerEvent) => {
     const pct = vertical() ? ((ev.clientY - rect.top) / rect.height) * 100 : ((ev.clientX - rect.left) / (rect.width - side)) * 100;
     prefs.split = Math.min(85, Math.max(20, pct));
@@ -537,8 +653,11 @@ splitter.addEventListener('keydown', (e) => {
 // ---------- Συντομεύσεις εκτός επεξεργαστή ----------
 window.addEventListener('keydown', (e) => {
   const mod = e.ctrlKey || e.metaKey;
-  if ((mod && e.key === 'Enter') || e.key === 'F5') { e.preventDefault(); if (e.shiftKey && e.key === 'F5') stop(); else void run(); }
-  else if (e.key === 'Escape' && running && !dlg.open) stop();
+  if (e.key === 'F5' && e.shiftKey) { e.preventDefault(); stop(); }
+  else if ((mod && e.key === 'Enter') || e.key === 'F5') { e.preventDefault(); resumeOrRun(); }
+  else if (e.key === 'F10') { e.preventDefault(); stepOrStart(); }
+  else if (e.key === 'F9' && document.activeElement?.closest('.cm-editor') === null) { e.preventDefault(); editor.toggleBreakpointAtCursor(); }
+  else if (e.key === 'Escape' && (rt.state === 'running' || rt.state === 'input') && !dlg.open) stop();
   else if (mod && (e.key === 's' || e.key === 'S')) { e.preventDefault(); saveFile(); }
   else if (mod && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); fileCode.click(); }
   else if (e.shiftKey && e.altKey && (e.key === 'F' || e.key === 'f' || e.code === 'KeyF')) { e.preventDefault(); formatCode(); }
@@ -571,5 +690,86 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => undefined); });
 }
 
-// Έκθεση για αυτοματοποιημένες δοκιμές.
-(window as unknown as { aepp: unknown }).aepp = { editor, run, stop, console: con, get lastDiagnostics() { return lastDiagnostics; } };
+// ---------- Dock: πλάτος, μεγιστοποίηση ----------
+const dockSplitter = $('splitter-dock');
+dockSplitter.addEventListener('pointerdown', (e) => {
+  dockSplitter.setPointerCapture(e.pointerId);
+  dockSplitter.classList.add('is-drag');
+  const rect = ws.getBoundingClientRect();
+  const move = (ev: PointerEvent) => {
+    prefs.dockW = Math.round(Math.min(rect.width * 0.7, Math.max(280, rect.right - ev.clientX)));
+    dockEl.style.setProperty('--dock-w', `${prefs.dockW}px`);
+  };
+  dockSplitter.addEventListener('pointermove', move);
+  dockSplitter.addEventListener('pointerup', () => { dockSplitter.classList.remove('is-drag'); dockSplitter.removeEventListener('pointermove', move); persist(); }, { once: true });
+});
+dockSplitter.addEventListener('keydown', (e) => {
+  const d = e.key === 'ArrowLeft' ? 20 : e.key === 'ArrowRight' ? -20 : 0;
+  if (!d) return;
+  e.preventDefault();
+  prefs.dockW = Math.min(1200, Math.max(280, prefs.dockW + d));
+  dockEl.style.setProperty('--dock-w', `${prefs.dockW}px`);
+  persist();
+});
+$('dock-max').onclick = () => {
+  const on = !app.classList.contains('dock-max');
+  app.classList.toggle('dock-max', on);
+  $('dock-max').title = on ? 'Επαναφορά μεγέθους πάνελ' : 'Μεγιστοποίηση πάνελ';
+  dock.refreshVisibility();
+};
+
+syncPanels();
+pushObserve();
+
+// ---------- Τεκμηριωμένο API ενσωμάτωσης (βλ. docs/INTEGRATION.md) ----------
+// Το `window.aepp` διατηρείται αμετάβλητο από την v0.1 (editor, run, stop, console, lastDiagnostics) — μόνο προστίθενται πεδία.
+(window as unknown as { aepp: unknown }).aepp = {
+  editor, run, stop, console: con, version: VERSION, get lastDiagnostics() { return lastDiagnostics; },
+};
+
+const api = {
+  apiVersion: 1,
+  version: VERSION,
+  /** Τρέχων κώδικας (ακριβώς όπως γράφτηκε: εσοχές, κενά, σκόπιμα λάθη). */
+  getSource: () => editor.value,
+  /** Φορτώνει κώδικα χωρίς αλλαγές. `asOriginal` (προεπιλογή true) τον ορίζει ως «αρχικό» για την επαναφορά. */
+  setSource(src: string, opts: { name?: string; asOriginal?: boolean } = {}) {
+    if (rt.active) stop();
+    loadSource(String(src), opts.name ?? fileName, opts.asOriginal ?? true);
+  },
+  getOriginalSource: () => original,
+  restoreOriginal() { if (rt.active) stop(); editor.setValue(original); editor.markError(null); },
+  setMode(mode: Mode) { modeSel.value = mode; modeSel.onchange?.(new Event('change')); },
+  /** Ορίζει προκαθορισμένα δεδομένα εισόδου (κείμενο) και ενεργοποιεί τον αντίστοιχο τρόπο εισόδου. */
+  setInput(text: string, opts: { separator?: Prefs['input']['separator']; decimalComma?: boolean } = {}) {
+    prefs.input.mode = 'text'; prefs.input.text = text; prefs.input.fileName = '';
+    if (opts.separator) prefs.input.separator = opts.separator;
+    if (opts.decimalComma !== undefined) prefs.input.decimalComma = opts.decimalComma;
+    inputPanel.refresh(); persist();
+  },
+  useInteractiveInput() { prefs.input.mode = 'interactive'; inputPanel.refresh(); persist(); },
+  run: () => run(),
+  stop: () => stop(),
+  pause: () => rt.pause(),
+  resume: () => rt.resume(),
+  step: () => stepOrStart(),
+  getState: () => rt.state,
+  getOutput: () => con.programOutput,
+  getResult: () => lastResult,
+  getBreakpoints: () => editor.breakpoints,
+  setBreakpoints: (lines: number[]) => editor.setBreakpoints(lines),
+  /** Ανοίγει/κλείνει προαιρετικά πάνελ, π.χ. `{ variables: true }`. */
+  setPanels(p: Partial<Record<PanelId | 'keywords' | 'debugbar', boolean>>) {
+    for (const [k, v] of Object.entries(p)) {
+      if (DOCK_ORDER.includes(k as PanelId)) { if (dock.isOpen(k as PanelId) !== v) dock.setOpen(k as PanelId, !!v); }
+      else if (k === 'keywords' || k === 'debugbar') prefs.panels[k] = !!v;
+    }
+    prefs.preset = 'custom'; syncPanels(); pushObserve(); persist();
+  },
+  /** Συμβάντα: 'state' (idle|running|paused|input), 'done' (αποτέλεσμα), 'change' (αλλαγή κώδικα). Επιστρέφει συνάρτηση διαγραφής. */
+  on(ev: 'state' | 'done' | 'change', fn: (d: unknown) => void) {
+    (listeners[ev] ??= new Set()).add(fn);
+    return () => { listeners[ev]?.delete(fn); };
+  },
+};
+(window as unknown as { AEPPInterpreter: unknown }).AEPPInterpreter = api;

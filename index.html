@@ -36,24 +36,30 @@
       <button id="btn-stop" class="btn btn-danger" title="Διακοπή (Shift+F5 / Esc)" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span>Διακοπή</span>
       </button>
+      <button id="btn-step" class="btn btn-icon btn-step" title="Βηματική εκτέλεση (F10)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l9-7zM17 5v14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="sr-only">Βηματική εκτέλεση</span>
+      </button>
       <div class="menu-wrap">
         <button id="btn-tools" class="btn btn-icon" aria-haspopup="true" aria-expanded="false" title="Εργαλεία">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM14 5v14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><span class="sr-only">Εργαλεία</span>
         </button>
         <div id="menu-tools" class="menu" role="menu" hidden>
           <div class="menu-title">Προαιρετικά εργαλεία</div>
+          <label class="menu-check"><input type="checkbox" id="tg-debugbar" /> Έλεγχοι εκτέλεσης (βήμα, παύση, αργά)</label>
+          <label class="menu-check"><input type="checkbox" id="tg-variables" /> Μεταβλητές</label>
+          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.3"><input type="checkbox" id="tg-flowchart" disabled /> Διάγραμμα ροής <small>v0.3</small></label>
+          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.4"><input type="checkbox" id="tg-trace" disabled /> Πίνακας τιμών <small>v0.4</small></label>
+          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.4"><input type="checkbox" id="tg-arrays" disabled /> Οπτικοποίηση πινάκων <small>v0.4</small></label>
           <label class="menu-check"><input type="checkbox" id="tg-input" /> Δεδομένα εισόδου (TXT/CSV)</label>
           <label class="menu-check"><input type="checkbox" id="tg-keywords" /> Γραμμή συμβόλων &amp; λέξεων</label>
-          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.2"><input type="checkbox" disabled /> Μεταβλητές <small>v0.2</small></label>
-          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.3"><input type="checkbox" disabled /> Διάγραμμα ροής <small>v0.3</small></label>
-          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.4"><input type="checkbox" disabled /> Πίνακας τιμών <small>v0.4</small></label>
-          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.4"><input type="checkbox" disabled /> Οπτικοποίηση πινάκων <small>v0.4</small></label>
           <div class="menu-sep"></div>
           <div class="menu-title">Διάταξη</div>
           <label class="menu-row">
             <select id="preset">
               <option value="simple">Απλή</option>
+              <option value="debug">Αποσφαλμάτωση</option>
               <option value="teaching">Διδασκαλία</option>
+              <option value="arrays">Πίνακες</option>
               <option value="custom">Προσαρμοσμένη</option>
             </select>
           </label>
@@ -97,6 +103,26 @@
       </div>
     </header>
 
+    <div id="debugbar" class="debugbar" role="toolbar" aria-label="Έλεγχος εκτέλεσης" hidden>
+      <div class="db-btns">
+        <button id="db-resume" class="btn btn-sm" title="Εκτέλεση / συνέχεια (F5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg><span>Συνέχεια</span></button>
+        <button id="db-pause" class="btn btn-sm" title="Παύση"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Παύση</span></button>
+        <button id="db-step" class="btn btn-sm" title="Επόμενο βήμα (F10)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l9-7zM17 5v14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Βήμα</span></button>
+        <button id="db-restart" class="btn btn-sm" title="Επανεκκίνηση από την αρχή"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.3-5.2M5 4v4h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Επανεκκίνηση</span></button>
+        <button id="db-bp" class="btn btn-sm" title="Σημείο διακοπής στη γραμμή του δρομέα (F9)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg><span>Σημείο διακοπής</span></button>
+        <label class="db-speed" title="Ταχύτητα εκτέλεσης"><span class="sr-only">Ταχύτητα</span>
+          <select id="db-speed" aria-label="Ταχύτητα εκτέλεσης">
+            <option value="0">Κανονική ταχύτητα</option>
+            <option value="1000">Αργά: 1 s ανά βήμα</option>
+            <option value="500">Αργά: 0,5 s ανά βήμα</option>
+            <option value="250">Γρήγορα βήματα: 0,25 s</option>
+            <option value="100">Γρήγορα βήματα: 0,1 s</option>
+          </select>
+        </label>
+      </div>
+      <div id="db-status" class="db-status" aria-live="polite"></div>
+    </div>
+
     <main class="workspace" id="workspace">
       <section class="pane editor-pane" id="pane-code" aria-label="Κώδικας">
         <div class="pane-head">
@@ -126,13 +152,20 @@
           </div>
         </form>
       </section>
-      <aside class="pane side-panel" id="pane-data" aria-label="Δεδομένα εισόδου" hidden></aside>
+      <div class="splitter dock-splitter" id="splitter-dock" role="separator" aria-orientation="vertical" aria-label="Αλλαγή πλάτους πάνελ εργαλείων" tabindex="0" hidden></div>
+      <aside class="pane dock" id="dock" aria-label="Εργαλεία" hidden>
+        <div class="dock-head">
+          <div class="dock-tabs" id="dock-tabs" role="tablist" aria-label="Πάνελ εργαλείων"></div>
+          <button class="btn btn-icon btn-sm" id="dock-max" title="Μεγιστοποίηση πάνελ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="sr-only">Μεγιστοποίηση πάνελ</span></button>
+        </div>
+        <div class="dock-body" id="dock-body"></div>
+      </aside>
     </main>
 
     <nav class="mobile-tabs" aria-label="Προβολή">
       <button data-tab-set="code" aria-current="page">Κώδικας</button>
       <button data-tab-set="output">Έξοδος<span class="dot" id="output-dot" hidden></span></button>
-      <button data-tab-set="data" id="tab-data" hidden>Δεδομένα</button>
+      <button data-tab-set="tools" id="tab-tools" hidden>Εργαλεία</button>
     </nav>
   </div>
 

@@ -449,7 +449,9 @@ class Parser {
         if (!this.isOp(',')) break;
         this.advance();
       }
-      cases.push({ tests, body: this.parseBlock(), loc: ct.loc });
+      const lt = tests[tests.length - 1];
+      const endLoc = lt.kind === 'range' ? lt.to.loc : lt.value.loc;
+      cases.push({ tests, body: this.parseBlock(), loc: span(ct.loc, endLoc) });
     }
     if (!cases.length && !elseBody && !this.isKw('ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ')) this.error(`Αναμενόταν ΠΕΡΙΠΤΩΣΗ, αλλά βρέθηκε ${describeToken(this.t)}`);
     const endLoc = this.closeBlock('ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ', t);

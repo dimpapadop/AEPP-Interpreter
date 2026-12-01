@@ -26,7 +26,7 @@ export type Expr = NumLit | StrLit | BoolLit | VarRef | IndexRef | CallExpr | Un
 export type LValue = VarRef | IndexRef;
 
 // ---------- Εντολές ----------
-interface StmtBase { id: number; loc: Loc }
+interface StmtBase { id: number; loc: Loc; /** Προσωρινή αποθήκευση αντικειμένων βήματος (βελτιστοποίηση διερμηνευτή). */ ys?: Record<string, object> }
 export interface AssignStmt extends StmtBase { kind: 'assign'; target: LValue; value: Expr }
 export interface ReadStmt extends StmtBase { kind: 'read'; targets: LValue[]; keyword: string }
 export interface WriteStmt extends StmtBase { kind: 'write'; args: Expr[]; keyword: string }
