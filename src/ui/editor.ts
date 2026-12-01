@@ -1,7 +1,7 @@
-import { EditorState, Compartment, StateEffect, StateField, RangeSet, RangeSetBuilder, type Extension } from '@codemirror/state';
+import { Annotation, EditorState, Compartment, StateEffect, StateField, RangeSet, RangeSetBuilder, type Extension } from '@codemirror/state';
 import {
   EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection,
-  highlightSpecialChars, Decoration, type DecorationSet, rectangularSelection, crosshairCursor, gutter, GutterMarker,
+  highlightSpecialChars, Decoration, type DecorationSet, rectangularSelection, crosshairCursor, gutter, GutterMarker, WidgetType,
 } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { searchKeymap, highlightSelectionMatches, search } from '@codemirror/search';
@@ -12,6 +12,7 @@ import { tags as t } from '@lezer/highlight';
 import { glossaLanguage, glossaCompletions } from './language';
 import type { Diagnostic } from '../engine';
 import { planInsert } from '../dictation/place';
+import { formatSource } from '../engine/format';
 
 const highlight = HighlightStyle.define([
   { tag: t.keyword, color: 'var(--syn-kw)', fontWeight: '600' },
@@ -105,6 +106,48 @@ const execLineField = StateField.define<DecorationSet>({
   provide: (f) => EditorView.decorations.from(f),
 });
 
+// ---------- Υπαγόρευση μέσα στον επεξεργαστή ----------
+/** Περιοχή που γράφει η υπαγόρευση: [start, end]· `lead` = η περιοχή ξεκινά μετά από αλλαγή γραμμής που προσθέσαμε εμείς. */
+interface DictRegion { start: number; end: number; lead: boolean }
+interface DictState { region: DictRegion | null; interim: string; foreign: boolean }
+const dictAnn = Annotation.define<boolean>();
+const setDictRegion = StateEffect.define<DictRegion | null>();
+const setDictInterim = StateEffect.define<string>();
+class InterimWidget extends WidgetType {
+  constructor(readonly text: string) { super(); }
+  eq(o: InterimWidget) { return o.text === this.text; }
+  toDOM() { const s = document.createElement('span'); s.className = 'cm-dictInterim'; s.textContent = ` ${this.text}`; s.setAttribute('aria-hidden', 'true'); return s; }
+}
+const dictField = StateField.define<DictState>({
+  create: () => ({ region: null, interim: '', foreign: false }),
+  update(v, tr) {
+    let { region, interim, foreign } = v;
+    const own = !!tr.annotation(dictAnn);
+    if (region && !own) {
+      if (tr.docChanged) {
+        const lo = region.start - (region.lead ? 1 : 0);
+        tr.changes.iterChangedRanges((fa, ta) => { if (ta >= lo && fa <= region!.end) foreign = true; });
+      }
+      if (tr.selection && !foreign) {
+        const h = tr.newSelection.main.head;
+        if (h < region.start - 1 || h > region.end) foreign = true;
+      }
+    }
+    if (region) region = { ...region, start: tr.changes.mapPos(region.start, 1), end: tr.changes.mapPos(region.end, 1) };
+    for (const e of tr.effects) {
+      if (e.is(setDictRegion)) { region = e.value; foreign = false; }
+      if (e.is(setDictInterim)) interim = e.value;
+    }
+    return { region, interim, foreign };
+  },
+  provide: (f) => EditorView.decorations.from(f, (v): DecorationSet => {
+    const out = [];
+    if (v.region && v.region.end > v.region.start) out.push(Decoration.mark({ class: 'cm-dictRegion' }).range(v.region.start, v.region.end));
+    if (v.interim && v.region) out.push(Decoration.widget({ widget: new InterimWidget(v.interim), side: 1 }).range(v.region.end));
+    return Decoration.set(out, true);
+  }),
+});
+
 export interface EditorOptions {
   parent: HTMLElement;
   doc: string;
@@ -136,6 +179,8 @@ export class CodeEditor {
   private fontC = new Compartment();
   private lastBps = '';
   onBreakpointsChanged?: (lines: number[]) => void;
+  /** Ο χρήστης επεξεργάστηκε ή μετακίνησε τον δρομέα έξω από την περιοχή υπαγόρευσης. */
+  onDictForeign?: () => void;
 
   constructor(opts: EditorOptions) {
     const runKeys = keymap.of([
@@ -170,6 +215,7 @@ export class CodeEditor {
       lintGutter(),
       errorLineField,
       execLineField,
+      dictField,
       bpField,
       gutter({
         class: 'cm-bpGutter',
@@ -190,6 +236,7 @@ export class CodeEditor {
       this.fontC.of(fontTheme(opts.fontSize)),
       EditorView.contentAttributes.of({ spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off', 'aria-label': 'Επεξεργαστής κώδικα', lang: 'el' }),
       EditorView.updateListener.of((u) => {
+        if (u.state.field(dictField).foreign) { const f = this.onDictForeign; queueMicrotask(() => f?.()); }
         if (u.docChanged) opts.onChange(u.state.doc.toString());
         if (this.onBreakpointsChanged && (u.docChanged || u.transactions.some((t) => t.effects.some((e) => e.is(toggleBp) || e.is(setBps))))) {
           const now = bpLines(u.state).join();
@@ -225,6 +272,46 @@ export class CodeEditor {
     const l = doc.line(Math.min(Math.max(1, line), doc.lines));
     this.view.dispatch({ selection: { anchor: l.from + (l.text.length - l.text.trimStart().length) }, scrollIntoView: true });
     this.view.focus();
+  }
+
+  get dictActive(): boolean { return !!this.view.state.field(dictField).region; }
+
+  /** Γράφει (ή ξαναγράφει) τις γραμμές της υπαγόρευσης στην περιοχή του δρομέα, με εσοχές από τον γύρω κώδικα. */
+  dictApply(lines: string[], format: boolean) {
+    const v = this.view;
+    const st = v.state;
+    const region = st.field(dictField).region;
+    const doc = st.doc.toString();
+    if (!lines.length) {
+      if (region) v.dispatch({ changes: { from: region.start - (region.lead ? 1 : 0), to: region.end, insert: '' }, effects: setDictRegion.of(null), annotations: dictAnn.of(true) });
+      return;
+    }
+    if (!region) {
+      const sel = st.selection.main;
+      const plan = planInsert(doc, sel.from, sel.to, lines, format);
+      const lead = plan.insert.startsWith('\n');
+      const start = plan.from + (lead ? 1 : 0);
+      const end = plan.from + plan.insert.length;
+      v.dispatch({ changes: { from: plan.from, to: plan.to, insert: plan.insert }, selection: { anchor: end }, effects: [setDictRegion.of({ start, end, lead }), EditorView.scrollIntoView(end, { y: 'nearest', yMargin: 40 })], annotations: dictAnn.of(true), userEvent: 'input.dictation' });
+      return;
+    }
+    const prefix = region.start === 0 ? [] : doc.slice(0, region.start - 1).split('\n');
+    const text = format ? formatSource([...prefix, ...lines].join('\n')).split('\n').slice(prefix.length).join('\n') : lines.join('\n');
+    const end = region.start + text.length;
+    v.dispatch({ changes: { from: region.start, to: region.end, insert: text }, selection: { anchor: end }, effects: [setDictRegion.of({ ...region, end }), EditorView.scrollIntoView(end, { y: 'nearest', yMargin: 40 })], annotations: dictAnn.of(true), userEvent: 'input.dictation' });
+  }
+  /** Ολοκληρώνει την περιοχή υπαγόρευσης (το κείμενο μένει ως κανονικός κώδικας). */
+  dictCommit() { this.view.dispatch({ effects: [setDictRegion.of(null), setDictInterim.of('')], annotations: dictAnn.of(true) }); }
+  dictInterim(text: string) { this.view.dispatch({ effects: setDictInterim.of(text), annotations: dictAnn.of(true) }); }
+  /** Αντικαθιστά [from, to] με γραμμές κώδικα (με εσοχές από τον γύρω κώδικα). */
+  replaceWithLines(from: number, to: number, lines: string[], format: boolean) {
+    const v = this.view;
+    const doc = v.state.doc.toString();
+    const ls = doc.lastIndexOf('\n', from - 1) + 1;
+    const prefix = ls === 0 ? [] : doc.slice(0, ls - 1).split('\n');
+    const text = format ? formatSource([...prefix, ...lines].join('\n')).split('\n').slice(prefix.length).join('\n') : lines.join('\n');
+    const start = from === ls || doc.slice(ls, from).trim() === '' ? ls : from;
+    v.dispatch({ changes: { from: start, to, insert: text }, selection: { anchor: start + text.length }, scrollIntoView: true, userEvent: 'input.dictation' });
   }
 
   /** Εισάγει υπαγορευμένο κώδικα στη θέση του δρομέα (βλ. planInsert). Μία συναλλαγή → ένα Ctrl+Z. */

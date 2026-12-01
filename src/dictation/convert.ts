@@ -1,6 +1,7 @@
-import { FILLERS, GREEK_LETTERS, KEYWORD_WORDS, LATIN_LETTERS, rulesFor, type MarkName } from './lexicon';
+import { FILLERS, GREEK_LETTERS, KEYWORD_WORDS, LATIN_LETTERS, rulesFor, rulesForPhon, SINGLE_RULES, type MarkName, type Out } from './lexicon';
 import { isNumberWord, parseNumberWords } from './numbers';
 import { KEYWORDS, normalizeWord } from '../engine/lexer';
+import { phon } from './phonetic';
 import { distance, norm, tokenizeRaw, type Raw } from './text';
 
 /**
@@ -27,6 +28,10 @@ export interface Tok {
 }
 export interface Note { level: 'check' | 'info'; text: string; line?: number }
 export interface Conversion { tokens: Tok[]; lines: string[]; notes: Note[] }
+export interface ConvertOptions {
+  /** Κανονικοποιημένα ονόματα που υπάρχουν ήδη στον κώδικα — δεν «διορθώνονται» ποτέ προς λέξη-κλειδί. */
+  known?: Set<string>;
+}
 
 const LS = new Set([
   'ΠΡΟΓΡΑΜΜΑ', 'ΑΛΓΟΡΙΘΜΟΣ', 'ΤΕΛΟΣ', 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ', 'ΤΕΛΟΣ_ΑΝ', 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ', 'ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ', 'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ', 'ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ',
@@ -39,6 +44,17 @@ const CMP = new Set(['<', '<=', '>', '>=', '<>', '=']);
 const AFTER_CMP = new Set(['απο', 'του', 'της', 'με', 'προς', 'των']);
 const END_AFTER = new Set(['ΤΟΤΕ', 'ΑΡΧΗ', 'ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ', 'ΤΕΛΟΣ_ΑΝ', 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ', 'ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ', 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ', 'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ', 'ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ', 'ΑΛΛΙΩΣ', 'ΣΤΑΘΕΡΕΣ', 'ΜΕΤΑΒΛΗΤΕΣ']);
 
+const OPERAND_KW = new Set(['ΓΡΑΨΕ', 'ΕΜΦΑΝΙΣΕ', 'ΕΚΤΥΠΩΣΕ', 'ΔΙΑΒΑΣΕ', 'ΚΑΛΕΣΕ', 'ΓΙΑ', 'ΑΠΟ', 'ΜΕΧΡΙ', 'ΜΕ_ΒΗΜΑ', 'ΑΝ', 'ΟΣΟ', 'ΕΠΙΛΕΞΕ', 'ΠΕΡΙΠΤΩΣΗ', 'ΜΕΧΡΙΣ_ΟΤΟΥ', 'ΑΛΛΙΩΣ_ΑΝ', 'ΔΙΑΔΙΚΑΣΙΑ', 'ΣΥΝΑΡΤΗΣΗ', 'ΠΡΟΓΡΑΜΜΑ', 'ΑΛΓΟΡΙΘΜΟΣ', 'ΑΝΤΙΜΕΤΑΘΕΣΕ', 'ΤΕΛΟΣ']);
+/** Μπορεί να «διορθωθεί» η άγνωστη λέξη σε εντολή/τελεστή εδώ; (Όχι αν είναι πιθανό όνομα: μετά από ΔΙΑΔΙΚΑΣΙΑ/ΚΑΛΕΣΕ/…, πριν από βέλος/αγκύλη.) */
+function maySnap(out: Tok[], next: Raw | undefined, o: Out): boolean {
+  const prev = out[out.length - 1];
+  if (next && ((next.t === 'sym' && (next.raw === '←' || next.raw === '[' || next.raw === '<-')) || (next.t === 'word' && ['βελος', 'παιρνει', 'γινεται', 'θεση', 'γραμμη'].map(norm).includes(next.n)))) return false;
+  const afterOperand = !!prev && (prev.k === 'num' || prev.k === 'id' || prev.k === 'str' || prev.k === 'val' || (prev.k === 'op' && (prev.v === ')' || prev.v === ']')) || (prev.k === 'kw' && !OPERAND_KW.has(prev.v)));
+  if (o.k === 'op' || o.k === 'kw' && (o.v === 'DIV' || o.v === 'MOD')) return afterOperand;
+  if (o.k === 'kw') return !prev || prev.k === 'nl' || afterOperand;
+  return true;
+}
+
 const quoteStr = (s: string) => (s.includes("'") && !s.includes('"') ? `"${s}"` : `'${s}'`);
 const isOpEnd = (t?: Tok) => !!t && (t.k === 'num' || t.k === 'id' || t.k === 'str' || t.k === 'val' || (t.k === 'op' && (t.v === ')' || t.v === ']')));
 const isOpStart = (t?: Tok) => !!t && (t.k === 'num' || t.k === 'id' || t.k === 'str' || t.k === 'val' || t.k === 'fn' || (t.k === 'op' && (t.v === '(' || t.v === 'ΟΧΙ' || t.v === '-')));
@@ -46,7 +62,22 @@ const op = (v: string, src = v): Tok => ({ k: 'op', v, src });
 const sym = (v: string): string => ({ '<-': '←', '≤': '<=', '≥': '>=', '≠': '<>', '−': '-', '×': '*', '÷': '/' } as Record<string, string>)[v] ?? v;
 
 // ---------- Στάδιο Α: λέξεις → tokens ----------
-function stageA(raws: Raw[], notes: Note[]): Tok[] {
+const distanceTo = (a: string, b: string) => distance(a, b);
+
+function pushOut(out: Tok[], o: Out, src: string, ruleFirst: string) {
+  if (o.k === 'nl') out.push({ k: 'nl', v: '', src });
+  else if (o.k === 'del') out.pop();
+  else if (o.k === 'skip') { /* καμία έξοδος */ }
+  else if (o.k === 'mark') out.push({ k: 'mark', v: src, src, mark: o.v });
+  else {
+    const t: Tok = { k: o.k, v: o.v, src };
+    if (o.v === 'MOD' && ruleFirst === 'υπολοιπο') t.amb = 'infix';
+    if (o.v === '*' && ruleFirst === 'φορες') t.amb = 'infix';
+    out.push(t);
+  }
+}
+
+function stageA(raws: Raw[], notes: Note[], known: Set<string>): Tok[] {
   const out: Tok[] = [];
   const words = raws.map((r) => (r.t === 'word' ? r.n : '\u0000'));
   let i = 0;
@@ -70,30 +101,61 @@ function stageA(raws: Raw[], notes: Note[]): Tok[] {
       out.push({ k: 'str', v: quoteStr(parts.join(' ')), src: parts.join(' ') });
       i = j + 1; continue;
     }
-    // φράσεις (μακρύτερη πρώτη)
-    let matched = false;
+    // φράσεις: μακρύτερη αντιστοίχιση, είτε ακριβής είτε «ίδιας προφοράς»
+    let exact: { rule: ReturnType<typeof rulesFor>[number]; len: number } | undefined;
     for (const rule of rulesFor(r.n)) {
-      const len = rule.words.length;
-      if (rule.words.every((w, k) => words[i + k] === w)) {
-        const o = rule.out;
-        const src = raws.slice(i, i + len).map((x) => x.raw).join(' ');
-        i += len;
-        if (o.k === 'nl') out.push({ k: 'nl', v: '', src });
-        else if (o.k === 'del') out.pop();
-        else if (o.k === 'skip') { /* καμία έξοδος */ }
-        else if (o.k === 'mark') out.push({ k: 'mark', v: src, src, mark: o.v });
-        else {
-          const t: Tok = { k: o.k, v: o.v, src };
-          if (o.v === 'MOD' && rule.words[0] === 'υπολοιπο') t.amb = 'infix';
-          if (o.v === '*' && rule.words[0] === 'φορες') t.amb = 'infix';
-          out.push(t);
-          if (o.k === 'op' && CMP.has(o.v) && i < raws.length && raws[i].t === 'word' && AFTER_CMP.has(raws[i].n)) i++;
-        }
-        matched = true;
+      if (rule.words.every((w, k) => words[i + k] === w)) { exact = { rule, len: rule.words.length }; break; }
+    }
+    let phonRule: { rule: ReturnType<typeof rulesForPhon>[number]; len: number } | undefined;
+    if (!known.has(r.n) && r.n.length >= 3) {
+      const pw0 = phon(r.raw);
+      for (const rule of rulesForPhon(pw0)) {
+        const len = rule.words.length;
+        if (exact && len <= exact.len) break;
+        if (!rule.pw.every((w, k) => raws[i + k]?.t === 'word' && phon(raws[i + k].raw) === w)) continue;
+        if (!maySnap(out, raws[i + len], rule.out)) continue;
+        phonRule = { rule, len };
         break;
       }
     }
-    if (matched) continue;
+    if (phonRule) {
+      const { rule, len } = phonRule;
+      const src = raws.slice(i, i + len).map((x) => x.raw).join(' ');
+      pushOut(out, rule.out, src, rule.words[0]);
+      const last = out[out.length - 1];
+      if (last && last.src === src) { last.flag = 'info'; last.note = `«${src}» αναγνωρίστηκε ως «${rule.words.join(' ')}» (ίδια προφορά)`; }
+      i += len;
+      if (rule.out.k === 'op' && CMP.has(rule.out.v) && i < raws.length && raws[i].t === 'word' && AFTER_CMP.has(raws[i].n)) i++;
+      continue;
+    }
+    if (exact) {
+      const { rule, len } = exact;
+      const o = rule.out;
+      const src = raws.slice(i, i + len).map((x) => x.raw).join(' ');
+      i += len;
+      pushOut(out, o, src, rule.words[0]);
+      if (o.k === 'op' && CMP.has(o.v) && i < raws.length && raws[i].t === 'word' && AFTER_CMP.has(raws[i].n)) i++;
+      continue;
+    }
+    if (!known.has(r.n) && r.n.length >= 6) {
+      // ασαφής αντιστοίχιση μονολεκτικής εντολής (1–2 γράμματα διαφορά), μόνο αν υπάρχει μοναδικός υποψήφιος
+      const pw = phon(r.raw);
+      let best: { d: number; rule: (typeof SINGLE_RULES)[number] } | undefined;
+      let tie = false;
+      const lim = r.n.length >= 10 ? 2 : 1;
+      for (const rule of SINGLE_RULES) {
+        const d = distanceTo(pw, rule.pw[0]);
+        if (d > lim || !maySnap(out, raws[i + 1], rule.out)) continue;
+        if (!best || d < best.d) { best = { d, rule }; tie = false; } else if (d === best.d && rule.out !== best.rule.out) tie = true;
+      }
+      if (best && !tie) {
+        pushOut(out, best.rule.out, r.raw, best.rule.words[0]);
+        const last = out[out.length - 1];
+        if (last) { last.flag = 'check'; last.note = `«${r.raw}» → «${best.rule.words[0]}» (πιθανό λάθος αναγνώρισης)· ελέγξτε`; }
+        i++;
+        continue;
+      }
+    }
     const nw = isNumberWord(r.n) ? parseNumberWords(words, i) : undefined;
     if (nw) { out.push({ k: 'num', v: String(nw.value), src: raws.slice(i, i + nw.len).map((x) => x.raw).join(' '), sp: true }); i += nw.len; continue; }
     const up = normalizeWord(r.raw);
@@ -393,7 +455,7 @@ export function renderLine(line: Tok[]): string {
 const OPEN: Record<string, string> = { 'ΑΝ': 'ΤΕΛΟΣ_ΑΝ', 'ΓΙΑ': 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ', 'ΟΣΟ': 'ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ', 'ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ': 'ΜΕΧΡΙΣ_ΟΤΟΥ', 'ΕΠΙΛΕΞΕ': 'ΤΕΛΟΣ_ΕΠΙΛΟΓΩΝ', 'ΠΡΟΓΡΑΜΜΑ': 'ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ', 'ΔΙΑΔΙΚΑΣΙΑ': 'ΤΕΛΟΣ_ΔΙΑΔΙΚΑΣΙΑΣ', 'ΣΥΝΑΡΤΗΣΗ': 'ΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ', 'ΑΛΓΟΡΙΘΜΟΣ': 'ΤΕΛΟΣ' };
 const CLOSERS = new Set(Object.values(OPEN));
 
-function review(lines: Tok[][], toks: Tok[], notes: Note[]) {
+function review(lines: Tok[][], toks: Tok[], notes: Note[], known: Set<string>) {
   // σημειώσεις για tokens με επισήμανση
   for (const t of toks) if (t.flag && t.note) notes.push({ level: t.flag, text: t.note });
   // λέξεις που μοιάζουν με λέξεις-κλειδιά
@@ -403,7 +465,7 @@ function review(lines: Tok[][], toks: Tok[], notes: Note[]) {
   for (const t of toks) {
     if (t.k !== 'id' || t.flag || t.src.length < 5) continue;
     const n = norm(t.src);
-    if (seen.has(n) || (count.get(n) ?? 0) > 1) continue;
+    if (seen.has(n) || (count.get(n) ?? 0) > 1 || known.has(n)) continue;
     seen.add(n);
     const lim = n.length >= 8 ? 2 : 1;
     for (const [w, kwv] of KEYWORD_WORDS) {
@@ -426,11 +488,38 @@ function review(lines: Tok[][], toks: Tok[], notes: Note[]) {
   if (lines.some((l) => l[0]?.v === 'ΤΕΛΟΣ' && l.length === 1)) notes.push({ level: 'check', text: 'Το «ΤΕΛΟΣ» του αλγορίθμου θέλει όνομα (π.χ. «τέλος αλγορίθμου μέσος_όρος»).' });
 }
 
-export function convertDictation(text: string): Conversion {
+export function convertDictation(text: string, opts: ConvertOptions = {}): Conversion {
   const notes: Note[] = [];
+  const known = opts.known ?? new Set<string>();
   const raws = tokenizeRaw(text);
-  const toks = stageB(stageA(raws, notes), notes);
+  const toks = stageB(stageA(raws, notes, known), notes);
   const lines = stageC(toks);
-  review(lines, toks, notes);
+  review(lines, toks, notes, known);
   return { tokens: toks, lines: lines.map(renderLine), notes };
+}
+
+/** Αριθμός λέξεων του κειμένου που αναγνωρίζονται ως εντολές/τελεστές/αριθμοί (για επιλογή της καλύτερης εναλλακτικής του αναγνωριστή). */
+export function scoreText(text: string, known: Set<string> = new Set()): number {
+  const notes: Note[] = [];
+  const raws = tokenizeRaw(text).filter((r) => r.t !== 'nl');
+  if (!raws.length) return 0;
+  const toks = stageA(raws, notes, known);
+  let good = 0, bad = 0;
+  for (const t of toks) {
+    if (t.k === 'id') { if (known.has(norm(t.src)) || t.src.length <= 2) good += 0.5; else bad += 1; }
+    else if (t.k === 'str') good += 0.5;
+    else good += t.flag === 'check' ? 0.5 : 1;
+  }
+  return (good - bad * 0.6) / Math.max(1, raws.length);
+}
+
+/** Επιλέγει την εναλλακτική του αναγνωριστή που μοιάζει περισσότερο με πρόγραμμα ΑΕΠΠ· ισοβαθμία → αυτή που έδωσε ο αναγνωριστής πρώτη. */
+export function pickBest(alts: { t: string; c: number }[], known: Set<string> = new Set()): { t: string; c: number; i: number } {
+  let best = { ...alts[0], i: 0 };
+  let bestScore = -Infinity;
+  alts.forEach((a, i) => {
+    const sc = scoreText(a.t, known) + (i === 0 ? 0.08 : 0) + a.c * 0.1;
+    if (sc > bestScore + 1e-9) { bestScore = sc; best = { ...a, i }; }
+  });
+  return best;
 }

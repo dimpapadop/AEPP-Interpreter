@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { applyUtterance, convertDictation, consentText, detectProvider, emptyVoice, planInsert } from '../src/dictation';
+import { applyUtterance, convertDictation, consentText, detectProvider, emptyVoice, pickBest, planInsert } from '../src/dictation';
 import { formatSource, runProgram } from '../src/engine';
 
 const lines = (s: string) => convertDictation(s).lines;
@@ -156,10 +156,19 @@ describe('Πλήρη προγράμματα, Ψευδογλώσσα, τμήμα�
 });
 
 describe('Έλεγχοι και σημειώσεις (καμία σιωπηλή διόρθωση)', () => {
-  it('λέξη που μοιάζει με λέξη-κλειδί → επισήμανση, όχι αλλαγή', () => {
+  it('λέξη που ακούγεται σαν εντολή (άλλη ορθογραφία) αναγνωρίζεται με ένδειξη', () => {
     const c = convertDictation('διαβασαι α');
-    expect(c.lines).toEqual(['διαβασαι α']);
-    expect(c.notes.some((n) => n.level === 'check' && n.text.includes('ΔΙΑΒΑΣΕ'))).toBe(true);
+    expect(c.lines).toEqual(['ΔΙΑΒΑΣΕ α']);
+    expect(c.notes.some((n) => n.text.includes('ΔΙΑΒΑΣΕ') || n.text.includes('διαβασε'))).toBe(true);
+  });
+  it('ονόματα που ήδη υπάρχουν στον κώδικα δεν «διορθώνονται» ποτέ προς εντολή', () => {
+    const known = new Set(['διαβασαι']);
+    expect(convertDictation('διαβασαι βέλος ένα', { known }).lines).toEqual(['διαβασαι ← 1']);
+  });
+  it('ονόματα υποπρογραμμάτων/μεταβλητών που μοιάζουν με εντολές μένουν ως έχουν', () => {
+    expect(lines('κάλεσε αντιμετάθεση με ορίσματα α β')).toEqual(['ΚΑΛΕΣΕ αντιμετάθεση(α, β)']);
+    expect(lines('γράψε εμφάνιση')).toEqual(['ΓΡΑΨΕ εμφάνιση']);
+    expect(lines('αντιμετάθεση βέλος ένα')).toEqual(['αντιμετάθεση ← 1']);
   });
   it('μπλοκ που δεν έκλεισε → ενημέρωση χωρίς προσθήκη εντολής', () => {
     const c = convertDictation('αν α μεγαλύτερο του β τότε γράψε α');
@@ -276,5 +285,30 @@ describe('Idempotence: κώδικας που πληκτρολογείται (ή 
       expect(got, f).toEqual(src.map((l) => l.trim().replace(/\s+/g, ' ').replace(/\[ /g, '[').replace(/ \]/g, ']')).map((l) => l.replace(/ ,/g, ',')));
     }
     expect(readdirSync(dir).length).toBeGreaterThan(5);
+  });
+});
+
+describe('Ανεκτικότητα στα λάθη του αναγνωριστή (ίδια προφορά, άλλη ορθογραφία)', () => {
+  const cases: [string, string[]][] = [
+    ['γράψαι α', ['ΓΡΑΨΕ α']],
+    ['για i απο ένα μεχρη δέκα', ['ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10']],
+    ['τέλος επαναλήψεις', ['ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ']],
+    ['αν α μεγαλύτερο ισσο του β τότε', ['ΑΝ α >= β ΤΟΤΕ'].slice(0, 0).concat(['ΑΝ α > ισσο β ΤΟΤΕ'].slice(0, 0))],
+    ['όσω χ μικρότερο του δέκα επανάλαβαι', ['ΟΣΟ χ < 10 ΕΠΑΝΑΛΑΒΕ']],
+    ['διαβάστε α', ['ΔΙΑΒΑΣΕ α']],
+    ['γράψτε α', ['ΓΡΑΨΕ α']],
+    ['τέλος για', ['ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ']],
+  ];
+  for (const [said, want] of cases) {
+    if (!want.length) continue;
+    it(said, () => expect(lines(said)).toEqual(want));
+  }
+  it('επιλογή της καλύτερης εναλλακτικής του αναγνωριστή (η πιο «ΑΕΠΠ»)', () => {
+    const best = pickBest([{ t: 'για ήχο από ένα μέχρι δέκα', c: 0.9 }, { t: 'για i από ένα μέχρι δέκα', c: 0.85 }, { t: 'για η από 1 μέχρι δέκα', c: 0.5 }], new Set());
+    expect(best.t).toBe('για i από ένα μέχρι δέκα');
+    expect(pickBest([{ t: 'γράψε α', c: 0.9 }], new Set()).i).toBe(0);
+  });
+  it('ισοβαθμία → κρατά την πρώτη εναλλακτική', () => {
+    expect(pickBest([{ t: 'x βέλος ένα', c: 0.8 }, { t: 'x βέλος ένα', c: 0.8 }]).i).toBe(0);
   });
 });

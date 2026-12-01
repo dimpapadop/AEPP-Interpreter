@@ -5,12 +5,12 @@ export interface VoiceState { raw: string; history: string[] }
 export const emptyVoice = (): VoiceState => ({ raw: '', history: [] });
 
 type Cmd = 'newline' | 'delword' | 'delline' | 'undo';
-const CMDS: [string, Cmd][] = [
+const CMDS: [string, Cmd][] = ([
   ['νεα γραμμη', 'newline'], ['αλλαγη γραμμης', 'newline'], ['επομενη γραμμη', 'newline'],
   ['σβησε τελευταια λεξη', 'delword'], ['διαγραφη τελευταιας λεξης', 'delword'], ['σβησε λεξη', 'delword'],
   ['σβησε γραμμη', 'delline'], ['διαγραφη γραμμης', 'delline'], ['σβησε τελευταια γραμμη', 'delline'],
   ['αναιρεση', 'undo'], ['αναιρεσε', 'undo'],
-].sort((a, b) => b[0].split(' ').length - a[0].split(' ').length) as [string, Cmd][];
+] as [string, Cmd][]).map(([p, c]) => [norm(p), c] as [string, Cmd]).sort((a, b) => b[0].split(' ').length - a[0].split(' ').length);
 
 function append(raw: string, text: string): string {
   const t = text.trim();
