@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="description" content="Διερμηνευτής ΓΛΩΣΣΑΣ και Ψευδογλώσσας για το μάθημα ΑΕΠΠ της Γ΄ Λυκείου — λειτουργεί στον browser, χωρίς λογαριασμό." />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>ΑΕΠΠ Διερμηνευτής</title>
+  <script>
+    // Εφαρμογή θέματος πριν από την πρώτη απόδοση (αποφυγή αναλαμπής).
+    try { var p = JSON.parse(localStorage.getItem('aepp.prefs.v1') || '{}'); if (p.theme === 'light' || p.theme === 'dark') document.documentElement.dataset.theme = p.theme; } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="app" class="app" data-tab="code">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 11l5 5-5 5M16 22h7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="brand-name">ΑΕΠΠ <span class="brand-sub">Διερμηνευτής</span></span>
+      </div>
+      <label class="mode-select" title="Λειτουργία γλώσσας">
+        <span class="sr-only">Λειτουργία</span>
+        <select id="mode">
+          <option value="auto">Αυτόματα</option>
+          <option value="glossa">ΓΛΩΣΣΑ (αυστηρή)</option>
+          <option value="pseudo">Ψευδογλώσσα</option>
+          <option value="fragment">Τμήμα κώδικα</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <button id="btn-run" class="btn btn-primary" title="Εκτέλεση (Ctrl+Enter / F5)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg><span>Εκτέλεση</span>
+      </button>
+      <button id="btn-stop" class="btn btn-danger" title="Διακοπή (Shift+F5 / Esc)" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span>Διακοπή</span>
+      </button>
+      <div class="menu-wrap">
+        <button id="btn-tools" class="btn btn-icon" aria-haspopup="true" aria-expanded="false" title="Εργαλεία">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM14 5v14" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><span class="sr-only">Εργαλεία</span>
+        </button>
+        <div id="menu-tools" class="menu" role="menu" hidden>
+          <div class="menu-title">Προαιρετικά εργαλεία</div>
+          <label class="menu-check"><input type="checkbox" id="tg-input" /> Δεδομένα εισόδου (TXT/CSV)</label>
+          <label class="menu-check"><input type="checkbox" id="tg-keywords" /> Γραμμή συμβόλων &amp; λέξεων</label>
+          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.2"><input type="checkbox" disabled /> Μεταβλητές <small>v0.2</small></label>
+          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.3"><input type="checkbox" disabled /> Διάγραμμα ροής <small>v0.3</small></label>
+          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.4"><input type="checkbox" disabled /> Πίνακας τιμών <small>v0.4</small></label>
+          <label class="menu-check is-disabled" title="Έρχεται στην έκδοση 0.4"><input type="checkbox" disabled /> Οπτικοποίηση πινάκων <small>v0.4</small></label>
+          <div class="menu-sep"></div>
+          <div class="menu-title">Διάταξη</div>
+          <label class="menu-row">
+            <select id="preset">
+              <option value="simple">Απλή</option>
+              <option value="teaching">Διδασκαλία</option>
+              <option value="custom">Προσαρμοσμένη</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button id="btn-menu" class="btn btn-icon" aria-haspopup="true" aria-expanded="false" title="Μενού">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg><span class="sr-only">Μενού</span>
+        </button>
+        <div id="menu-main" class="menu menu-wide" role="menu" hidden>
+          <button class="menu-item" data-cmd="new" role="menuitem">Νέο (κενό)</button>
+          <button class="menu-item" data-cmd="open" role="menuitem">Άνοιγμα αρχείου… <kbd>Ctrl+O</kbd></button>
+          <button class="menu-item" data-cmd="save" role="menuitem">Αποθήκευση ως αρχείο <kbd>Ctrl+S</kbd></button>
+          <button class="menu-item" data-cmd="examples" role="menuitem">Παραδείγματα…</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" data-cmd="format" role="menuitem">Μορφοποίηση εσοχών <kbd>Shift+Alt+F</kbd></button>
+          <button class="menu-item" data-cmd="find" role="menuitem">Εύρεση / αντικατάσταση <kbd>Ctrl+F</kbd></button>
+          <button class="menu-item" data-cmd="restore" role="menuitem">Επαναφορά αρχικού κώδικα</button>
+          <div class="menu-sep"></div>
+          <div class="menu-row menu-inline">
+            <span>Θέμα</span>
+            <div class="seg" role="radiogroup" aria-label="Θέμα">
+              <button data-theme-set="light" role="radio">Φωτεινό</button>
+              <button data-theme-set="dark" role="radio">Σκοτεινό</button>
+              <button data-theme-set="system" role="radio">Σύστημα</button>
+            </div>
+          </div>
+          <div class="menu-row menu-inline">
+            <span>Γραμματοσειρά</span>
+            <div class="seg">
+              <button data-cmd="font-" aria-label="Μικρότερη γραμματοσειρά">A−</button>
+              <span id="font-size" class="seg-val">15</span>
+              <button data-cmd="font+" aria-label="Μεγαλύτερη γραμματοσειρά">A+</button>
+            </div>
+          </div>
+          <label class="menu-check"><input type="checkbox" id="tg-wrap" /> Αναδίπλωση γραμμών</label>
+          <div class="menu-sep"></div>
+          <button class="menu-item" data-cmd="fullscreen" role="menuitem">Πλήρης οθόνη</button>
+          <button class="menu-item" data-cmd="help" role="menuitem">Βοήθεια &amp; συντομεύσεις</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <section class="pane editor-pane" id="pane-code" aria-label="Κώδικας">
+        <div class="pane-head">
+          <span class="pane-title"><span id="file-name">πρόγραμμα.glo</span><span id="dialect-badge" class="badge"></span></span>
+          <button class="btn btn-icon btn-sm" data-max="code" title="Μεγιστοποίηση"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="sr-only">Μεγιστοποίηση</span></button>
+        </div>
+        <div id="editor" class="editor-host"></div>
+        <div id="keywordbar" class="keywordbar" role="toolbar" aria-label="Σύμβολα και λέξεις-κλειδιά" hidden></div>
+      </section>
+      <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Αλλαγή πλάτους" tabindex="0"></div>
+      <section class="pane console-pane" id="pane-output" aria-label="Έξοδος">
+        <div class="pane-head">
+          <span class="pane-title">Έξοδος <span id="run-status" class="status" aria-live="polite"></span></span>
+          <div class="pane-actions">
+            <button class="btn btn-icon btn-sm" id="btn-copy" title="Αντιγραφή εξόδου"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="sr-only">Αντιγραφή</span></button>
+            <button class="btn btn-icon btn-sm" id="btn-export" title="Εξαγωγή εξόδου (TXT)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="sr-only">Εξαγωγή</span></button>
+            <button class="btn btn-icon btn-sm" id="btn-clear" title="Καθαρισμός"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><span class="sr-only">Καθαρισμός</span></button>
+            <button class="btn btn-icon btn-sm" data-max="output" title="Μεγιστοποίηση"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="sr-only">Μεγιστοποίηση</span></button>
+          </div>
+        </div>
+        <div id="console" class="console" role="log" aria-live="polite" tabindex="0"></div>
+        <form id="input-row" class="input-row" hidden>
+          <label for="input-field" id="input-label" class="input-label"></label>
+          <div class="input-line">
+            <input id="input-field" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" />
+            <button class="btn btn-primary btn-sm" type="submit">Καταχώριση</button>
+          </div>
+        </form>
+      </section>
+      <aside class="pane side-panel" id="pane-data" aria-label="Δεδομένα εισόδου" hidden></aside>
+    </main>
+
+    <nav class="mobile-tabs" aria-label="Προβολή">
+      <button data-tab-set="code" aria-current="page">Κώδικας</button>
+      <button data-tab-set="output">Έξοδος<span class="dot" id="output-dot" hidden></span></button>
+      <button data-tab-set="data" id="tab-data" hidden>Δεδομένα</button>
+    </nav>
+  </div>
+
+  <dialog id="dlg" class="dialog"></dialog>
+  <input type="file" id="file-code" accept=".glo,.txt,.gls,.alg,.psg,.gl,text/plain" hidden />
+  <input type="file" id="file-data" accept=".txt,.csv,.tsv,.dat,text/plain,text/csv" hidden />
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

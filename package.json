@@ -11,9 +11,12 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "run-file": "tsx scripts/run.ts"
+    "run-file": "tsx scripts/run.ts",
+    "e2e": "node scripts/e2e.mjs",
+    "test:all": "npm test && npm run build && npm run e2e"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
