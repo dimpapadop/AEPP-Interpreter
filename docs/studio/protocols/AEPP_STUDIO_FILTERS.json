@@ -1,0 +1,125 @@
+{
+  "snapshot": "2026-12-02",
+  "code": "AEPP_STUDIO_FILTERS",
+  "version": 1,
+  "specification": {
+    "units": {
+      "loops": {
+        "group": "loop_studio_filters",
+        "scope": {
+          "metadata_key": "loop_scalar_qc",
+          "status_field": "status",
+          "technique_field": "filter_ids",
+          "allowed_statuses": [
+            "verified_scalar"
+          ]
+        }
+      },
+      "arrays": {
+        "group": "array_studio_filters",
+        "membership_mode": "direct"
+      },
+      "selection": {
+        "group": "selection_studio_filters",
+        "membership_mode": "direct"
+      }
+    },
+    "description": "Curated technique options from active dictionary groups and members in sort_order; scoped classifications override legacy unit/technique matching. Pending reviews not included.",
+    "default_mode": "legacy_inferred",
+    "question_forms": {
+      "title": "Μορφή ερωτήματος",
+      "options": [
+        {
+          "label": "Σωστό / Λάθος",
+          "value": "true_false"
+        },
+        {
+          "label": "Συμπλήρωση",
+          "value": "fill_blanks"
+        },
+        {
+          "label": "Αντιστοίχιση",
+          "value": "matching"
+        },
+        {
+          "label": "Πολλαπλής επιλογής",
+          "value": "multiple_choice"
+        },
+        {
+          "label": "Διάγραμμα ροής",
+          "value": "flowchart"
+        },
+        {
+          "label": "Πίνακας τιμών / Εκτέλεση κώδικα",
+          "value": "trace_table"
+        },
+        {
+          "label": "Ανάπτυξης / λοιπά",
+          "value": "development"
+        }
+      ],
+      "metadata_key": "question_forms_v1"
+    },
+    "refresh_policy": "load_on_teacher_login_and_refresh",
+    "schema_version": 1,
+    "source_filters": {
+      "access": "teacher_only",
+      "ordering": [
+        "sort_order",
+        "title",
+        "filter_code"
+      ],
+      "registry": "studio_source_filters",
+      "label_key": "title",
+      "all_option": "",
+      "membership": "studio_source_filter_members",
+      "option_key": "filter_code",
+      "combination": "mandatory_AND_with_existing_filters",
+      "membership_key": "exercise_id",
+      "refresh_policy": "load_on_teacher_login_and_refresh",
+      "pagination_required": true,
+      "collection_management": "exercise_collections and exercise_collection_members; verified explicit memberships; guideline_explicit mode follows verified explicit required/required_group links",
+      "physical_source_unchanged": true,
+      "legacy_source_value_mapping": "source:<source_code>"
+    },
+    "hidden_criteria": [
+      "type"
+    ],
+    "managed_unit_scope": "unit and selected technique are mandatory; remaining filters retain existing behavior",
+    "unconfigured_units": "preserve_legacy_inferred_behavior",
+    "exercise_presentation": {
+      "title": "Λυμένα / Άλυτα",
+      "options": [
+        {
+          "kinds": [
+            "solved",
+            "example"
+          ],
+          "label": "Λυμένα παραδείγματα",
+          "value": "worked",
+          "legacy_tag_codes": [
+            "solved",
+            "example"
+          ]
+        },
+        {
+          "kinds": [
+            "unsolved",
+            "exam_theme",
+            "exercise",
+            "activity",
+            "self_assessment",
+            "checklist_example",
+            "supplementary"
+          ],
+          "label": "Άλυτες ασκήσεις",
+          "value": "practice",
+          "legacy_tag_codes": [
+            "unsolved"
+          ]
+        }
+      ],
+      "semantics": "Presentation in the teaching bank, not assignment completion or availability of a teacher-only/external solution. Worked examples use the existing source kind; unmatched new kinds remain visible under All only. Question form and assignment solution status stay independent."
+    }
+  }
+}

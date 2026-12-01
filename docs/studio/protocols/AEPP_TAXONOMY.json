@@ -1,0 +1,2062 @@
+{
+  "snapshot": "2026-12-02",
+  "code": "AEPP_TAXONOMY",
+  "version": 1,
+  "specification": {
+    "axes": [
+      "source_code/year/exam_category/theme",
+      "official book B1/B2 chapter and section",
+      "teaching unit and subunit",
+      "algorithmic technique",
+      "requested task",
+      "checklist and step",
+      "official teaching guideline year and original row A/A",
+      "difficulty and exam syllabus status",
+      "teacher custom categories"
+    ],
+    "name": "AEPP Taxonomy System v1",
+    "next": [
+      "Obtain official 2026–2027 IEP PDF (ΣΥΝ_107400) and verify SHA-256 and exact table A/A, descriptions, hours, sections against original.",
+      "Populate taxonomy_guideline_items and taxonomy_guideline_section_links; associate exercises as candidate then verify by content; distinguish examinable syllabus from teaching schedule.",
+      "Review and enrich B1, B2, B3, TE, PAN, checklists and SUP; independent checklist cross-links; prioritize unlinked visible exercises.",
+      "Implement Studio filters, editor, manual priority, audit history, saved searches and browser tests."
+    ],
+    "rules": [
+      "Origin is independent of thematic correspondence; prerequisite is separate from main topic.",
+      "Many-to-many; no invented mappings or duplicated exercises. Parent hierarchy must be explicit and filters expand descendants.",
+      "Official book sections taken from original TOC; B2 crosswalk from printed p.9. Never infer exam inclusion from a crosswalk.",
+      "Official teaching guideline rows versioned by school year, preserve original A/A, descriptions, hours, book sections, document URL and SHA-256. A/A may repeat across years, not across rows in one version. Multiple A/A per exercise; no forced or invented association.",
+      "Existing exercise_tags/exercise_tag_links retain technique/unit/type classification; exercise_step_links connects any exercise to multiple checklist steps.",
+      "Initial migrations from existing tags and broad thematic mapping are candidate, not independently verified. Manual corrections/rejections must survive all AI reclassification; don't delete historical links. Future audit log for general tags and manual override.",
+      "Studio needs faceted filters OR within source, AND across axes, optional AND/OR/NOT for selected topics, descendants included, distinct UUID results, candidate/verified toggle, counts, saved searches, teacher-only edit/bulk edit/merge/deactivate with audit log.",
+      "Only Studio-visible canonical records used for current coverage; do not treat hidden PAN legacy segments as extra exercises. Source and exercise content untouched.",
+      "For new sources, automatically propose tags and book sections, validate each mapping, record batch and progress. Unmapped remains visible as pending."
+    ],
+    "scope": "Όλες οι ενεργές ασκήσεις του studio_exercises ανεξαρτήτως προέλευσης, χωρίς αλλαγή UUID/εκφώνησης. Ιστορικές εγγραφές παραμένουν.",
+    "design": {
+      "progress": "taxonomy_protocol",
+      "book_sections": "taxonomy_book_sections",
+      "book_crosswalk": "taxonomy_book_crosswalk",
+      "guideline_items": "taxonomy_guideline_items",
+      "guideline_versions": "taxonomy_guideline_versions",
+      "exercise_book_links": "exercise_book_section_links",
+      "guideline_section_links": "taxonomy_guideline_section_links",
+      "exercise_guideline_links": "exercise_guideline_links"
+    },
+    "known_limits": [
+      "Official 2026–2027 guideline A/A source not yet verified/imported.",
+      "Dictionary includes broader curricular concepts without claiming they are examinable.",
+      "Fine-grained definitions are initial, subject to teacher refinement. Structural validation does not certify semantic classification of any exercise.",
+      "No exercise tag links changed during dictionary stage. Teacher UI editing not implemented."
+    ],
+    "checklist_rules": [
+      "All checklist step original numbers and texts preserved. Core tags define the step; supporting unit tags are for navigation only.",
+      "Origin examples verified only where source code and exact prompt agree. Other links are candidate unless inspected and supported by the actual prompt.",
+      "Multiple checklist steps and multiple checklists per exercise; no duplication of exercises. A checklist may not apply to a particular exercise, and no association is forced.",
+      "Automatic match requires all core tags plus array/loop domain signals; broad keyword matches may be false positives. Reviewed rejections are retained and not overwritten.",
+      "Teacher changes and rejection must take precedence over future automated matching. Candidate links are suggestions, not certified classification.",
+      "Checklist mapping is independent of official 2026–2027 curriculum A/A. Future checklists must also be mapped."
+    ],
+    "array_scope_rule": {
+      "code": "LOOPS_WITHOUT_PROGRAMMATIC_ARRAYS",
+      "scope": "Όλες οι υπάρχουσες και νέες ασκήσεις, κάθε πηγή, εισαγωγή, επανεισαγωγή, διόρθωση, ταξινόμηση, επανέλεγχος και φίλτρο Studio.",
+      "review": [
+        "Αξιολόγηση πραγματικού ζητουμένου, κώδικα, απαιτούμενης λύσης και σχετικών γραφικών, όχι απλή ανίχνευση λέξης πίνακας ή εντολής ΓΙΑ.",
+        "Αν μια άσκηση μπορεί να λυθεί χωρίς πίνακα αλλά έχει δοσμένο κώδικα με πίνακα, αποκλείεται. Προαιρετική εναλλακτική με πίνακα δεν αρκεί από μόνη της για αποκλεισμό.",
+        "Αμφίβολη περίπτωση παραμένει προς έλεγχο, χωρίς αυτόματη πιστοποίηση.",
+        "Πολλαπλές από τις επτά συμφωνημένες τεχνικές επιτρέπονται. Η μορφή ερωτήματος (π.χ. πίνακας τιμών) και η δυσκολία είναι ανεξάρτητα φίλτρα.",
+        "Διατηρούνται οι αρχικές εκφωνήσεις, οι συσχετίσεις και οι εγκεκριμένες χειροκίνητες ταξινομήσεις. Τεκμηρίωση αποκλεισμών και επανελέγχων."
+      ],
+      "studio": "Η επιλογή Δομή επανάληψης περιορίζει το σύνολο σε ασκήσεις χωρίς προγραμματιστικούς πίνακες και εμφανίζει ακριβώς τις επτά εγκεκριμένες βασικές τεχνικές, με συμπληρωματικά φίλτρα μορφής και δυσκολίας.",
+      "allowed": [
+        "Πίνακας τιμών για ιχνηλάτηση αλγορίθμου χωρίς προγραμματιστικούς πίνακες.",
+        "Πίνακας εκφώνησης, τιμοκατάλογος, κλιμάκια, όρια, συντελεστές, ενδεικτικά δεδομένα, δείγματα εισόδου/εξόδου, αποτελέσματα, εφόσον δεν υλοποιούνται ως προγραμματιστικός πίνακας."
+      ],
+      "exclude": "Προγραμματιστικοί πίνακες 1Δ/2Δ, αποθήκευση, προσπέλαση, επεξεργασία, αναζήτηση, ταξινόμηση και πίνακες μετρητών/αθροιστών, ακόμη και όταν υπάρχουν επαναλήψεις. Διατηρούνται οι αναλυτικές ετικέτες γνώσης αλλά δεν καθιστούν την άσκηση επιλέξιμη για την καθαρή ενότητα επανάληψης.",
+      "include": "Ασκήσεις με ουσιαστικό αντικείμενο επανάληψης που δεν χρησιμοποιούν ούτε απαιτούν μονοδιάστατο ή δισδιάστατο προγραμματιστικό πίνακα στην εκφώνηση, στον δοσμένο κώδικα ή στην απαιτούμενη λύση.",
+      "version": 1,
+      "mandatory": true
+    },
+    "b3_study_tips_v1": {
+      "book": "B3, 22-0278, 2nd edition June 2019",
+      "links": "exercise_study_tip_links",
+      "rules": [
+        {
+          "re": "δομη (?:του |ενοσ )?προγραμματοσ|τμηματα (?:του |ενοσ )?προγραμματοσ",
+          "code": "program",
+          "tags": [
+            "program_structure"
+          ],
+          "scope": "any",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "αλφαβητο τησ γλωσσασ|επιτρεπτ[α-ω]+ χαρακτηρ",
+          "code": "alphabet",
+          "tags": [
+            "language_alphabet"
+          ],
+          "scope": "any",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "ονοματ[α-ω]* (?:μεταβλητ|σταθερ)|ονομασ[ιη][α-ω]* μεταβλητ",
+          "code": "identifiers",
+          "tags": [
+            "identifiers"
+          ],
+          "scope": "any",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "τυπ[οω][α-ω]* (?:των |τησ |μιασ )?(?:δεδομεν|μεταβλητ)|(?:τι|ποιον|ποιουσ) τυπο[σν]? δεδομεν",
+          "code": "types",
+          "tags": [
+            "data_types",
+            "type_compatibility"
+          ],
+          "scope": "any",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "μαθηματικ[α-ω]* (?:εκφρασ|παραστασ|τυπ)[α-ω]*.{0,70}(?:γλωσσα|αλγοριθμ)|(?:γλωσσα|αλγοριθμ).{0,70}μαθηματικ[α-ω]* (?:εκφρασ|παραστασ|τυπ)",
+          "code": "expressions",
+          "tags": [
+            "expression_translation"
+          ],
+          "scope": "any",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "αριθμητικ[α-ω]* εκφρασ|προτεραιοτητ[α-ω]* (?:πραξε|τελεστ)|(?:τιμεσ|τιμη|αποτελεσμα).{0,50}(?:αριθμητικ[α-ω]* εκφρασ|div|mod)|(?:div|mod).{0,50}(?:εκφρασ|ισουται|= ?[.]+)",
+          "code": "arithmetic",
+          "tags": [
+            "arithmetic",
+            "operator_precedence",
+            "integer_div",
+            "integer_mod"
+          ],
+          "scope": "any",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "λογικ[α-ω]* εκφρασ|λογικ[α-ω]* πραξ|πινακ[α-ω]* αληθεια|ισοδυναμ[α-ω]* συνθηκ",
+          "code": "logic",
+          "tags": [
+            "logic",
+            "truth_table",
+            "logical_equivalence",
+            "de_morgan"
+          ],
+          "scope": "any",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "εντολ[α-ω]* εκχωρησ.{0,80}(?:σωστ|λαθ|συνταξ)|(?:σωστ|λαθ|συνταξ).{0,80}εντολ[α-ω]* εκχωρησ",
+          "code": "assignment",
+          "tags": [
+            "assignment"
+          ],
+          "scope": "any",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "πινακ[α-ω]* τιμων|ιχνηλατ|(?:τιμεσ|τιμη).{0,45}μεταβλητ.{0,50}(?:εκτελεσ|παιρν|λαμβαν)",
+          "code": "trace",
+          "tags": [
+            "trace",
+            "array1d_11_trace"
+          ],
+          "scope": "any",
+          "priority": 6,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "τι θα (?:εμφανισ|εκτυπωσ|τυπωσ|γραψ)|τι εμφανιζ[εηι]|(?:ποια|ποιεσ) .{0,35}θα (?:εμφανισ|εκτυπωθ|τυπωθ|εκτυπωσ)",
+          "code": "output",
+          "tags": [],
+          "scope": "any",
+          "priority": 6,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "ποσοστ[α-ω]*|κρατησε[ιωνσ]*.{0,35}%|[0-9]+[[:space:]]*%",
+          "code": "percentage",
+          "tags": [
+            "percentage"
+          ],
+          "scope": "scalar",
+          "priority": 7,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "απλ[ηε][α-ω]* επιλογ[ηε]|απλ[ηε][α-ω]* (?:εντολη )?αν",
+          "code": "simple_if",
+          "tags": [
+            "simple_if"
+          ],
+          "scope": "scalar",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "συνθετ[ηε][α-ω]* επιλογ[ηε]|συνθετ[ηε][α-ω]* (?:εντολη )?αν",
+          "code": "double_if",
+          "tags": [
+            "double_if"
+          ],
+          "scope": "scalar",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "αρτι[οα][α-ω]*|περιττ[οα][α-ω]*|τελευται[οα][α-ω]* ψηφι[οα]",
+          "code": "parity",
+          "tags": [
+            "parity",
+            "digits",
+            "digit_extract"
+          ],
+          "scope": "any",
+          "priority": 4,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "πολλαπλ[ηε][α-ω]* επιλογ[ηε]|μη κλιμακωτ|(?:χρεωσ|τιμ[ηεο])[α-ω]*.{0,70}(?:κλιμακ|κατηγορι)",
+          "code": "multi_if",
+          "tags": [
+            "multi_if",
+            "non_tiered"
+          ],
+          "scope": "scalar",
+          "priority": 4,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:τρεισ|τριων|τρια|3) .{0,50}(?:μεγαλυτερ|μικροτερ|μεγιστ|ελαχιστ|μεσαι)",
+          "code": "scalar_minmax",
+          "tags": [
+            "median_of_values",
+            "order_values"
+          ],
+          "scope": "scalar_no_loop",
+          "priority": 4,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "(?:μισθ[οω]|αποδοχ|ωρομισθ)[α-ω]*.{0,100}(?:κρατησ|φορο|επιδομ)|(?:κρατησ|φορο|επιδομ).{0,100}(?:μισθ[οω]|αποδοχ|ωρομισθ)",
+          "code": "salary",
+          "tags": [
+            "discount",
+            "surcharge"
+          ],
+          "scope": "scalar",
+          "priority": 5,
+          "relevance": "direct"
+        },
+        {
+          "re": "αναβαθμολογ|τριτ[οη][α-ω]* βαθμολογητ",
+          "code": "regrade",
+          "tags": [],
+          "scope": "any",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:χρεωσ|κοστ[οω]|τιμολογ)[α-ω]*.{0,100}(?:κατηγορι|προορισμ|ειδοσ)|(?:κατηγορι|προορισμ|ειδοσ).{0,100}(?:χρεωσ|κοστ[οω]|τιμολογ)",
+          "code": "tariff",
+          "tags": [
+            "nested_if"
+          ],
+          "scope": "scalar",
+          "priority": 5,
+          "relevance": "direct"
+        },
+        {
+          "re": "κλιμακωτ[α-ω]*|κλιμακ[α-ω]* χρεωσ",
+          "code": "tiered",
+          "tags": [
+            "tiered"
+          ],
+          "scope": "any",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:εντολ[α-ω]*|δομ[ηε][α-ω]*)[[:space:]«\"΄]*οσο|οσο[. …]*επαναλαβε",
+          "code": "while",
+          "tags": [
+            "while"
+          ],
+          "scope": "loop",
+          "priority": 6,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "τιμ[ηε][α-ω]* φρουρ|(?:σταματα|τερματιζ|ολοκληρων).{0,100}(?:μηδεν|αρνητικ|τιμη|αριθμ)|(?:μεχρι να δοθ|μεχρι να εισαχ|μεχρι να πληκτρολογ).{0,70}(?:0|μηδεν|αρνητικ|-1)",
+          "code": "sentinel",
+          "tags": [
+            "sentinel"
+          ],
+          "scope": "loop",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "μεχρισ[ _….-]*οτου|μεταελεγχ",
+          "code": "repeat",
+          "tags": [
+            "repeat_until"
+          ],
+          "scope": "loop",
+          "priority": 6,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "ελεγχ[α-ω]* (?:τησ |την |τη |των )?(?:εγκυροτ|ορθοτητ)|εγκυροτ|αποδεκτ[α-ω]* τιμ|να (?:δεχεται|επιτρεπεται) μονο",
+          "code": "validation",
+          "tags": [
+            "validation",
+            "range_check",
+            "discrete_valid_values",
+            "nested_validation",
+            "compound_validation",
+            "string_validation",
+            "related_validation",
+            "validate_subprogram"
+          ],
+          "scope": "any",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "μενου|μενου επιλογ",
+          "code": "menu",
+          "tags": [
+            "menu"
+          ],
+          "scope": "loop",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:ναι|ν/ο).{0,45}(?:οχι|ο/ν)|(?:ερωτ|ρωτα)[α-ω]*.{0,75}(?:συνεχι|επαναλ|επιθυμ)",
+          "code": "yes_no",
+          "tags": [
+            "yes_no_stop"
+          ],
+          "scope": "loop",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "εντολ[α-ω]*[[:space:]«\"΄]*για|γνωστ[οω][α-ω]* πληθοσ επαναλ|(?:με_βημα|με βημα)|για [a-zα-ω0-9_]+ απο",
+          "code": "for",
+          "tags": [
+            "known_count",
+            "for"
+          ],
+          "scope": "loop",
+          "priority": 5,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "εμφωλευμ[α-ω]* (?:βροχ|επαναλ)|για καθε.{0,80}για καθε",
+          "code": "nested",
+          "tags": [
+            "nested",
+            "fixed_inner_count",
+            "dependent_inner_loop",
+            "nested_total_iterations"
+          ],
+          "scope": "loop",
+          "priority": 5,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "μεγιστ|μεγαλυτερ",
+          "code": "loop_max",
+          "tags": [
+            "max",
+            "loop_extrema_group"
+          ],
+          "scope": "loop_scalar",
+          "priority": 4,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "ελαχιστ|μικροτερ",
+          "code": "loop_minmax",
+          "tags": [
+            "min",
+            "minmax"
+          ],
+          "scope": "loop_scalar",
+          "priority": 4,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "(?:μεγιστ|ελαχιστ|μεγαλυτερ|μικροτερ).{0,150}(?:φρουρ|σταματα|τερματιζ|μεχρι να)|(?:φρουρ|σταματα|τερματιζ|μεχρι να).{0,150}(?:μεγιστ|ελαχιστ|μεγαλυτερ|μικροτερ)",
+          "code": "loop_unknown_extrema",
+          "tags": [
+            "sentinel"
+          ],
+          "scope": "loop_scalar",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:μεγιστ|ελαχιστ|μεγαλυτερ|μικροτερ).{0,80}(?:ονομα|ονοματεπων|κωδικ|θεσ)|(?:ονομα|ονοματεπων|κωδικ|θεσ).{0,80}(?:μεγιστ|ελαχιστ|μεγαλυτερ|μικροτερ)",
+          "code": "associated",
+          "tags": [
+            "extrema_associated",
+            "extrema_position"
+          ],
+          "scope": "loop_scalar",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:οσο).{0,250}(?:μετατρ|ισοδυναμ|μετατροπ).{0,70}(?:μεχρισ|αρχη_επαναληψησ)|(?:μετατρ|ισοδυναμ).{0,100}οσο.{0,90}μεχρισ",
+          "code": "while_repeat",
+          "tags": [
+            "while_to_repeat"
+          ],
+          "scope": "loop",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:μεχρισ|αρχη_επαναληψησ).{0,250}(?:μετατρ|ισοδυναμ).{0,70}οσο|(?:μετατρ|ισοδυναμ).{0,100}μεχρισ.{0,90}οσο",
+          "code": "repeat_while",
+          "tags": [
+            "repeat_to_while"
+          ],
+          "scope": "loop",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:για).{0,250}(?:μετατρ|ισοδυναμ).{0,75}οσο|(?:μετατρ|ισοδυναμ).{0,100}για.{0,90}οσο",
+          "code": "for_while",
+          "tags": [
+            "for_to_while"
+          ],
+          "scope": "loop",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:οσο).{0,250}(?:μετατρ|ισοδυναμ).{0,75}για|(?:μετατρ|ισοδυναμ).{0,100}οσο.{0,90}για",
+          "code": "while_for",
+          "tags": [
+            "while_to_for"
+          ],
+          "scope": "loop",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "δηλωσ[α-ω]* (?:του |των )?πινακ|τμημα δηλωσεων.{0,90}πινακ",
+          "code": "array_decl",
+          "tags": [
+            "array_declaration"
+          ],
+          "scope": "array",
+          "priority": 4,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:μεγαλυτερ|μικροτερ|αποκλισ|πανω|κατω).{0,75}μεσ[οω][α-ω]* ορ|μεσ[οω][α-ω]* ορ.{0,100}(?:μεγαλυτερ|μικροτερ|αποκλισ)",
+          "code": "array_compare_mean",
+          "tags": [
+            "compare_average"
+          ],
+          "scope": "array1",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "αθροισ|μεσ[οω][α-ω]* ορ|συνολικ[α-ω]* (?:πληθ|αριθμ)|πληθοσ.{0,80}(?:ανα |καθε |για καθε )?(?:γραμμ|στηλ)",
+          "code": "matrix_sum",
+          "tags": [
+            "row_sum",
+            "col_sum",
+            "row_avg",
+            "col_avg",
+            "row_count",
+            "col_count"
+          ],
+          "scope": "array2",
+          "priority": 2,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "μεγιστ|μεγαλυτερ|ελαχιστ|μικροτερ",
+          "code": "array_max",
+          "tags": [
+            "array1d_03_extrema",
+            "extrema_position"
+          ],
+          "scope": "array1",
+          "priority": 3,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "(?:ελαχιστ|μεγιστ|μεγαλυτερ|μικροτερ).{0,80}(?:γραμμ|στηλ|ανα |καθε )|(?:γραμμ|στηλ).{0,80}(?:ελαχιστ|μεγιστ|μεγαλυτερ|μικροτερ)",
+          "code": "matrix_extrema",
+          "tags": [
+            "row_min",
+            "row_max",
+            "col_min",
+            "col_max"
+          ],
+          "scope": "array2",
+          "priority": 2,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "φυσαλιδ|ευθεια[σ]? ανταλλαγ|ταξινομ",
+          "code": "bubble",
+          "tags": [
+            "bubble",
+            "exchange",
+            "array1d_07_sort",
+            "ascending_sort",
+            "descending_sort"
+          ],
+          "scope": "array1",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:φυσαλιδ|ταξινομ).{0,160}(?:βελτιω|σταματα|τερματιζ|χωρισ ανταλλαγ|δεν εγιν|δεν γιν)|(?:βελτιω|σταματα|τερματιζ).{0,100}φυσαλιδ",
+          "code": "bubble_opt",
+          "tags": [
+            "bubble_optimized"
+          ],
+          "scope": "array1",
+          "priority": 1,
+          "relevance": "direct"
+        },
+        {
+          "re": "σειριακ[α-ω]* αναζητ|(?:αναζητ|εντοπιζ)[α-ω]*.{0,90}(?:πινακ|θεση)|(?:πινακ|θεση).{0,70}αναζητ",
+          "code": "linear",
+          "tags": [
+            "linear_search",
+            "search_first",
+            "array1d_05_linear"
+          ],
+          "scope": "array1",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:ολ[εα][α-ω]* (?:θεσ|εμφανισ)|περισσοτερ[αε][α-ω]* (?:μια|μιασ|εμφανισ)).{0,130}(?:αναζητ|στοιχει|τιμ)|αναζητ.{0,100}(?:ολ[εα][α-ω]* (?:θεσ|εμφανισ)|περισσοτερ)",
+          "code": "linear_all",
+          "tags": [
+            "search_all",
+            "search_count"
+          ],
+          "scope": "array1",
+          "priority": 1,
+          "relevance": "direct"
+        },
+        {
+          "re": "δυαδικ[α-ω]* αναζητ",
+          "code": "binary",
+          "tags": [
+            "binary_search",
+            "binary_ascending",
+            "array1d_06_binary"
+          ],
+          "scope": "array1",
+          "priority": 1,
+          "relevance": "direct"
+        },
+        {
+          "re": "δυαδικ[α-ω]* αναζητ.{0,120}φθινουσ|φθινουσ.{0,120}δυαδικ[α-ω]* αναζητ",
+          "code": "binary_desc",
+          "tags": [
+            "binary_descending"
+          ],
+          "scope": "array1",
+          "priority": 1,
+          "relevance": "direct"
+        },
+        {
+          "re": "συνενωσ[α-ω]* (?:δυο |των )?πινακ|(?:δημιουργ|κατασκευ).{0,70}πινακ.{0,100}(?:και των δυο|και τουσ δυο|ενων)",
+          "code": "merge",
+          "tags": [
+            "concatenate"
+          ],
+          "scope": "array1",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "συγχωνευ|(?:δυο|2) ταξινομημεν[α-ω]* πινακ",
+          "code": "merge_sorted",
+          "tags": [
+            "merge"
+          ],
+          "scope": "array1",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "παραλληλ[α-ω]* πινακ|(?:ονοματ|ονοματεπων)[α-ω]*.{0,90}(?:βαθμ|ηλικι|εισπραξ|πωλησ|τιμ|μισθ)[α-ω]*.{0,100}πινακ",
+          "code": "parallel",
+          "tags": [
+            "parallel",
+            "common_index"
+          ],
+          "scope": "array1",
+          "priority": 5,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "ταξινομ.{0,120}(?:ονομα|ονοματεπων|παραλληλ)|(?:ονομα|ονοματεπων|παραλληλ).{0,120}ταξινομ",
+          "code": "parallel_sort",
+          "tags": [
+            "parallel_sort"
+          ],
+          "scope": "array1",
+          "priority": 1,
+          "relevance": "direct"
+        },
+        {
+          "re": "ταξινομ.{0,150}(?:ισοβαθμι|ισοτητ|δευτερ[οα][α-ω]* κριτηρ|σε περιπτωση ισων)|(?:ισοβαθμι|δευτερ[οα][α-ω]* κριτηρ).{0,120}ταξινομ",
+          "code": "double_sort",
+          "tags": [
+            "double_sort",
+            "multi_key_sort"
+          ],
+          "scope": "array1",
+          "priority": 1,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:γεμισ|γεμιζ|διαβαζ|εμφανιζ|εκτυπω|σαρω)[α-ω]*.{0,60}(?:μονοδιαστατ|πινακ)|(?:αντιστροφ|φθινουσ)[α-ω]* σειρα.{0,30}εμφαν",
+          "code": "array_scan",
+          "tags": [
+            "array1d_01_scan",
+            "array_reverse_scan",
+            "array_output",
+            "array_input"
+          ],
+          "scope": "array1",
+          "priority": 6,
+          "relevance": "direct"
+        },
+        {
+          "re": "αθροισ|μεσ[οω][α-ω]* ορ|γινομεν|πληθοσ.{0,70}(?:στοιχει|τιμ)",
+          "code": "array_stats",
+          "tags": [
+            "array1d_02_stats",
+            "array1d_08_frequency"
+          ],
+          "scope": "array1",
+          "priority": 4,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "(?:αντιστρεψ|αντιστροφη|αντιστροφε)[α-ω]*.{0,75}πινακ|αντιμεταθεσ.{0,70}συμμετρ",
+          "code": "array_reverse",
+          "tags": [
+            "reverse_copy"
+          ],
+          "scope": "array1",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "συμμετρικ[α-ω]* πινακ|συμμετρικ[α-ω]* στοιχει",
+          "code": "array_symmetry",
+          "tags": [
+            "array_symmetry"
+          ],
+          "scope": "array1",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:ελεγχ|ελεγξ|διαπιστωσ).{0,85}(?:ταξινομημεν|αυξουσα σειρα|φθινουσα σειρα)",
+          "code": "array_sorted",
+          "tags": [
+            "sorted_check"
+          ],
+          "scope": "array1",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:γεμισ|γεμιζ|διαβαζ|εμφανιζ|εκτυπω|σαρω)[α-ω]*.{0,85}(?:δισδιαστατ|πινακ|γραμμ|στηλ)",
+          "code": "matrix_scan",
+          "tags": [
+            "array2d_01_scan",
+            "matrix_read_row",
+            "matrix_read_col",
+            "matrix_subregion"
+          ],
+          "scope": "array2",
+          "priority": 6,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "αθροισ[α-ω]*.{0,60}(?:γραμμ|στηλ|ολων|καθε)|(?:γραμμ|στηλ).{0,60}αθροισ",
+          "code": "matrix_totals",
+          "tags": [
+            "row_sum",
+            "col_sum",
+            "row_avg",
+            "col_avg"
+          ],
+          "scope": "array2",
+          "priority": 4,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:μεγαλυτερ|μεγιστ).{0,75}(?:[0-9]+[ησ]*|συγκεκριμεν)[α-ω]* στηλ",
+          "code": "matrix_colmax",
+          "tags": [
+            "col_max"
+          ],
+          "scope": "array2",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:μικροτερ|ελαχιστ).{0,75}(?:[0-9]+[ησ]*|συγκεκριμεν)[α-ω]* γραμμ",
+          "code": "matrix_rowmin",
+          "tags": [
+            "row_min"
+          ],
+          "scope": "array2",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:μεγιστ|ελαχιστ|μεγαλυτερ|μικροτερ).{0,70}(?:ολου|ολων|ολοκληρ)[α-ω]* πινακ|(?:ολου|ολων|ολοκληρ)[α-ω]* πινακ.{0,70}(?:μεγιστ|ελαχιστ|μεγαλυτερ|μικροτερ)",
+          "code": "matrix_global",
+          "tags": [],
+          "scope": "array2",
+          "priority": 3,
+          "relevance": "direct"
+        },
+        {
+          "re": "αναζητ.{0,90}(?:δισδιαστατ|συντεταγμεν|γραμμ|στηλ)|(?:δισδιαστατ|συντεταγμεν|γραμμ|στηλ).{0,90}αναζητ",
+          "code": "matrix_search",
+          "tags": [
+            "matrix_search"
+          ],
+          "scope": "array2",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "ταξινομ.{0,75}(?:καθε |μιασ |μια |ανα )?(?:γραμμ|στηλ)|(?:γραμμ|στηλ).{0,75}ταξινομ",
+          "code": "matrix_sort",
+          "tags": [
+            "sort_rows",
+            "sort_cols"
+          ],
+          "scope": "array2",
+          "priority": 1,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "(?:μεγιστ|ελαχιστ|μεγαλυτερ|μικροτερ).{0,100}(?:συντεταγμεν|θεση|γραμμ|στηλ)|(?:συντεταγμεν|θεση|γραμμ|στηλ).{0,100}(?:μεγιστ|ελαχιστ|μεγαλυτερ|μικροτερ)",
+          "code": "matrix_location",
+          "tags": [
+            "matrix_coordinates"
+          ],
+          "scope": "array2",
+          "priority": 3,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "τμηματικ[α-ω]* προγραμματισ|διασπα[σρ][α-ω]*.{0,70}υποπρογραμμ|ιεραρχικ[α-ω]* σχεδιασ",
+          "code": "modular",
+          "tags": [
+            "modular",
+            "hierarchical_design"
+          ],
+          "scope": "sub",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "διαδικασι[α-ω]*",
+          "code": "procedure",
+          "tags": [
+            "procedure"
+          ],
+          "scope": "sub",
+          "priority": 6,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:τυπικ[α-ω]*|πραγματικ[α-ω]*) παραμετρ|(?:διαδικασι).{0,100}(?:επιστρεφ|επιστροφ|αποτελεσμα)",
+          "code": "procedure_outputs",
+          "tags": [
+            "procedure_outputs",
+            "formal_actual",
+            "return_result",
+            "parameters"
+          ],
+          "scope": "sub",
+          "priority": 2,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "διαδικασι[α-ω]*.{0,80}καλ[εα][α-ω]*.{0,50}διαδικασι",
+          "code": "nested_call",
+          "tags": [
+            "nested_call"
+          ],
+          "scope": "sub",
+          "priority": 2,
+          "relevance": "direct"
+        },
+        {
+          "re": "(?:διαδικασι|συναρτησ|υποπρογραμμ).{0,100}(?:δεχεται|παραμετρ).{0,80}πινακ|πινακ.{0,75}(?:παραμετρ|διαδικασι)",
+          "code": "array_parameters",
+          "tags": [
+            "array_parameters"
+          ],
+          "scope": "sub",
+          "priority": 2,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "διαδικασι.{0,120}(?:ελαχιστ|μικροτερ|μεγιστ|μεγαλυτερ)|(?:ελαχιστ|μικροτερ|μεγιστ|μεγαλυτερ).{0,120}διαδικασι",
+          "code": "procedure_min",
+          "tags": [
+            "procedure_outputs",
+            "extrema_position"
+          ],
+          "scope": "sub",
+          "priority": 2,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "συναρτησ[α-ω]*",
+          "code": "function",
+          "tags": [
+            "function",
+            "numeric_function",
+            "logical_function",
+            "function_return"
+          ],
+          "scope": "sub",
+          "priority": 5,
+          "relevance": "adaptation"
+        },
+        {
+          "re": "(?:συναρτησ.{0,150}διαδικασι|διαδικασι.{0,150}συναρτησ)",
+          "code": "combined_sub",
+          "tags": [
+            "combined_subprogram"
+          ],
+          "scope": "sub",
+          "priority": 3,
+          "relevance": "direct"
+        }
+      ],
+      "catalog": "study_tip_catalog",
+      "page_rule": "pdf_page = printed_page + 1",
+      "official_url": "https://ebooks.edu.gr/ebooks/handle/8547/2454",
+      "status_semantics": "rule_matched is initial specific text/scope match; verified is individual review; candidate hidden; no self references; preserve overrides"
+    },
+    "checklist_tables": [
+      "taxonomy_checklist_step_tags",
+      "taxonomy_checklist_link_evidence",
+      "exercise_step_links"
+    ],
+    "dictionary_rules": [
+      "One concept, one canonical tag; many navigation groups can reference the same tag ID.",
+      "Groups are navigation, not automatic inheritance. Expand only is_a edges for parent filtering; prerequisite never implies use.",
+      "Use stable existing IDs and codes, preferred Greek display titles and aliases; do not delete legacy tags.",
+      "Task means explicitly requested. Technique role must distinguish explicitly required, applied in supplied code or official solution, and optional alternative. Record supporting evidence and review state.",
+      "Pitfall tags require concrete diagnostic relevance; context tags do not imply a solution technique; teaching roles are teacher-reviewed suggestions.",
+      "Use separate B1/B2 thematic references, official guideline A/A versioned by school year, and checklist steps; do not infer official syllabus inclusion from dictionary membership.",
+      "Manual teacher corrections/rejections are authoritative and must not be overwritten by automated batches.",
+      "Do not automatically classify all programs as sequence, selection or loops merely because syntax or generic terms occur; tag meaningful techniques only."
+    ],
+    "dictionary_state": "seeded_and_structurally_verified",
+    "loop_filter_rule": {
+      "codes": [
+        "known_count",
+        "unknown_count",
+        "loop_stats_group",
+        "loop_extrema_group",
+        "conversion",
+        "validation",
+        "nested"
+      ],
+      "group": "loop_studio_filters",
+      "scope": "unit=loops AND semantically confirmed no programmatic 1D/2D array",
+      "status": "Candidate seed; array-free classification and Studio implementation pending",
+      "display": "Only these seven as primary technique filters for loops; preserve detailed tags and checklist; difficulty is independent. Multiple matching filters per exercise.",
+      "approved": true,
+      "grouping": "Unknown count includes sentinel, yes/no, early termination, multiple exit conditions, target/limit when stop is data-dependent. Stats includes averages and percentages. Extrema includes associated values, ties and second extrema. Validation and nested remain separate. Do not equate WHILE/REPEAT with unknown count, or any FOR with known count of the whole exercise. Mathematical sequences, flags, consecutive values, trace and other detail are not extra primary filters; map only where substantively applicable, retain detailed technique and task tags.",
+      "difficulty": "1-5 independent of category; simple single condition vs compound stopping, multiple conditional counters, edge cases, dependent nesting and combined techniques increase difficulty according to actual cognitive demand. Do not mechanically infer level from category or overwrite teacher ratings. Multiple termination conditions normally more demanding than simple sentinel; review actual prompt."
+    },
+    "dictionary_tables": [
+      "taxonomy_dictionary_groups",
+      "taxonomy_dictionary_members",
+      "taxonomy_tag_profiles",
+      "taxonomy_tag_edges"
+    ],
+    "difficulty_rubric": {
+      "rules": [
+        "Difficulty independent of technique filter, source, length, year, marks; assess actual required solution and question form.",
+        "Assign one overall level, based on highest substantive cognitive demand and interactions, not sum of tags.",
+        "Unknown repetition: sentinel simple, accumulated stopping intermediate, compound termination and no-data/overshoot harder.",
+        "Preserve teacher overrides and existing difficulty values; no blanket replacement.",
+        "Store prompt SHA-256, previous difficulty, status, method and version. Mark incomplete source/graphics as candidate.",
+        "Four-level rubric proposed and applied for this pass; existing schema permits level 5, not removed."
+      ],
+      "scope": "Initial scalar repetition difficulty review. Reusable rubric for subsequent units.",
+      "levels": [
+        {
+          "label": "Βασικές",
+          "level": 1,
+          "definition": "Άμεση εφαρμογή μιας βασικής τεχνικής."
+        },
+        {
+          "label": "Εφαρμογής",
+          "level": 2,
+          "definition": "Προσαρμογή τεχνικής σε πρόβλημα με απλούς πρόσθετους χειρισμούς."
+        },
+        {
+          "label": "Συνδυαστικές",
+          "level": 3,
+          "definition": "Πολλαπλές αλληλεξαρτώμενες τεχνικές, ιδιαίτερες συνθήκες ή οριακές περιπτώσεις."
+        },
+        {
+          "label": "Προχωρημένες",
+          "level": 4,
+          "definition": "Σύνθετη αλγοριθμική σκέψη, διατήρηση κατάστασης, απαιτητικές εξαρτήσεις και παγίδες."
+        }
+      ],
+      "version": 1,
+      "unit_anchors": {
+        "other": [
+          "1: Ανάκληση και άμεση αναγνώριση",
+          "2: Εφαρμογή μιας έννοιας ή λειτουργίας",
+          "3: Συνδυασμός εννοιών/λειτουργιών, αιτιολόγηση, σύνθετος έλεγχος",
+          "4: Αλληλεξαρτώμενες δομές και απαιτητική επίλυση"
+        ],
+        "arrays": [
+          "1: Δήλωση, σάρωση, άμεσο άθροισμα ή min/max",
+          "2: Συνθήκη, συνοδευτικό στοιχείο, τυπική αναζήτηση ή ταξινόμηση",
+          "3: Συνδυασμοί, συχνότητες, μερική ταξινόμηση, διαδοχικά στοιχεία, σύνθετη επεξεργασία 2Δ",
+          "4: Συγχώνευση χωρίς επαναταξινόμηση, μοναδικότητα με εξαρτήσεις, πολλαπλά κριτήρια και σύνθετες περίοδοι"
+        ],
+        "sequence": [
+          "1: Άμεσες εκχωρήσεις και απλές εκφράσεις",
+          "2: Πολλαπλές πράξεις και μετατροπές",
+          "3: Συνδυασμός εξαρτώμενων υπολογισμών ή αντίστροφη ιχνηλάτηση",
+          "4: Σύνθετες εξαρτήσεις και περιορισμοί"
+        ],
+        "principle": "Κριτήρια ενδεικτικά, όχι αυτόματη εξίσωση τεχνικής με δυσκολία. Βαθμός βάσει ζητούμενης νοητικής προσπάθειας. Καμία αλλαγή σε χειροκίνητες ή προηγούμενες μη προσωρινές τιμές. Αυτόματες εκτιμήσεις παραμένουν candidate μέχρι ατομικό έλεγχο.",
+        "selection": [
+          "1: Απλή συνθήκη",
+          "2: Πολλαπλή επιλογή ή σύνθετη συνθήκη",
+          "3: Κλιμακωτή χρέωση με ειδικές περιπτώσεις, αλληλεξαρτώμενες επιλογές",
+          "4: Σύνθετοι συνδυασμοί περιορισμών και χρεώσεων"
+        ],
+        "subprograms": [
+          "1: Απλή συνάρτηση, διαδικασία ή κλήση",
+          "2: Παράμετροι και απλή επεξεργασία",
+          "3: Συνδυασμός υποπρογραμμάτων, πίνακες, ιχνηλάτηση, μετατροπές",
+          "4: Ολοκληρωμένο πρόγραμμα με αλληλεξαρτώμενα υποπρογράμματα και ειδικές περιπτώσεις"
+        ]
+      }
+    },
+    "dictionary_version": "v1.0",
+    "classification_plan": [
+      "Read existing links and preserve teacher overrides; establish role/evidence schema and audit trail before applying new tags.",
+      "Use the 368 checklist steps as separate granular teaching references, map them to shared dictionary tags with evidence.",
+      "Classify visible Studio exercises by source, with multiple tags; prioritize incomplete sources and distinguish candidates from verified.",
+      "Link B1/B2 references, checklist steps and official verified guideline A/A as independent axes; no invented A/A.",
+      "Verify precision with stratified samples, then batch counts, no duplicate UUIDs, and manual review of ambiguous cases.",
+      "Implement filters, hierarchy expansion, teacher editor and saved searches; test in browser."
+    ],
+    "study_tips_v2_rules": [
+      {
+        "re": "μετρητ[α-ω]*|πληθοσ.{0,60}(?:που|οσων)|ποσ[αοι][α-ω]*.{0,40}(?:που|εχουν|ειναι)",
+        "rel": "adaptation",
+        "code": "b3_counter",
+        "prio": 4,
+        "tags": [
+          "counter",
+          "conditional_counter",
+          "multiple_counters",
+          "row_count",
+          "col_count"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "αθροιστ|αθροισμα|συνολικ[οα][α-ω]* ποσ[οα]",
+        "rel": "adaptation",
+        "code": "b3_accumulator",
+        "prio": 4,
+        "tags": [
+          "sum",
+          "conditional_sum",
+          "multiple_sums",
+          "running_sum"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "(?:χρησ|απαραιτ|χρειαζ)[α-ω]*.{0,50}πινακ|(?:γιατι|ποτε).{0,55}πινακ",
+        "rel": "adaptation",
+        "code": "b3_array_need",
+        "prio": 3,
+        "tags": [
+          "array_need",
+          "array_advantages"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "διαγωνι|συμμετρ|τριγωνικ|περιμετρ|(?:δεικτ|συντεταγμεν|γραμμ|στηλ).{0,50}(?:δεικτ|συντεταγμεν|γραμμ|στηλ)",
+        "rel": "adaptation",
+        "code": "b3_matrix_index",
+        "prio": 4,
+        "tags": [
+          "matrix",
+          "array_index",
+          "matrix_coordinates"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:διαβασ|εισαγ|καταχωρ|γεμι)[α-ω]*.{0,65}(?:ανα γραμμ|κατα γραμμ)",
+        "rel": "direct",
+        "code": "b3_matrix_input_rows",
+        "prio": 3,
+        "tags": [
+          "matrix_read_row"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:διαβασ|εισαγ|καταχωρ|γεμι)[α-ω]*.{0,65}(?:ανα στηλ|κατα στηλ)",
+        "rel": "direct",
+        "code": "b3_matrix_input_cols",
+        "prio": 3,
+        "tags": [
+          "matrix_read_col"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:αθροισ|μεσ[οω][α-ω]* ορ|πληθοσ|ποσοστ).{0,90}(?:καθε γραμμ|ανα γραμμ|γραμμ[ηω][σν]?)|(?:καθε γραμμ|ανα γραμμ|γραμμ[ηω][σν]?).{0,90}(?:αθροισ|μεσ[οω][α-ω]* ορ|πληθοσ|ποσοστ)",
+        "rel": "adaptation",
+        "code": "b3_matrix_row_sum",
+        "prio": 2,
+        "tags": [
+          "row_sum",
+          "row_avg",
+          "row_count",
+          "row_percent",
+          "max_row_sum",
+          "max_row_avg"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:αθροισ|μεσ[οω][α-ω]* ορ|πληθοσ|ποσοστ).{0,90}(?:καθε στηλ|ανα στηλ|στηλ[ηω][σν]?)|(?:καθε στηλ|ανα στηλ|στηλ[ηω][σν]?).{0,90}(?:αθροισ|μεσ[οω][α-ω]* ορ|πληθοσ|ποσοστ)",
+        "rel": "adaptation",
+        "code": "b3_matrix_col_sum",
+        "prio": 2,
+        "tags": [
+          "col_sum",
+          "col_avg",
+          "col_count",
+          "col_percent",
+          "max_col_sum",
+          "max_col_avg"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "συνολικ[αο][α-ω]* (?:αθροισ|ποσ|πληθ)|αθροισ[α-ω]*.{0,60}(?:ολων|ολου|ολοκληρ)",
+        "rel": "adaptation",
+        "code": "b3_matrix_total_sum",
+        "prio": 2,
+        "tags": [
+          "matrix_accumulator",
+          "matrix_counter"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:αθροισ|μεσ[οω][α-ω]* ορ|ελαχιστ|μεγιστ|πληθοσ).{0,85}(?:ανα γραμμ|ανα στηλ|καθε γραμμ|καθε στηλ)|(?:ανα γραμμ|ανα στηλ|καθε γραμμ|καθε στηλ).{0,85}(?:αθροισ|μεσ[οω][α-ω]* ορ|ελαχιστ|μεγιστ|πληθοσ)",
+        "rel": "adaptation",
+        "code": "b3_matrix_reset",
+        "prio": 3,
+        "tags": [
+          "partial_total",
+          "reinitialize",
+          "row_sum",
+          "col_sum",
+          "row_avg",
+          "col_avg",
+          "row_min",
+          "col_max"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:ελαχιστ|μεγιστ|μικροτερ|μεγαλυτερ).{0,70}(?:ανα γραμμ|καθε γραμμ)|(?:ανα γραμμ|καθε γραμμ).{0,70}(?:ελαχιστ|μεγιστ|μικροτερ|μεγαλυτερ)",
+        "rel": "adaptation",
+        "code": "b3_matrix_row_min",
+        "prio": 2,
+        "tags": [
+          "row_min",
+          "row_max"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:ελαχιστ|μεγιστ|μικροτερ|μεγαλυτερ).{0,70}(?:ανα στηλ|καθε στηλ)|(?:ανα στηλ|καθε στηλ).{0,70}(?:ελαχιστ|μεγιστ|μικροτερ|μεγαλυτερ)",
+        "rel": "adaptation",
+        "code": "b3_matrix_col_max",
+        "prio": 2,
+        "tags": [
+          "col_min",
+          "col_max"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "μεσ[οω][α-ω]* ορ",
+        "rel": "adaptation",
+        "code": "b3_matrix_mean",
+        "prio": 3,
+        "tags": [
+          "row_avg",
+          "col_avg"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:αθροισ|μεσ[οω][α-ω]* ορ).{0,90}(?:καθε γραμμ|ανα γραμμ).{0,120}(?:μονοδιαστατ|πινακ)|(?:μονοδιαστατ|πινακ).{0,120}(?:αθροισ|μεσ[οω][α-ω]* ορ).{0,80}(?:καθε γραμμ|ανα γραμμ)",
+        "rel": "adaptation",
+        "code": "b3_matrix_row_vector",
+        "prio": 1,
+        "tags": [
+          "matrix_to_vector",
+          "row_sum",
+          "row_avg"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:αθροισ|μεσ[οω][α-ω]* ορ).{0,90}(?:καθε στηλ|ανα στηλ).{0,120}(?:μονοδιαστατ|πινακ)|(?:μονοδιαστατ|πινακ).{0,120}(?:αθροισ|μεσ[οω][α-ω]* ορ).{0,80}(?:καθε στηλ|ανα στηλ)",
+        "rel": "adaptation",
+        "code": "b3_matrix_col_vector",
+        "prio": 1,
+        "tags": [
+          "matrix_to_vector",
+          "col_sum",
+          "col_avg"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:μεγαλυτερ|μικροτερ|πανω|κατω).{0,65}μεσ[οω][α-ω]* ορ|μεσ[οω][α-ω]* ορ.{0,75}(?:μεγαλυτερ|μικροτερ|πανω|κατω)",
+        "rel": "direct",
+        "code": "b3_matrix_count_mean",
+        "prio": 2,
+        "tags": [
+          "compare_average"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "ταξινομ.{0,65}(?:καθε γραμμ|ανα γραμμ|μια γραμμ)|(?:καθε γραμμ|ανα γραμμ|μια γραμμ).{0,65}ταξινομ",
+        "rel": "adaptation",
+        "code": "b3_matrix_sort_rows",
+        "prio": 1,
+        "tags": [
+          "sort_rows"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "ταξινομ.{0,65}(?:καθε στηλ|ανα στηλ|μια στηλ)|(?:καθε στηλ|ανα στηλ|μια στηλ).{0,65}ταξινομ",
+        "rel": "adaptation",
+        "code": "b3_matrix_sort_cols",
+        "prio": 1,
+        "tags": [
+          "sort_cols"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:αντιστρ|αναποδ)[α-ω]* (?:σειρα|διαταξ)|(?:απο το τελοσ|απο την τελευταια).{0,50}(?:αρχη|πρωτη)",
+        "rel": "direct",
+        "code": "b3_array_backward",
+        "prio": 2,
+        "tags": [
+          "array_reverse_scan"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "αθροισ[α-ω]* (?:των |ολων των )?στοιχει|αθροισμα.{0,40}πινακ",
+        "rel": "direct",
+        "code": "b3_array_sum",
+        "prio": 3,
+        "tags": [
+          "sum",
+          "array1d_02_stats"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "μεσ[οω][α-ω]* ορ",
+        "rel": "direct",
+        "code": "b3_array_mean",
+        "prio": 4,
+        "tags": [
+          "average"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "(?:αρτι|περιττ)[α-ω]* θεσ|θεσ[εη][α-ω]*.{0,20}(?:αρτι|περιττ)",
+        "rel": "direct",
+        "code": "b3_array_parity_index",
+        "prio": 2,
+        "tags": [
+          "array_step_scan"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "γινομεν",
+        "rel": "direct",
+        "code": "b3_array_product",
+        "prio": 2,
+        "tags": [
+          "product_acc"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "(?:πρωτ[οα][α-ω]* μισ|δευτερ[οα][α-ω]* μισ|μισ[οα][α-ω]* στοιχει)",
+        "rel": "direct",
+        "code": "b3_array_halves",
+        "prio": 2,
+        "tags": [
+          "array_partial_scan"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "(?:πληθοσ|ποσ[αοι][α-ω]*).{0,100}(?:μεγαλυτερ|μικροτερ|πανω|κατω).{0,60}μεσ[οω][α-ω]* ορ",
+        "rel": "adaptation",
+        "code": "b3_array_count_mean",
+        "prio": 2,
+        "tags": [
+          "compare_average"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "αναζητ.{0,60}θεσ|θεσ.{0,60}αναζητ",
+        "rel": "direct",
+        "code": "b3_array_search_pos",
+        "prio": 2,
+        "tags": [
+          "search_first",
+          "extrema_position"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "φθινουσ.{0,40}(?:ταξινομ|σειρα)|ταξινομ.{0,50}φθινουσ",
+        "rel": "direct",
+        "code": "b3_array_sort_desc",
+        "prio": 2,
+        "tags": [
+          "descending_sort"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "ποσεσ φορεσ.{0,60}εκτελ|πληθοσ επαναλ|αρνητικ[οα][α-ω]* βημα|μηδενικ[οε][α-ω]* επαναλ",
+        "rel": "direct",
+        "code": "b3_for_count",
+        "prio": 2,
+        "tags": [
+          "iteration_count",
+          "negative_step",
+          "zero_iterations",
+          "loop_step"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "ατερμον|απειρεσ επαναλ|μηδενικ[εο][α-ω]* εκτελεσ|δεν εκτελε[ιτσ]",
+        "rel": "direct",
+        "code": "b3_while_no_iter",
+        "prio": 2,
+        "tags": [
+          "infinite_loop",
+          "zero_iterations"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "αρχικοποι.{0,65}(?:μεγιστ|ελαχιστ|min|max)|(?:μεγιστ|ελαχιστ|min|max).{0,65}αρχικ",
+        "rel": "direct",
+        "code": "b3_extrema_init",
+        "prio": 2,
+        "tags": [
+          "first_value_init",
+          "extrema_bounds"
+        ],
+        "scope": "scalar"
+      },
+      {
+        "re": "(?:μετατρ|ισοδυναμ).{0,90}οσο.{0,100}μεχρισ|προστατευτικ[ηε][α-ω]* αν",
+        "rel": "direct",
+        "code": "b3_convert_guard",
+        "prio": 2,
+        "tags": [
+          "guard_if",
+          "while_to_repeat"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "αρνητικ[οα][α-ω]* βημα|με_βημα -",
+        "rel": "direct",
+        "code": "b3_convert_negative",
+        "prio": 3,
+        "tags": [
+          "negative_step",
+          "for_to_while"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "(?:τυπικ[εω][α-ω]*|πραγματικ[εω][α-ω]*) παραμετρ|(?:πληθοσ|τυποσ|σειρα).{0,45}παραμετρ",
+        "rel": "direct",
+        "code": "b3_param_rules",
+        "prio": 2,
+        "tags": [
+          "parameters",
+          "parameter_types",
+          "formal_actual"
+        ],
+        "scope": "sub"
+      },
+      {
+        "re": "πινακ[α-ω]* τιμων|ιχνηλατ|μετα (?:την |τη )?κληση",
+        "rel": "direct",
+        "code": "b3_proc_trace",
+        "prio": 2,
+        "tags": [
+          "call_trace"
+        ],
+        "scope": "sub"
+      },
+      {
+        "re": "εμβελεια|τοπικ[εη][α-ω]* μεταβλητ",
+        "rel": "direct",
+        "code": "b3_proc_scope",
+        "prio": 2,
+        "tags": [
+          "scope"
+        ],
+        "scope": "sub"
+      },
+      {
+        "re": "(?:διαφορ|καταλληλ|επιλεξ).{0,80}(?:συναρτησ|διαδικασι)|(?:συναρτησ|διαδικασι).{0,70}(?:διαφορ|καταλληλ|επιλεξ)",
+        "rel": "direct",
+        "code": "b3_sub_compare",
+        "prio": 2,
+        "tags": [
+          "subprogram_choice"
+        ],
+        "scope": "sub"
+      },
+      {
+        "re": "αθροισ[α-ω]*.{0,75}(?:απο |μεχρι |[0-9]+ αριθμ)|(?:απο |μεχρι |[0-9]+ αριθμ).{0,75}αθροισ",
+        "rel": "adaptation",
+        "code": "b1_example_12",
+        "prio": 4,
+        "tags": [
+          "sum",
+          "known_count"
+        ],
+        "scope": "scalar"
+      },
+      {
+        "re": "τιμ[ηε][α-ω]* φρουρ|(?:σταματα|τερματιζ|μεχρι να δοθ).{0,90}(?:μηδεν|αρνητικ|0)",
+        "rel": "adaptation",
+        "code": "b1_example_18",
+        "prio": 3,
+        "tags": [
+          "sentinel"
+        ],
+        "scope": "scalar"
+      },
+      {
+        "re": "(?:ναι|ν/ο).{0,60}(?:οχι|ο/ν)|(?:ερωτ|ρωτα).{0,80}(?:συνεχι|επαναλ)",
+        "rel": "direct",
+        "code": "b1_example_19",
+        "prio": 3,
+        "tags": [
+          "yes_no_stop"
+        ],
+        "scope": "scalar"
+      },
+      {
+        "re": "εμφωλευμ[α-ω]* επαναλ|προπαιδει",
+        "rel": "adaptation",
+        "code": "b1_example_21",
+        "prio": 4,
+        "tags": [
+          "nested"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "ελαχιστ|μικροτερ",
+        "rel": "adaptation",
+        "code": "b1_example_15",
+        "prio": 4,
+        "tags": [
+          "min"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "αθροισ|μεσ[οω][α-ω]* ορ",
+        "rel": "adaptation",
+        "code": "b1_example_16",
+        "prio": 4,
+        "tags": [
+          "row_sum",
+          "col_sum",
+          "row_avg",
+          "col_avg"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:μεγαλυτερ|μικροτερ|πανω|κατω).{0,75}μεσ[οω][α-ω]* ορ|μεσ[οω][α-ω]* ορ.{0,75}(?:μεγαλυτερ|μικροτερ|πανω|κατω)",
+        "rel": "direct",
+        "code": "b1_example_22",
+        "prio": 3,
+        "tags": [
+          "compare_average"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "τυπικ[ηε][α-ω]* αποκλισ|διαμεσο",
+        "rel": "direct",
+        "code": "b1_example_23",
+        "prio": 2,
+        "tags": [
+          "median_of_values"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "(?:μεσ[οω][α-ω]* ορ).{0,80}(?:ανα στηλ|καθε στηλ)|(?:ανα στηλ|καθε στηλ).{0,80}μεσ[οω][α-ω]* ορ",
+        "rel": "adaptation",
+        "code": "b1_example_24",
+        "prio": 3,
+        "tags": [
+          "col_avg",
+          "matrix_to_vector"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "(?:μεγιστ|μεγαλυτερ).{0,60}(?:αθροισ|συνολικ)|(?:αθροισ|συνολικ).{0,60}(?:μεγιστ|μεγαλυτερ)",
+        "rel": "adaptation",
+        "code": "b1_example_25",
+        "prio": 4,
+        "tags": [
+          "max_row_sum",
+          "max_col_sum"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "διαδικασι.{0,110}(?:επιστρεφ|επιστροφ).{0,50}(?:δυο|2|πολλαπλ)",
+        "rel": "adaptation",
+        "code": "b1_example_28",
+        "prio": 3,
+        "tags": [
+          "procedure_outputs"
+        ],
+        "scope": "sub"
+      },
+      {
+        "re": "συχνοτητ.{0,70}ταξινομημεν|ταξινομημεν.{0,70}συχνοτητ",
+        "rel": "adaptation",
+        "code": "b1_example_29",
+        "prio": 3,
+        "tags": [
+          "frequency"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "(?:δυο|2) αριθμ.{0,60}(?:αυξουσα|φθινουσα) σειρα",
+        "rel": "direct",
+        "code": "b1_example_30",
+        "prio": 3,
+        "tags": [
+          "order_values"
+        ],
+        "scope": "scalar"
+      },
+      {
+        "re": "(?:τρεισ|τρια|3) αριθμ.{0,60}(?:αυξουσα|φθινουσα) σειρα",
+        "rel": "direct",
+        "code": "b1_example_31",
+        "prio": 3,
+        "tags": [
+          "order_values"
+        ],
+        "scope": "scalar"
+      },
+      {
+        "re": "εγκυροτ.{0,60}ημερομην|ημερομην.{0,60}εγκυροτ",
+        "rel": "direct",
+        "code": "b1_example_32",
+        "prio": 3,
+        "tags": [
+          "related_validation"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "αρνητικ[αο][α-ω]*.{0,60}θετικ[αο][α-ω]*.{0,60}μηδεν|θετικ[αο][α-ω]*.{0,60}αρνητικ[αο][α-ω]*.{0,60}μηδεν",
+        "rel": "direct",
+        "code": "b1_example_33",
+        "prio": 3,
+        "tags": [
+          "multiple_counters"
+        ],
+        "scope": "scalar"
+      },
+      {
+        "re": "διαγραμμ[α-ω]* ροη|αναπαραστασ[α-ω]* αλγοριθμ",
+        "rel": "direct",
+        "code": "b1_section_2_3",
+        "prio": 3,
+        "tags": [],
+        "scope": "any"
+      },
+      {
+        "re": "(?:δηλωσ|διαστασ|δεικτ).{0,70}πινακ",
+        "rel": "direct",
+        "code": "b1_section_3_3",
+        "prio": 4,
+        "tags": [
+          "array_declaration",
+          "array_index"
+        ],
+        "scope": "array"
+      },
+      {
+        "re": "δισδιαστατ|διαγωνι|τετραγωνικ[α-ω]* πινακ",
+        "rel": "adaptation",
+        "code": "b1_section_9_3",
+        "prio": 5,
+        "tags": [
+          "matrix",
+          "main_diagonal",
+          "secondary_diagonal"
+        ],
+        "scope": "m2"
+      },
+      {
+        "re": "σειριακ[α-ω]* αναζητ|δυαδικ[α-ω]* αναζητ",
+        "rel": "direct",
+        "code": "b1_section_3_6",
+        "prio": 4,
+        "tags": [
+          "linear_search",
+          "binary_search"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "ταξινομ|φυσαλιδ",
+        "rel": "direct",
+        "code": "b1_section_3_7",
+        "prio": 4,
+        "tags": [
+          "sorting",
+          "bubble"
+        ],
+        "scope": "m1"
+      },
+      {
+        "re": "παραμετρ",
+        "rel": "direct",
+        "code": "b1_section_10_4",
+        "prio": 5,
+        "tags": [
+          "parameters"
+        ],
+        "scope": "sub"
+      },
+      {
+        "re": "εμβελεια|τοπικ[εη][α-ω]* μεταβλητ",
+        "rel": "direct",
+        "code": "b1_section_10_6",
+        "prio": 4,
+        "tags": [
+          "scope"
+        ],
+        "scope": "sub"
+      },
+      {
+        "re": "στοιβ[αη][α-ω]*.{0,80}(?:ωθησ|απωθησ|lifo)|(?:ωθησ|απωθησ).{0,80}στοιβ",
+        "rel": "direct",
+        "code": "b2_stack_trace",
+        "prio": 2,
+        "tags": [
+          "stack_trace"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "ωθησ",
+        "rel": "direct",
+        "code": "b2_stack_push",
+        "prio": 2,
+        "tags": [
+          "push"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "απωθησ",
+        "rel": "direct",
+        "code": "b2_stack_pop",
+        "prio": 2,
+        "tags": [
+          "pop"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "στοιβ[αη][α-ω]*.{0,140}(?:μενου|ωθησ.{0,60}απωθησ)",
+        "rel": "adaptation",
+        "code": "b2_stack_menu",
+        "prio": 3,
+        "tags": [
+          "stack_array"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "ουρ[αη][α-ω]*.{0,100}(?:εισαγωγ|εξαγωγ|fifo)",
+        "rel": "direct",
+        "code": "b2_queue_trace",
+        "prio": 2,
+        "tags": [
+          "queue_trace"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "(?:εισαγωγ|εισαχ).{0,60}ουρ|ουρ.{0,60}(?:εισαγωγ|εισαχ)",
+        "rel": "direct",
+        "code": "b2_queue_enqueue",
+        "prio": 2,
+        "tags": [
+          "enqueue"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "(?:εξαγωγ|εξαχ).{0,60}ουρ|ουρ.{0,60}(?:εξαγωγ|εξαχ)",
+        "rel": "direct",
+        "code": "b2_queue_dequeue",
+        "prio": 2,
+        "tags": [
+          "dequeue"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "ουρ[αη][α-ω]*.{0,140}(?:μενου|εισαγωγ.{0,60}εξαγωγ)",
+        "rel": "adaptation",
+        "code": "b2_queue_menu",
+        "prio": 3,
+        "tags": [
+          "queue_array"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "στοιβ[αη][α-ω]*|lifo",
+        "rel": "direct",
+        "code": "b2_section_1_1",
+        "prio": 4,
+        "tags": [
+          "stack"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "ουρ[αη][α-ω]*|fifo",
+        "rel": "direct",
+        "code": "b2_section_1_2",
+        "prio": 4,
+        "tags": [
+          "queue"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "συνδεδεμεν[α-ω]* λιστ|κομβ[οω][α-ω]*.{0,40}λιστ",
+        "rel": "direct",
+        "code": "b2_section_1_3_1",
+        "prio": 3,
+        "tags": [
+          "linked_list",
+          "singly_linked_list",
+          "doubly_linked_list",
+          "list_insert",
+          "list_delete"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "δενδρ|δεντρ",
+        "rel": "direct",
+        "code": "b2_section_1_3_2",
+        "prio": 3,
+        "tags": [
+          "tree",
+          "binary_tree",
+          "binary_search_tree",
+          "tree_terms",
+          "tree_insert",
+          "tree_search"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "γραφ[οω][α-ω]*.{0,70}(?:κορυφ|ακμ|κατευθυν)|(?:κορυφ|ακμ|κατευθυν).{0,70}γραφ",
+        "rel": "direct",
+        "code": "b2_section_1_3_3",
+        "prio": 3,
+        "tags": [
+          "graph",
+          "directed_graph",
+          "undirected_graph",
+          "weighted_graph",
+          "graph_terms"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "δυαδικ[α-ω]* αναζητ",
+        "rel": "direct",
+        "code": "b2_binary",
+        "prio": 1,
+        "tags": [
+          "binary_search",
+          "binary_ascending",
+          "binary_descending"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "διαιρει και βασιλευε",
+        "rel": "direct",
+        "code": "b2_binary_guess",
+        "prio": 2,
+        "tags": [
+          "divide_conquer"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "επιλεξε",
+        "rel": "direct",
+        "code": "b2_select_values",
+        "prio": 3,
+        "tags": [
+          "select_case"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "επιλεξε.{0,120}(?:αρτι|περιττ|mod)|(?:αρτι|περιττ).{0,120}επιλεξε",
+        "rel": "direct",
+        "code": "b2_select_parity",
+        "prio": 2,
+        "tags": [
+          "select_case",
+          "parity"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "επιλεξε.{0,120}(?:διαστημ|ορι|κλιμακ)|(?:διαστημ|ορι|κλιμακ).{0,120}επιλεξε",
+        "rel": "direct",
+        "code": "b2_select_ranges",
+        "prio": 2,
+        "tags": [
+          "select_case",
+          "interval_classification"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "επιλεξε.{0,100}(?:μετατρ|ισοδυναμ).{0,60}αν|μετατρ.{0,70}επιλεξε.{0,70}αν",
+        "rel": "direct",
+        "code": "b2_select_to_if",
+        "prio": 1,
+        "tags": [
+          "select_conversion"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "αν.{0,100}(?:μετατρ|ισοδυναμ).{0,60}επιλεξε|μετατρ.{0,70}αν.{0,70}επιλεξε",
+        "rel": "direct",
+        "code": "b2_if_to_select",
+        "prio": 1,
+        "tags": [
+          "select_conversion"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "αντικειμεν.{0,90}(?:ιδιοτητ|μεθοδ|μηνυμα)|(?:ιδιοτητ|μεθοδ|μηνυμα).{0,90}αντικειμεν",
+        "rel": "direct",
+        "code": "b2_section_4_2_1",
+        "prio": 3,
+        "tags": [
+          "objects",
+          "object_properties",
+          "object_methods",
+          "object_interaction"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "διαγραμμ[α-ω]* κλασ|διαγραμματικ[α-ω]* αναπαραστασ",
+        "rel": "direct",
+        "code": "b2_section_4_2_2",
+        "prio": 3,
+        "tags": [
+          "class_diagram"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "ενθυλακωσ|αφαιρετικοτ|κλασ[ηε][α-ω]*.{0,55}αντικειμεν",
+        "rel": "direct",
+        "code": "b2_section_4_3",
+        "prio": 3,
+        "tags": [
+          "classes",
+          "abstraction",
+          "encapsulation"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "κληρονομικ|υπερκλασ|υποκλασ",
+        "rel": "direct",
+        "code": "b2_section_4_4",
+        "prio": 2,
+        "tags": [
+          "inheritance",
+          "class_hierarchy",
+          "inheritance_properties"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "πολυμορφ",
+        "rel": "direct",
+        "code": "b2_section_4_5",
+        "prio": 2,
+        "tags": [
+          "polymorphism"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "συντακτικ[αο][α-ω]* λαθ",
+        "rel": "direct",
+        "code": "b2_syntax_error",
+        "prio": 2,
+        "tags": [
+          "syntax_error"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "αντικανονικ[οα][α-ω]* τερματισ",
+        "rel": "direct",
+        "code": "b2_runtime_error",
+        "prio": 2,
+        "tags": [
+          "runtime_error"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "λογικ[αο][α-ω]* λαθ",
+        "rel": "direct",
+        "code": "b2_logic_error",
+        "prio": 3,
+        "tags": [
+          "logic_error"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "εκσφαλματωσ.{0,70}επιλογ|λογικ[αο][α-ω]* λαθ.{0,70}επιλογ",
+        "rel": "direct",
+        "code": "b2_debug_if1",
+        "prio": 2,
+        "tags": [
+          "debug_selection"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "εκσφαλματωσ.{0,70}επαναλ|λογικ[αο][α-ω]* λαθ.{0,70}επαναλ",
+        "rel": "direct",
+        "code": "b2_debug_loop1",
+        "prio": 2,
+        "tags": [
+          "debug_loops"
+        ],
+        "scope": "any"
+      },
+      {
+        "re": "εκσφαλματωσ.{0,70}πινακ|λογικ[αο][α-ω]* λαθ.{0,70}πινακ",
+        "rel": "direct",
+        "code": "b2_debug_array",
+        "prio": 2,
+        "tags": [
+          "debug_arrays"
+        ],
+        "scope": "array"
+      },
+      {
+        "re": "εκσφαλματωσ.{0,70}υποπρογραμμ|λογικ[αο][α-ω]* λαθ.{0,70}υποπρογραμμ",
+        "rel": "direct",
+        "code": "b2_debug_sub",
+        "prio": 2,
+        "tags": [
+          "debug_subprograms"
+        ],
+        "scope": "sub"
+      },
+      {
+        "re": "μαυρ[οα][α-ω]* κουτι|οριακ[εη][α-ω]* τιμ|ισοδυναμ[α-ω]* διαστημ",
+        "rel": "direct",
+        "code": "b2_blackbox",
+        "prio": 2,
+        "tags": [
+          "black_box",
+          "equivalence_classes",
+          "boundary_values"
+        ],
+        "scope": "any"
+      }
+    ],
+    "checklist_design_rule": "Σύντομα, ουσιαστικά διδακτικά βήματα, όχι κάθε πιθανός συνδυασμός τεχνικών. Οι επιμέρους εφαρμογές ταξινομούνται στο λεξικό και διατηρούνται ως συλλογές ασκήσεων. Διατηρούμε τις προηγούμενες εκδόσεις ως retired χωρίς διαγραφή.",
+    "dictionary_user_decision": "Ολοκληρώνουμε πρώτα το ενιαίο λεξικό και μετά εφαρμόζουμε μαζικά την ταξινόμηση.",
+    "checklist_mapping_version": "v1.0",
+    "pan_b1_certification_rule": "Διπλή ανεξάρτητη ταξινόμηση: πραγματική εκφώνηση και κατάλογος Β1 από AI, χωριστά από την ακριβή αναφορά έτους/κατηγορίας/θέματος/υποερωτήματος και σελίδας στο PDF Αναστόπουλου. Πιστοποίηση μόνο στη συμφωνία (άμεση ή τεκμηριωμένη ιεραρχική/επίσημη Β2 αντιστοίχιση), όχι επειδή υπάρχει παλαιά ετικέτα. Πρόσθετες/διαφωνούσες συνδέσεις παραμένουν candidate για τρίτη κρίση και τεκμηρίωση. Για 2026 απαιτείται δεύτερη ανεξάρτητη πηγή ή έγκριση εκπαιδευτικού. Καμία αυτόματη αναίρεση manual_override ή rejected. Η ταξινόμηση αφορά γνώση και όχι πιστοποίηση γραφικών/εκφώνησης.",
+    "difficulty_certification_v2": {
+      "rules": [
+        "Assess actual task and a viable syllabus-compliant solution, not tags alone. Use highest substantial demand, not length, marks, source, theme number or simple sum.",
+        "The four-level mapping is local, not an externally validated psychometric scale.",
+        "No certification without complete relevant prompt and assets; missing/corrupt content stays candidate.",
+        "Teacher overrides preserved. Exact same prompt without differing assets should match.",
+        "Store full prompt SHA-256, prior grade, reason, method, rubric version. Distinguish individual review from automatic estimate and empirical validation."
+      ],
+      "scope": "Γ Λυκείου ΑΕΠΠ, εκπαιδευτική αξιολόγηση δυσκολίας 1–4",
+      "levels": {
+        "1": "Recall, direct recognition or routine single technique",
+        "2": "Standard application or moderate trace, one or two straightforward decisions",
+        "3": "Interacting concepts or nonroutine reasoning, state tracking, boundary cases",
+        "4": "Multiple interdependent decisions, difficult design or exceptional cases"
+      },
+      "sources": [
+        {
+          "url": "https://ccecc.acm.org/assessment/blooms",
+          "basis": "Bloom computing: cognitive demand"
+        },
+        {
+          "url": "https://openrepository.aut.ac.nz/items/f1e5ffa1-9515-4595-83aa-dba7ecd24747",
+          "basis": "Exam complexity: conceptual, intellectual, explicitness, domain, language, code length"
+        },
+        {
+          "url": "https://cseweb.ucsd.edu/~bsimon/pubs/abstracts/iticse2004wg.html",
+          "basis": "Tracing and reading distinct programming competencies"
+        },
+        {
+          "url": "https://journal.r-project.org/articles/RJ-2018-074/",
+          "basis": "Empirical difficulty requires observed scores"
+        }
+      ],
+      "version": 2,
+      "dimensions": [
+        "cognitive_process",
+        "guidance_and_selection",
+        "concept_interaction",
+        "state_and_indices",
+        "edge_cases",
+        "trace_and_reverse_trace"
+      ]
+    },
+    "loop_scalar_filter_contract": {
+      "unit": "loops",
+      "scope": "Only exercises without arrays; table of values and given price tables are not arrays in themselves.",
+      "review": "Heuristic candidate classification is not final. Review pending cases and candidates for contextual correctness.",
+      "preserve": "Existing broad tags, difficulty, prompts, other units, manual overrides and explicit rejections.",
+      "stale_check": "prompt_sha256 must match current prompt; re-review after changes",
+      "allowed_statuses": [
+        "candidate_scalar",
+        "verified_scalar"
+      ],
+      "dictionary_group": "loop_studio_filters",
+      "technique_membership": "filter_ids contains selected tag ID; do not rely on old general technique links for this unit",
+      "authoritative_scope_field": "studio_exercises.metadata.loop_scalar_qc"
+    },
+    "grouped_checklist_matching_rule": "Στα συνοπτικά βήματα οι επιμέρους τεχνικές είναι εναλλακτικοί ή συμπληρωματικοί στόχοι· δεν απαιτείται να συνυπάρχουν όλες σε μια άσκηση. Χρήση τεκμηριωμένης αντιστοίχισης ανά επιμέρους στόχο."
+  }
+}

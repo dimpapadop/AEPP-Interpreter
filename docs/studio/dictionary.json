@@ -1,0 +1,8098 @@
+{
+  "snapshot": "2026-12-02",
+  "criteria": [
+    {
+      "code": "unit",
+      "title": "Ενότητα",
+      "sort_order": 10,
+      "active": true
+    },
+    {
+      "code": "technique",
+      "title": "Τεχνική",
+      "sort_order": 20,
+      "active": true
+    },
+    {
+      "code": "chapter",
+      "title": "Κεφάλαιο",
+      "sort_order": 30,
+      "active": true
+    },
+    {
+      "code": "type",
+      "title": "Τύπος",
+      "sort_order": 40,
+      "active": true
+    },
+    {
+      "code": "syllabus",
+      "title": "Εξεταστέα ύλη",
+      "sort_order": 50,
+      "active": true
+    },
+    {
+      "code": "task",
+      "title": "Ζητούμενο",
+      "sort_order": 60,
+      "active": true
+    },
+    {
+      "code": "pitfall",
+      "title": "Διαγνωστική παγίδα",
+      "sort_order": 70,
+      "active": true
+    },
+    {
+      "code": "role",
+      "title": "Διδακτικός ρόλος",
+      "sort_order": 80,
+      "active": true
+    },
+    {
+      "code": "context",
+      "title": "Σενάριο εφαρμογής",
+      "sort_order": 90,
+      "active": true
+    },
+    {
+      "code": "custom",
+      "title": "Προσωπικές κατηγορίες εκπαιδευτικού",
+      "sort_order": 100,
+      "active": true
+    }
+  ],
+  "groups": [
+    {
+      "code": "array_studio_filters",
+      "title": "Πίνακες — βασικά φίλτρα Studio",
+      "parent_code": "arrays",
+      "sort_order": 0,
+      "active": true
+    },
+    {
+      "code": "loop_studio_filters",
+      "title": "Επανάληψη — βασικά φίλτρα Studio",
+      "parent_code": "loops",
+      "sort_order": 0,
+      "active": true
+    },
+    {
+      "code": "selection_studio_filters",
+      "title": "Δομή επιλογής — φίλτρα Studio",
+      "parent_code": "selection",
+      "sort_order": 0,
+      "active": true
+    },
+    {
+      "code": "general",
+      "title": "Θεωρία – επίλυση προβλημάτων",
+      "parent_code": "knowledge",
+      "sort_order": 1,
+      "active": true
+    },
+    {
+      "code": "knowledge",
+      "title": "Θεματικές ενότητες και γνώσεις",
+      "parent_code": null,
+      "sort_order": 1,
+      "active": true
+    },
+    {
+      "code": "methods",
+      "title": "Κοινές προγραμματιστικές τεχνικές",
+      "parent_code": null,
+      "sort_order": 2,
+      "active": true
+    },
+    {
+      "code": "sequence",
+      "title": "Δομή ακολουθίας και βασική ΓΛΩΣΣΑ",
+      "parent_code": "knowledge",
+      "sort_order": 2,
+      "active": true
+    },
+    {
+      "code": "selection",
+      "title": "Δομή επιλογής",
+      "parent_code": "knowledge",
+      "sort_order": 3,
+      "active": true
+    },
+    {
+      "code": "tasks",
+      "title": "Ζητούμενο άσκησης",
+      "parent_code": null,
+      "sort_order": 3,
+      "active": true
+    },
+    {
+      "code": "conditions",
+      "title": "Συνθήκες και λογική",
+      "parent_code": "selection",
+      "sort_order": 4,
+      "active": true
+    },
+    {
+      "code": "pitfalls",
+      "title": "Διαγνωστικές παγίδες",
+      "parent_code": null,
+      "sort_order": 4,
+      "active": true
+    },
+    {
+      "code": "roles",
+      "title": "Διδακτικός ρόλος",
+      "parent_code": null,
+      "sort_order": 5,
+      "active": true
+    },
+    {
+      "code": "selection_conversion",
+      "title": "Μετατροπές δομών επιλογής",
+      "parent_code": "selection",
+      "sort_order": 5,
+      "active": true
+    },
+    {
+      "code": "contexts",
+      "title": "Σενάρια εφαρμογών",
+      "parent_code": null,
+      "sort_order": 6,
+      "active": true
+    },
+    {
+      "code": "loops",
+      "title": "Δομή επανάληψης",
+      "parent_code": "knowledge",
+      "sort_order": 6,
+      "active": true
+    },
+    {
+      "code": "format",
+      "title": "Μορφή και προέλευση εγγραφής",
+      "parent_code": null,
+      "sort_order": 7,
+      "active": true
+    },
+    {
+      "code": "loop_termination",
+      "title": "Τερματισμός και είσοδος δεδομένων",
+      "parent_code": "loops",
+      "sort_order": 7,
+      "active": true
+    },
+    {
+      "code": "loop_conversion",
+      "title": "Μετατροπές επανάληψης",
+      "parent_code": "loops",
+      "sort_order": 8,
+      "active": true
+    },
+    {
+      "code": "nested_loops",
+      "title": "Εμφωλευμένες επαναλήψεις",
+      "parent_code": "loops",
+      "sort_order": 9,
+      "active": true
+    },
+    {
+      "code": "arrays",
+      "title": "Πίνακες – γενικά",
+      "parent_code": "knowledge",
+      "sort_order": 10,
+      "active": true
+    },
+    {
+      "code": "array_1d",
+      "title": "Μονοδιάστατοι – παράλληλοι πίνακες",
+      "parent_code": "arrays",
+      "sort_order": 11,
+      "active": true
+    },
+    {
+      "code": "array_freq",
+      "title": "Πίνακες συχνοτήτων και κατηγοριών",
+      "parent_code": "arrays",
+      "sort_order": 12,
+      "active": true
+    },
+    {
+      "code": "array_2d",
+      "title": "Δισδιάστατοι πίνακες",
+      "parent_code": "arrays",
+      "sort_order": 13,
+      "active": true
+    },
+    {
+      "code": "matrix_regions",
+      "title": "Διαγώνιοι και περιοχές",
+      "parent_code": "array_2d",
+      "sort_order": 14,
+      "active": true
+    },
+    {
+      "code": "search",
+      "title": "Αναζήτηση",
+      "parent_code": "knowledge",
+      "sort_order": 15,
+      "active": true
+    },
+    {
+      "code": "sorting",
+      "title": "Ταξινόμηση",
+      "parent_code": "knowledge",
+      "sort_order": 16,
+      "active": true
+    },
+    {
+      "code": "data_structures",
+      "title": "Δομές δεδομένων",
+      "parent_code": "knowledge",
+      "sort_order": 17,
+      "active": true
+    },
+    {
+      "code": "stack",
+      "title": "Στοίβα",
+      "parent_code": "data_structures",
+      "sort_order": 18,
+      "active": true
+    },
+    {
+      "code": "queue",
+      "title": "Ουρά",
+      "parent_code": "data_structures",
+      "sort_order": 19,
+      "active": true
+    },
+    {
+      "code": "lists",
+      "title": "Λίστες",
+      "parent_code": "data_structures",
+      "sort_order": 20,
+      "active": true
+    },
+    {
+      "code": "trees",
+      "title": "Δένδρα",
+      "parent_code": "data_structures",
+      "sort_order": 21,
+      "active": true
+    },
+    {
+      "code": "graphs",
+      "title": "Γράφοι",
+      "parent_code": "data_structures",
+      "sort_order": 22,
+      "active": true
+    },
+    {
+      "code": "subprograms",
+      "title": "Υποπρογράμματα",
+      "parent_code": "knowledge",
+      "sort_order": 23,
+      "active": true
+    },
+    {
+      "code": "algorithm_design",
+      "title": "Τεχνικές σχεδίασης αλγορίθμων",
+      "parent_code": "knowledge",
+      "sort_order": 24,
+      "active": true
+    },
+    {
+      "code": "oop",
+      "title": "Αντικειμενοστραφής προγραμματισμός",
+      "parent_code": "knowledge",
+      "sort_order": 25,
+      "active": true
+    },
+    {
+      "code": "debugging",
+      "title": "Εκσφαλμάτωση και έλεγχος",
+      "parent_code": "knowledge",
+      "sort_order": 26,
+      "active": true
+    },
+    {
+      "code": "numeric",
+      "title": "Αριθμητική και ψηφία",
+      "parent_code": "methods",
+      "sort_order": 27,
+      "active": true
+    },
+    {
+      "code": "accumulators",
+      "title": "Μετρητές, αθροιστές και στατιστικά",
+      "parent_code": "methods",
+      "sort_order": 28,
+      "active": true
+    },
+    {
+      "code": "extrema",
+      "title": "Ακραίες τιμές και συγκρίσεις",
+      "parent_code": "methods",
+      "sort_order": 29,
+      "active": true
+    },
+    {
+      "code": "pricing",
+      "title": "Χρεώσεις, ποσοστά και οικονομικοί υπολογισμοί",
+      "parent_code": "methods",
+      "sort_order": 30,
+      "active": true
+    },
+    {
+      "code": "validation",
+      "title": "Έλεγχος δεδομένων και λογικές σημαίες",
+      "parent_code": "methods",
+      "sort_order": 31,
+      "active": true
+    },
+    {
+      "code": "sequences",
+      "title": "Διαδοχικές τιμές και ακολουθίες",
+      "parent_code": "methods",
+      "sort_order": 32,
+      "active": true
+    },
+    {
+      "code": "tasks_code",
+      "title": "Ανάπτυξη, μετατροπή και εκτέλεση",
+      "parent_code": "tasks",
+      "sort_order": 33,
+      "active": true
+    },
+    {
+      "code": "tasks_theory",
+      "title": "Θεωρία και άλλες ερωτήσεις",
+      "parent_code": "tasks",
+      "sort_order": 34,
+      "active": true
+    },
+    {
+      "code": "pitfall_selection",
+      "title": "Επιλογή και λογικές εκφράσεις",
+      "parent_code": "pitfalls",
+      "sort_order": 35,
+      "active": true
+    },
+    {
+      "code": "pitfall_loops",
+      "title": "Επαναλήψεις και στατιστικά",
+      "parent_code": "pitfalls",
+      "sort_order": 36,
+      "active": true
+    },
+    {
+      "code": "pitfall_arrays",
+      "title": "Πίνακες, αναζήτηση και ταξινόμηση",
+      "parent_code": "pitfalls",
+      "sort_order": 37,
+      "active": true
+    },
+    {
+      "code": "pitfall_other",
+      "title": "Υποπρογράμματα, δομές δεδομένων, OOP",
+      "parent_code": "pitfalls",
+      "sort_order": 38,
+      "active": true
+    },
+    {
+      "code": "roles_main",
+      "title": "Χρήση στη διδασκαλία",
+      "parent_code": "roles",
+      "sort_order": 39,
+      "active": true
+    },
+    {
+      "code": "contexts_main",
+      "title": "Θεματικό σενάριο (όχι αλγοριθμική τεχνική)",
+      "parent_code": "contexts",
+      "sort_order": 40,
+      "active": true
+    },
+    {
+      "code": "format_main",
+      "title": "Υπάρχοντες τύποι εγγραφών",
+      "parent_code": "format",
+      "sort_order": 41,
+      "active": true
+    }
+  ],
+  "members": [
+    {
+      "group_code": "accumulators",
+      "tag_id": 6,
+      "sort_order": 1
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 7,
+      "sort_order": 2
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 569,
+      "sort_order": 3
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 8,
+      "sort_order": 4
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 570,
+      "sort_order": 5
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 571,
+      "sort_order": 6
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 572,
+      "sort_order": 7
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 573,
+      "sort_order": 8
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 574,
+      "sort_order": 9
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 88,
+      "sort_order": 10
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 575,
+      "sort_order": 11
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 576,
+      "sort_order": 12
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 577,
+      "sort_order": 13
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 578,
+      "sort_order": 14
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 387,
+      "sort_order": 15
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 388,
+      "sort_order": 16
+    },
+    {
+      "group_code": "accumulators",
+      "tag_id": 431,
+      "sort_order": 17
+    },
+    {
+      "group_code": "algorithm_design",
+      "tag_id": 241,
+      "sort_order": 1
+    },
+    {
+      "group_code": "algorithm_design",
+      "tag_id": 260,
+      "sort_order": 2
+    },
+    {
+      "group_code": "algorithm_design",
+      "tag_id": 21,
+      "sort_order": 3
+    },
+    {
+      "group_code": "algorithm_design",
+      "tag_id": 314,
+      "sort_order": 4
+    },
+    {
+      "group_code": "algorithm_design",
+      "tag_id": 330,
+      "sort_order": 5
+    },
+    {
+      "group_code": "algorithm_design",
+      "tag_id": 533,
+      "sort_order": 6
+    },
+    {
+      "group_code": "algorithm_design",
+      "tag_id": 534,
+      "sort_order": 7
+    },
+    {
+      "group_code": "algorithm_design",
+      "tag_id": 535,
+      "sort_order": 8
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 70,
+      "sort_order": 1
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 26,
+      "sort_order": 2
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 402,
+      "sort_order": 3
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 403,
+      "sort_order": 4
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 404,
+      "sort_order": 5
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 405,
+      "sort_order": 6
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 29,
+      "sort_order": 7
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 406,
+      "sort_order": 8
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 407,
+      "sort_order": 9
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 408,
+      "sort_order": 10
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 28,
+      "sort_order": 11
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 30,
+      "sort_order": 12
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 409,
+      "sort_order": 13
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 410,
+      "sort_order": 14
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 411,
+      "sort_order": 15
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 412,
+      "sort_order": 16
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 413,
+      "sort_order": 17
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 414,
+      "sort_order": 18
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 71,
+      "sort_order": 19
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 415,
+      "sort_order": 20
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 33,
+      "sort_order": 21
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 31,
+      "sort_order": 22
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 416,
+      "sort_order": 23
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 417,
+      "sort_order": 24
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 418,
+      "sort_order": 25
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 419,
+      "sort_order": 26
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 420,
+      "sort_order": 27
+    },
+    {
+      "group_code": "array_1d",
+      "tag_id": 421,
+      "sort_order": 28
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 27,
+      "sort_order": 1
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 32,
+      "sort_order": 2
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 434,
+      "sort_order": 3
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 435,
+      "sort_order": 4
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 436,
+      "sort_order": 5
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 437,
+      "sort_order": 6
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 438,
+      "sort_order": 7
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 439,
+      "sort_order": 8
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 440,
+      "sort_order": 9
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 441,
+      "sort_order": 10
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 442,
+      "sort_order": 11
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 443,
+      "sort_order": 12
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 444,
+      "sort_order": 13
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 445,
+      "sort_order": 14
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 446,
+      "sort_order": 15
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 447,
+      "sort_order": 16
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 448,
+      "sort_order": 17
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 449,
+      "sort_order": 18
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 450,
+      "sort_order": 19
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 451,
+      "sort_order": 20
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 452,
+      "sort_order": 21
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 453,
+      "sort_order": 22
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 454,
+      "sort_order": 23
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 455,
+      "sort_order": 24
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 456,
+      "sort_order": 25
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 457,
+      "sort_order": 26
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 458,
+      "sort_order": 27
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 459,
+      "sort_order": 28
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 460,
+      "sort_order": 29
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 461,
+      "sort_order": 30
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 462,
+      "sort_order": 31
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 463,
+      "sort_order": 32
+    },
+    {
+      "group_code": "array_2d",
+      "tag_id": 464,
+      "sort_order": 33
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 25,
+      "sort_order": 1
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 422,
+      "sort_order": 2
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 423,
+      "sort_order": 3
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 424,
+      "sort_order": 4
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 425,
+      "sort_order": 5
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 426,
+      "sort_order": 6
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 427,
+      "sort_order": 7
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 428,
+      "sort_order": 8
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 429,
+      "sort_order": 9
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 430,
+      "sort_order": 10
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 431,
+      "sort_order": 11
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 432,
+      "sort_order": 12
+    },
+    {
+      "group_code": "array_freq",
+      "tag_id": 433,
+      "sort_order": 13
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 741,
+      "sort_order": 1
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 742,
+      "sort_order": 2
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 743,
+      "sort_order": 3
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 744,
+      "sort_order": 4
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 745,
+      "sort_order": 5
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 746,
+      "sort_order": 6
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 747,
+      "sort_order": 7
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 748,
+      "sort_order": 8
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 749,
+      "sort_order": 9
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 750,
+      "sort_order": 10
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 751,
+      "sort_order": 11
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 754,
+      "sort_order": 12
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 755,
+      "sort_order": 13
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 756,
+      "sort_order": 14
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 757,
+      "sort_order": 15
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 758,
+      "sort_order": 16
+    },
+    {
+      "group_code": "array_studio_filters",
+      "tag_id": 759,
+      "sort_order": 17
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 1,
+      "sort_order": 1
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 70,
+      "sort_order": 2
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 27,
+      "sort_order": 3
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 391,
+      "sort_order": 4
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 392,
+      "sort_order": 5
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 393,
+      "sort_order": 6
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 19,
+      "sort_order": 7
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 18,
+      "sort_order": 8
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 394,
+      "sort_order": 9
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 395,
+      "sort_order": 10
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 396,
+      "sort_order": 11
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 397,
+      "sort_order": 12
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 398,
+      "sort_order": 13
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 399,
+      "sort_order": 14
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 400,
+      "sort_order": 15
+    },
+    {
+      "group_code": "arrays",
+      "tag_id": 401,
+      "sort_order": 16
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 56,
+      "sort_order": 1
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 344,
+      "sort_order": 2
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 345,
+      "sort_order": 3
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 346,
+      "sort_order": 4
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 347,
+      "sort_order": 5
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 348,
+      "sort_order": 6
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 349,
+      "sort_order": 7
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 350,
+      "sort_order": 8
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 351,
+      "sort_order": 9
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 17,
+      "sort_order": 10
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 352,
+      "sort_order": 11
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 353,
+      "sort_order": 12
+    },
+    {
+      "group_code": "conditions",
+      "tag_id": 354,
+      "sort_order": 13
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 722,
+      "sort_order": 1
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 723,
+      "sort_order": 2
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 724,
+      "sort_order": 3
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 725,
+      "sort_order": 4
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 726,
+      "sort_order": 5
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 727,
+      "sort_order": 6
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 728,
+      "sort_order": 7
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 729,
+      "sort_order": 8
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 730,
+      "sort_order": 9
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 731,
+      "sort_order": 10
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 732,
+      "sort_order": 11
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 733,
+      "sort_order": 12
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 734,
+      "sort_order": 13
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 735,
+      "sort_order": 14
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 736,
+      "sort_order": 15
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 737,
+      "sort_order": 16
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 738,
+      "sort_order": 17
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 739,
+      "sort_order": 18
+    },
+    {
+      "group_code": "contexts_main",
+      "tag_id": 740,
+      "sort_order": 19
+    },
+    {
+      "group_code": "data_structures",
+      "tag_id": 240,
+      "sort_order": 1
+    },
+    {
+      "group_code": "data_structures",
+      "tag_id": 503,
+      "sort_order": 2
+    },
+    {
+      "group_code": "data_structures",
+      "tag_id": 504,
+      "sort_order": 3
+    },
+    {
+      "group_code": "data_structures",
+      "tag_id": 244,
+      "sort_order": 4
+    },
+    {
+      "group_code": "data_structures",
+      "tag_id": 247,
+      "sort_order": 5
+    },
+    {
+      "group_code": "data_structures",
+      "tag_id": 251,
+      "sort_order": 6
+    },
+    {
+      "group_code": "data_structures",
+      "tag_id": 253,
+      "sort_order": 7
+    },
+    {
+      "group_code": "data_structures",
+      "tag_id": 256,
+      "sort_order": 8
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 243,
+      "sort_order": 1
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 270,
+      "sort_order": 2
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 271,
+      "sort_order": 3
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 272,
+      "sort_order": 4
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 273,
+      "sort_order": 5
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 274,
+      "sort_order": 6
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 275,
+      "sort_order": 7
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 546,
+      "sort_order": 8
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 547,
+      "sort_order": 9
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 548,
+      "sort_order": 10
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 549,
+      "sort_order": 11
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 550,
+      "sort_order": 12
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 551,
+      "sort_order": 13
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 552,
+      "sort_order": 14
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 61,
+      "sort_order": 15
+    },
+    {
+      "group_code": "debugging",
+      "tag_id": 553,
+      "sort_order": 16
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 9,
+      "sort_order": 1
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 10,
+      "sort_order": 2
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 579,
+      "sort_order": 3
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 580,
+      "sort_order": 4
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 581,
+      "sort_order": 5
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 582,
+      "sort_order": 6
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 583,
+      "sort_order": 7
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 584,
+      "sort_order": 8
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 585,
+      "sort_order": 9
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 586,
+      "sort_order": 10
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 587,
+      "sort_order": 11
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 588,
+      "sort_order": 12
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 589,
+      "sort_order": 13
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 590,
+      "sort_order": 14
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 591,
+      "sort_order": 15
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 592,
+      "sort_order": 16
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 593,
+      "sort_order": 17
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 594,
+      "sort_order": 18
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 595,
+      "sort_order": 19
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 596,
+      "sort_order": 20
+    },
+    {
+      "group_code": "extrema",
+      "tag_id": 597,
+      "sort_order": 21
+    },
+    {
+      "group_code": "format_main",
+      "tag_id": 39,
+      "sort_order": 1
+    },
+    {
+      "group_code": "format_main",
+      "tag_id": 35,
+      "sort_order": 2
+    },
+    {
+      "group_code": "format_main",
+      "tag_id": 34,
+      "sort_order": 3
+    },
+    {
+      "group_code": "format_main",
+      "tag_id": 37,
+      "sort_order": 4
+    },
+    {
+      "group_code": "format_main",
+      "tag_id": 38,
+      "sort_order": 5
+    },
+    {
+      "group_code": "format_main",
+      "tag_id": 36,
+      "sort_order": 6
+    },
+    {
+      "group_code": "format_main",
+      "tag_id": 47,
+      "sort_order": 7
+    },
+    {
+      "group_code": "format_main",
+      "tag_id": 40,
+      "sort_order": 8
+    },
+    {
+      "group_code": "format_main",
+      "tag_id": 48,
+      "sort_order": 9
+    },
+    {
+      "group_code": "general",
+      "tag_id": 50,
+      "sort_order": 1
+    },
+    {
+      "group_code": "general",
+      "tag_id": 309,
+      "sort_order": 2
+    },
+    {
+      "group_code": "general",
+      "tag_id": 310,
+      "sort_order": 3
+    },
+    {
+      "group_code": "general",
+      "tag_id": 311,
+      "sort_order": 4
+    },
+    {
+      "group_code": "general",
+      "tag_id": 312,
+      "sort_order": 5
+    },
+    {
+      "group_code": "general",
+      "tag_id": 313,
+      "sort_order": 6
+    },
+    {
+      "group_code": "general",
+      "tag_id": 314,
+      "sort_order": 7
+    },
+    {
+      "group_code": "general",
+      "tag_id": 315,
+      "sort_order": 8
+    },
+    {
+      "group_code": "general",
+      "tag_id": 316,
+      "sort_order": 9
+    },
+    {
+      "group_code": "general",
+      "tag_id": 317,
+      "sort_order": 10
+    },
+    {
+      "group_code": "general",
+      "tag_id": 318,
+      "sort_order": 11
+    },
+    {
+      "group_code": "general",
+      "tag_id": 319,
+      "sort_order": 12
+    },
+    {
+      "group_code": "general",
+      "tag_id": 320,
+      "sort_order": 13
+    },
+    {
+      "group_code": "general",
+      "tag_id": 321,
+      "sort_order": 14
+    },
+    {
+      "group_code": "general",
+      "tag_id": 322,
+      "sort_order": 15
+    },
+    {
+      "group_code": "general",
+      "tag_id": 323,
+      "sort_order": 16
+    },
+    {
+      "group_code": "general",
+      "tag_id": 324,
+      "sort_order": 17
+    },
+    {
+      "group_code": "general",
+      "tag_id": 325,
+      "sort_order": 18
+    },
+    {
+      "group_code": "general",
+      "tag_id": 326,
+      "sort_order": 19
+    },
+    {
+      "group_code": "general",
+      "tag_id": 327,
+      "sort_order": 20
+    },
+    {
+      "group_code": "general",
+      "tag_id": 328,
+      "sort_order": 21
+    },
+    {
+      "group_code": "general",
+      "tag_id": 329,
+      "sort_order": 22
+    },
+    {
+      "group_code": "general",
+      "tag_id": 330,
+      "sort_order": 23
+    },
+    {
+      "group_code": "general",
+      "tag_id": 85,
+      "sort_order": 24
+    },
+    {
+      "group_code": "general",
+      "tag_id": 331,
+      "sort_order": 25
+    },
+    {
+      "group_code": "general",
+      "tag_id": 332,
+      "sort_order": 26
+    },
+    {
+      "group_code": "graphs",
+      "tag_id": 256,
+      "sort_order": 1
+    },
+    {
+      "group_code": "graphs",
+      "tag_id": 257,
+      "sort_order": 2
+    },
+    {
+      "group_code": "graphs",
+      "tag_id": 258,
+      "sort_order": 3
+    },
+    {
+      "group_code": "graphs",
+      "tag_id": 520,
+      "sort_order": 4
+    },
+    {
+      "group_code": "graphs",
+      "tag_id": 521,
+      "sort_order": 5
+    },
+    {
+      "group_code": "graphs",
+      "tag_id": 522,
+      "sort_order": 6
+    },
+    {
+      "group_code": "lists",
+      "tag_id": 251,
+      "sort_order": 1
+    },
+    {
+      "group_code": "lists",
+      "tag_id": 252,
+      "sort_order": 2
+    },
+    {
+      "group_code": "lists",
+      "tag_id": 511,
+      "sort_order": 3
+    },
+    {
+      "group_code": "lists",
+      "tag_id": 512,
+      "sort_order": 4
+    },
+    {
+      "group_code": "lists",
+      "tag_id": 513,
+      "sort_order": 5
+    },
+    {
+      "group_code": "lists",
+      "tag_id": 514,
+      "sort_order": 6
+    },
+    {
+      "group_code": "lists",
+      "tag_id": 515,
+      "sort_order": 7
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 15,
+      "sort_order": 1
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 374,
+      "sort_order": 2
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 375,
+      "sort_order": 3
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 376,
+      "sort_order": 4
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 377,
+      "sort_order": 5
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 378,
+      "sort_order": 6
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 379,
+      "sort_order": 7
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 380,
+      "sort_order": 8
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 381,
+      "sort_order": 9
+    },
+    {
+      "group_code": "loop_conversion",
+      "tag_id": 382,
+      "sort_order": 10
+    },
+    {
+      "group_code": "loop_studio_filters",
+      "tag_id": 68,
+      "sort_order": 1
+    },
+    {
+      "group_code": "loop_studio_filters",
+      "tag_id": 69,
+      "sort_order": 2
+    },
+    {
+      "group_code": "loop_studio_filters",
+      "tag_id": 752,
+      "sort_order": 3
+    },
+    {
+      "group_code": "loop_studio_filters",
+      "tag_id": 753,
+      "sort_order": 4
+    },
+    {
+      "group_code": "loop_studio_filters",
+      "tag_id": 15,
+      "sort_order": 5
+    },
+    {
+      "group_code": "loop_studio_filters",
+      "tag_id": 11,
+      "sort_order": 6
+    },
+    {
+      "group_code": "loop_studio_filters",
+      "tag_id": 14,
+      "sort_order": 7
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 12,
+      "sort_order": 1
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 367,
+      "sort_order": 2
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 368,
+      "sort_order": 3
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 369,
+      "sort_order": 4
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 370,
+      "sort_order": 5
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 13,
+      "sort_order": 6
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 371,
+      "sort_order": 7
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 372,
+      "sort_order": 8
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 373,
+      "sort_order": 9
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 11,
+      "sort_order": 10
+    },
+    {
+      "group_code": "loop_termination",
+      "tag_id": 86,
+      "sort_order": 11
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 2,
+      "sort_order": 1
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 3,
+      "sort_order": 2
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 4,
+      "sort_order": 3
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 5,
+      "sort_order": 4
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 68,
+      "sort_order": 5
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 69,
+      "sort_order": 6
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 14,
+      "sort_order": 7
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 752,
+      "sort_order": 7
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 359,
+      "sort_order": 8
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 753,
+      "sort_order": 8
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 15,
+      "sort_order": 9
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 360,
+      "sort_order": 9
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 361,
+      "sort_order": 10
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 362,
+      "sort_order": 11
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 363,
+      "sort_order": 12
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 364,
+      "sort_order": 13
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 365,
+      "sort_order": 14
+    },
+    {
+      "group_code": "loops",
+      "tag_id": 366,
+      "sort_order": 15
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 89,
+      "sort_order": 1
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 465,
+      "sort_order": 2
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 466,
+      "sort_order": 3
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 467,
+      "sort_order": 4
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 468,
+      "sort_order": 5
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 469,
+      "sort_order": 6
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 470,
+      "sort_order": 7
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 471,
+      "sort_order": 8
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 472,
+      "sort_order": 9
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 473,
+      "sort_order": 10
+    },
+    {
+      "group_code": "matrix_regions",
+      "tag_id": 474,
+      "sort_order": 11
+    },
+    {
+      "group_code": "nested_loops",
+      "tag_id": 14,
+      "sort_order": 1
+    },
+    {
+      "group_code": "nested_loops",
+      "tag_id": 383,
+      "sort_order": 2
+    },
+    {
+      "group_code": "nested_loops",
+      "tag_id": 384,
+      "sort_order": 3
+    },
+    {
+      "group_code": "nested_loops",
+      "tag_id": 385,
+      "sort_order": 4
+    },
+    {
+      "group_code": "nested_loops",
+      "tag_id": 386,
+      "sort_order": 5
+    },
+    {
+      "group_code": "nested_loops",
+      "tag_id": 387,
+      "sort_order": 6
+    },
+    {
+      "group_code": "nested_loops",
+      "tag_id": 388,
+      "sort_order": 7
+    },
+    {
+      "group_code": "nested_loops",
+      "tag_id": 389,
+      "sort_order": 8
+    },
+    {
+      "group_code": "nested_loops",
+      "tag_id": 390,
+      "sort_order": 9
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 55,
+      "sort_order": 1
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 75,
+      "sort_order": 2
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 340,
+      "sort_order": 3
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 341,
+      "sort_order": 4
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 87,
+      "sort_order": 5
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 554,
+      "sort_order": 6
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 555,
+      "sort_order": 7
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 556,
+      "sort_order": 8
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 557,
+      "sort_order": 9
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 92,
+      "sort_order": 10
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 558,
+      "sort_order": 11
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 559,
+      "sort_order": 12
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 560,
+      "sort_order": 13
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 561,
+      "sort_order": 14
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 562,
+      "sort_order": 15
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 563,
+      "sort_order": 16
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 564,
+      "sort_order": 17
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 565,
+      "sort_order": 18
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 342,
+      "sort_order": 19
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 88,
+      "sort_order": 20
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 566,
+      "sort_order": 21
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 567,
+      "sort_order": 22
+    },
+    {
+      "group_code": "numeric",
+      "tag_id": 568,
+      "sort_order": 23
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 242,
+      "sort_order": 1
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 263,
+      "sort_order": 2
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 264,
+      "sort_order": 3
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 266,
+      "sort_order": 4
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 267,
+      "sort_order": 5
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 268,
+      "sort_order": 6
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 269,
+      "sort_order": 7
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 265,
+      "sort_order": 8
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 536,
+      "sort_order": 9
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 537,
+      "sort_order": 10
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 538,
+      "sort_order": 11
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 539,
+      "sort_order": 12
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 540,
+      "sort_order": 13
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 541,
+      "sort_order": 14
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 542,
+      "sort_order": 15
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 543,
+      "sort_order": 16
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 544,
+      "sort_order": 17
+    },
+    {
+      "group_code": "oop",
+      "tag_id": 545,
+      "sort_order": 18
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 692,
+      "sort_order": 1
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 693,
+      "sort_order": 2
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 694,
+      "sort_order": 3
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 695,
+      "sort_order": 4
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 696,
+      "sort_order": 5
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 697,
+      "sort_order": 6
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 698,
+      "sort_order": 7
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 699,
+      "sort_order": 8
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 700,
+      "sort_order": 9
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 701,
+      "sort_order": 10
+    },
+    {
+      "group_code": "pitfall_arrays",
+      "tag_id": 702,
+      "sort_order": 11
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 680,
+      "sort_order": 1
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 681,
+      "sort_order": 2
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 682,
+      "sort_order": 3
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 683,
+      "sort_order": 4
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 684,
+      "sort_order": 5
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 685,
+      "sort_order": 6
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 686,
+      "sort_order": 7
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 687,
+      "sort_order": 8
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 688,
+      "sort_order": 9
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 689,
+      "sort_order": 10
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 690,
+      "sort_order": 11
+    },
+    {
+      "group_code": "pitfall_loops",
+      "tag_id": 691,
+      "sort_order": 12
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 703,
+      "sort_order": 1
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 704,
+      "sort_order": 2
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 705,
+      "sort_order": 3
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 706,
+      "sort_order": 4
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 707,
+      "sort_order": 5
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 708,
+      "sort_order": 6
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 709,
+      "sort_order": 7
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 710,
+      "sort_order": 8
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 711,
+      "sort_order": 9
+    },
+    {
+      "group_code": "pitfall_other",
+      "tag_id": 712,
+      "sort_order": 10
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 666,
+      "sort_order": 1
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 667,
+      "sort_order": 2
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 668,
+      "sort_order": 3
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 669,
+      "sort_order": 4
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 670,
+      "sort_order": 5
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 671,
+      "sort_order": 6
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 672,
+      "sort_order": 7
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 673,
+      "sort_order": 8
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 674,
+      "sort_order": 9
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 675,
+      "sort_order": 10
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 676,
+      "sort_order": 11
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 677,
+      "sort_order": 12
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 678,
+      "sort_order": 13
+    },
+    {
+      "group_code": "pitfall_selection",
+      "tag_id": 679,
+      "sort_order": 14
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 66,
+      "sort_order": 1
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 67,
+      "sort_order": 2
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 88,
+      "sort_order": 3
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 598,
+      "sort_order": 4
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 599,
+      "sort_order": 5
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 600,
+      "sort_order": 6
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 601,
+      "sort_order": 7
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 602,
+      "sort_order": 8
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 603,
+      "sort_order": 9
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 604,
+      "sort_order": 10
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 605,
+      "sort_order": 11
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 606,
+      "sort_order": 12
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 607,
+      "sort_order": 13
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 608,
+      "sort_order": 14
+    },
+    {
+      "group_code": "pricing",
+      "tag_id": 609,
+      "sort_order": 15
+    },
+    {
+      "group_code": "queue",
+      "tag_id": 247,
+      "sort_order": 1
+    },
+    {
+      "group_code": "queue",
+      "tag_id": 248,
+      "sort_order": 2
+    },
+    {
+      "group_code": "queue",
+      "tag_id": 249,
+      "sort_order": 3
+    },
+    {
+      "group_code": "queue",
+      "tag_id": 508,
+      "sort_order": 4
+    },
+    {
+      "group_code": "queue",
+      "tag_id": 250,
+      "sort_order": 5
+    },
+    {
+      "group_code": "queue",
+      "tag_id": 509,
+      "sort_order": 6
+    },
+    {
+      "group_code": "queue",
+      "tag_id": 510,
+      "sort_order": 7
+    },
+    {
+      "group_code": "roles_main",
+      "tag_id": 713,
+      "sort_order": 1
+    },
+    {
+      "group_code": "roles_main",
+      "tag_id": 714,
+      "sort_order": 2
+    },
+    {
+      "group_code": "roles_main",
+      "tag_id": 715,
+      "sort_order": 3
+    },
+    {
+      "group_code": "roles_main",
+      "tag_id": 716,
+      "sort_order": 4
+    },
+    {
+      "group_code": "roles_main",
+      "tag_id": 717,
+      "sort_order": 5
+    },
+    {
+      "group_code": "roles_main",
+      "tag_id": 718,
+      "sort_order": 6
+    },
+    {
+      "group_code": "roles_main",
+      "tag_id": 719,
+      "sort_order": 7
+    },
+    {
+      "group_code": "roles_main",
+      "tag_id": 720,
+      "sort_order": 8
+    },
+    {
+      "group_code": "roles_main",
+      "tag_id": 721,
+      "sort_order": 9
+    },
+    {
+      "group_code": "search",
+      "tag_id": 475,
+      "sort_order": 1
+    },
+    {
+      "group_code": "search",
+      "tag_id": 20,
+      "sort_order": 2
+    },
+    {
+      "group_code": "search",
+      "tag_id": 21,
+      "sort_order": 3
+    },
+    {
+      "group_code": "search",
+      "tag_id": 476,
+      "sort_order": 4
+    },
+    {
+      "group_code": "search",
+      "tag_id": 477,
+      "sort_order": 5
+    },
+    {
+      "group_code": "search",
+      "tag_id": 478,
+      "sort_order": 6
+    },
+    {
+      "group_code": "search",
+      "tag_id": 479,
+      "sort_order": 7
+    },
+    {
+      "group_code": "search",
+      "tag_id": 480,
+      "sort_order": 8
+    },
+    {
+      "group_code": "search",
+      "tag_id": 481,
+      "sort_order": 9
+    },
+    {
+      "group_code": "search",
+      "tag_id": 482,
+      "sort_order": 10
+    },
+    {
+      "group_code": "search",
+      "tag_id": 483,
+      "sort_order": 11
+    },
+    {
+      "group_code": "search",
+      "tag_id": 484,
+      "sort_order": 12
+    },
+    {
+      "group_code": "search",
+      "tag_id": 485,
+      "sort_order": 13
+    },
+    {
+      "group_code": "search",
+      "tag_id": 486,
+      "sort_order": 14
+    },
+    {
+      "group_code": "search",
+      "tag_id": 487,
+      "sort_order": 15
+    },
+    {
+      "group_code": "search",
+      "tag_id": 81,
+      "sort_order": 16
+    },
+    {
+      "group_code": "selection",
+      "tag_id": 51,
+      "sort_order": 1
+    },
+    {
+      "group_code": "selection",
+      "tag_id": 62,
+      "sort_order": 2
+    },
+    {
+      "group_code": "selection",
+      "tag_id": 63,
+      "sort_order": 3
+    },
+    {
+      "group_code": "selection",
+      "tag_id": 64,
+      "sort_order": 4
+    },
+    {
+      "group_code": "selection",
+      "tag_id": 65,
+      "sort_order": 5
+    },
+    {
+      "group_code": "selection",
+      "tag_id": 343,
+      "sort_order": 6
+    },
+    {
+      "group_code": "selection",
+      "tag_id": 261,
+      "sort_order": 7
+    },
+    {
+      "group_code": "selection",
+      "tag_id": 86,
+      "sort_order": 8
+    },
+    {
+      "group_code": "selection_conversion",
+      "tag_id": 262,
+      "sort_order": 1
+    },
+    {
+      "group_code": "selection_conversion",
+      "tag_id": 355,
+      "sort_order": 2
+    },
+    {
+      "group_code": "selection_conversion",
+      "tag_id": 356,
+      "sort_order": 3
+    },
+    {
+      "group_code": "selection_conversion",
+      "tag_id": 357,
+      "sort_order": 4
+    },
+    {
+      "group_code": "selection_conversion",
+      "tag_id": 358,
+      "sort_order": 5
+    },
+    {
+      "group_code": "selection_conversion",
+      "tag_id": 349,
+      "sort_order": 6
+    },
+    {
+      "group_code": "selection_studio_filters",
+      "tag_id": 62,
+      "sort_order": 1
+    },
+    {
+      "group_code": "selection_studio_filters",
+      "tag_id": 63,
+      "sort_order": 2
+    },
+    {
+      "group_code": "selection_studio_filters",
+      "tag_id": 64,
+      "sort_order": 3
+    },
+    {
+      "group_code": "selection_studio_filters",
+      "tag_id": 261,
+      "sort_order": 4
+    },
+    {
+      "group_code": "selection_studio_filters",
+      "tag_id": 760,
+      "sort_order": 5
+    },
+    {
+      "group_code": "selection_studio_filters",
+      "tag_id": 761,
+      "sort_order": 6
+    },
+    {
+      "group_code": "selection_studio_filters",
+      "tag_id": 65,
+      "sort_order": 7
+    },
+    {
+      "group_code": "selection_studio_filters",
+      "tag_id": 762,
+      "sort_order": 8
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 60,
+      "sort_order": 1
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 54,
+      "sort_order": 2
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 53,
+      "sort_order": 3
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 58,
+      "sort_order": 4
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 59,
+      "sort_order": 5
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 57,
+      "sort_order": 6
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 55,
+      "sort_order": 7
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 75,
+      "sort_order": 8
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 74,
+      "sort_order": 9
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 333,
+      "sort_order": 10
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 334,
+      "sort_order": 11
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 335,
+      "sort_order": 12
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 336,
+      "sort_order": 13
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 337,
+      "sort_order": 14
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 338,
+      "sort_order": 15
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 339,
+      "sort_order": 16
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 340,
+      "sort_order": 17
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 341,
+      "sort_order": 18
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 91,
+      "sort_order": 19
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 342,
+      "sort_order": 20
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 88,
+      "sort_order": 21
+    },
+    {
+      "group_code": "sequence",
+      "tag_id": 87,
+      "sort_order": 22
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 16,
+      "sort_order": 1
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 620,
+      "sort_order": 2
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 621,
+      "sort_order": 3
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 622,
+      "sort_order": 4
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 623,
+      "sort_order": 5
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 624,
+      "sort_order": 6
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 625,
+      "sort_order": 7
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 626,
+      "sort_order": 8
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 627,
+      "sort_order": 9
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 628,
+      "sort_order": 10
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 629,
+      "sort_order": 11
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 630,
+      "sort_order": 12
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 631,
+      "sort_order": 13
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 632,
+      "sort_order": 14
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 633,
+      "sort_order": 15
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 634,
+      "sort_order": 16
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 635,
+      "sort_order": 17
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 636,
+      "sort_order": 18
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 637,
+      "sort_order": 19
+    },
+    {
+      "group_code": "sequences",
+      "tag_id": 638,
+      "sort_order": 20
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 24,
+      "sort_order": 1
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 22,
+      "sort_order": 2
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 23,
+      "sort_order": 3
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 488,
+      "sort_order": 4
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 489,
+      "sort_order": 5
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 490,
+      "sort_order": 6
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 491,
+      "sort_order": 7
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 90,
+      "sort_order": 8
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 492,
+      "sort_order": 9
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 493,
+      "sort_order": 10
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 494,
+      "sort_order": 11
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 495,
+      "sort_order": 12
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 496,
+      "sort_order": 13
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 497,
+      "sort_order": 14
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 498,
+      "sort_order": 15
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 499,
+      "sort_order": 16
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 500,
+      "sort_order": 17
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 501,
+      "sort_order": 18
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 502,
+      "sort_order": 19
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 82,
+      "sort_order": 20
+    },
+    {
+      "group_code": "sorting",
+      "tag_id": 91,
+      "sort_order": 21
+    },
+    {
+      "group_code": "stack",
+      "tag_id": 244,
+      "sort_order": 1
+    },
+    {
+      "group_code": "stack",
+      "tag_id": 245,
+      "sort_order": 2
+    },
+    {
+      "group_code": "stack",
+      "tag_id": 246,
+      "sort_order": 3
+    },
+    {
+      "group_code": "stack",
+      "tag_id": 505,
+      "sort_order": 4
+    },
+    {
+      "group_code": "stack",
+      "tag_id": 250,
+      "sort_order": 5
+    },
+    {
+      "group_code": "stack",
+      "tag_id": 506,
+      "sort_order": 6
+    },
+    {
+      "group_code": "stack",
+      "tag_id": 507,
+      "sort_order": 7
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 52,
+      "sort_order": 1
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 85,
+      "sort_order": 2
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 72,
+      "sort_order": 3
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 73,
+      "sort_order": 4
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 76,
+      "sort_order": 5
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 77,
+      "sort_order": 6
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 79,
+      "sort_order": 7
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 80,
+      "sort_order": 8
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 84,
+      "sort_order": 9
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 78,
+      "sort_order": 10
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 81,
+      "sort_order": 11
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 82,
+      "sort_order": 12
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 83,
+      "sort_order": 13
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 523,
+      "sort_order": 14
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 524,
+      "sort_order": 15
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 525,
+      "sort_order": 16
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 526,
+      "sort_order": 17
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 527,
+      "sort_order": 18
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 528,
+      "sort_order": 19
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 529,
+      "sort_order": 20
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 530,
+      "sort_order": 21
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 531,
+      "sort_order": 22
+    },
+    {
+      "group_code": "subprograms",
+      "tag_id": 532,
+      "sort_order": 23
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 639,
+      "sort_order": 1
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 640,
+      "sort_order": 2
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 641,
+      "sort_order": 3
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 642,
+      "sort_order": 4
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 643,
+      "sort_order": 5
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 644,
+      "sort_order": 6
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 645,
+      "sort_order": 7
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 646,
+      "sort_order": 8
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 647,
+      "sort_order": 9
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 279,
+      "sort_order": 10
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 648,
+      "sort_order": 11
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 649,
+      "sort_order": 12
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 61,
+      "sort_order": 13
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 650,
+      "sort_order": 14
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 651,
+      "sort_order": 15
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 652,
+      "sort_order": 16
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 653,
+      "sort_order": 17
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 654,
+      "sort_order": 18
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 655,
+      "sort_order": 19
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 656,
+      "sort_order": 20
+    },
+    {
+      "group_code": "tasks_code",
+      "tag_id": 657,
+      "sort_order": 21
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 276,
+      "sort_order": 1
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 277,
+      "sort_order": 2
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 278,
+      "sort_order": 3
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 658,
+      "sort_order": 4
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 659,
+      "sort_order": 5
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 660,
+      "sort_order": 6
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 661,
+      "sort_order": 7
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 662,
+      "sort_order": 8
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 663,
+      "sort_order": 9
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 664,
+      "sort_order": 10
+    },
+    {
+      "group_code": "tasks_theory",
+      "tag_id": 665,
+      "sort_order": 11
+    },
+    {
+      "group_code": "trees",
+      "tag_id": 253,
+      "sort_order": 1
+    },
+    {
+      "group_code": "trees",
+      "tag_id": 516,
+      "sort_order": 2
+    },
+    {
+      "group_code": "trees",
+      "tag_id": 517,
+      "sort_order": 3
+    },
+    {
+      "group_code": "trees",
+      "tag_id": 254,
+      "sort_order": 4
+    },
+    {
+      "group_code": "trees",
+      "tag_id": 255,
+      "sort_order": 5
+    },
+    {
+      "group_code": "trees",
+      "tag_id": 259,
+      "sort_order": 6
+    },
+    {
+      "group_code": "trees",
+      "tag_id": 518,
+      "sort_order": 7
+    },
+    {
+      "group_code": "trees",
+      "tag_id": 519,
+      "sort_order": 8
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 11,
+      "sort_order": 1
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 347,
+      "sort_order": 2
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 610,
+      "sort_order": 3
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 611,
+      "sort_order": 4
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 612,
+      "sort_order": 5
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 613,
+      "sort_order": 6
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 614,
+      "sort_order": 7
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 615,
+      "sort_order": 8
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 616,
+      "sort_order": 9
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 17,
+      "sort_order": 10
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 617,
+      "sort_order": 11
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 618,
+      "sort_order": 12
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 619,
+      "sort_order": 13
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 371,
+      "sort_order": 14
+    },
+    {
+      "group_code": "validation",
+      "tag_id": 372,
+      "sort_order": 15
+    }
+  ],
+  "tags": [
+    {
+      "id": 1,
+      "criterion_code": "unit",
+      "code": "arrays",
+      "title": "Πίνακες"
+    },
+    {
+      "id": 2,
+      "criterion_code": "unit",
+      "code": "loops",
+      "title": "Δομή επανάληψης"
+    },
+    {
+      "id": 3,
+      "criterion_code": "technique",
+      "code": "while",
+      "title": "ΟΣΟ"
+    },
+    {
+      "id": 4,
+      "criterion_code": "technique",
+      "code": "repeat_until",
+      "title": "ΜΕΧΡΙΣ_ΟΤΟΥ"
+    },
+    {
+      "id": 5,
+      "criterion_code": "technique",
+      "code": "for",
+      "title": "ΓΙΑ"
+    },
+    {
+      "id": 6,
+      "criterion_code": "technique",
+      "code": "counter",
+      "title": "Μετρητές"
+    },
+    {
+      "id": 7,
+      "criterion_code": "technique",
+      "code": "sum",
+      "title": "Αθροιστές"
+    },
+    {
+      "id": 8,
+      "criterion_code": "technique",
+      "code": "average",
+      "title": "Μέσος όρος"
+    },
+    {
+      "id": 9,
+      "criterion_code": "technique",
+      "code": "max",
+      "title": "Μέγιστο"
+    },
+    {
+      "id": 10,
+      "criterion_code": "technique",
+      "code": "min",
+      "title": "Ελάχιστο"
+    },
+    {
+      "id": 11,
+      "criterion_code": "technique",
+      "code": "validation",
+      "title": "Έλεγχος εγκυρότητας"
+    },
+    {
+      "id": 12,
+      "criterion_code": "technique",
+      "code": "sentinel",
+      "title": "Τιμή φρουρός"
+    },
+    {
+      "id": 13,
+      "criterion_code": "technique",
+      "code": "bounded_sum",
+      "title": "Μη υπέρβαση ορίου"
+    },
+    {
+      "id": 14,
+      "criterion_code": "technique",
+      "code": "nested",
+      "title": "Εμφωλευμένες επαναλήψεις"
+    },
+    {
+      "id": 15,
+      "criterion_code": "technique",
+      "code": "conversion",
+      "title": "Μετατροπή δομών επανάληψης"
+    },
+    {
+      "id": 16,
+      "criterion_code": "technique",
+      "code": "consecutive",
+      "title": "Διαδοχικές τιμές"
+    },
+    {
+      "id": 17,
+      "criterion_code": "technique",
+      "code": "flag",
+      "title": "Σημαίες"
+    },
+    {
+      "id": 18,
+      "criterion_code": "technique",
+      "code": "array_scan",
+      "title": "Σάρωση πίνακα"
+    },
+    {
+      "id": 19,
+      "criterion_code": "technique",
+      "code": "array_input",
+      "title": "Ανάγνωση πίνακα"
+    },
+    {
+      "id": 20,
+      "criterion_code": "technique",
+      "code": "linear_search",
+      "title": "Σειριακή αναζήτηση"
+    },
+    {
+      "id": 21,
+      "criterion_code": "technique",
+      "code": "binary_search",
+      "title": "Δυαδική αναζήτηση"
+    },
+    {
+      "id": 22,
+      "criterion_code": "technique",
+      "code": "bubble",
+      "title": "Ταξινόμηση φυσαλίδας"
+    },
+    {
+      "id": 23,
+      "criterion_code": "technique",
+      "code": "exchange",
+      "title": "Ταξινόμηση ευθείας ανταλλαγής"
+    },
+    {
+      "id": 24,
+      "criterion_code": "technique",
+      "code": "sorting",
+      "title": "Ταξινόμηση"
+    },
+    {
+      "id": 25,
+      "criterion_code": "technique",
+      "code": "frequency",
+      "title": "Πίνακες συχνοτήτων"
+    },
+    {
+      "id": 26,
+      "criterion_code": "technique",
+      "code": "parallel",
+      "title": "Παράλληλοι πίνακες"
+    },
+    {
+      "id": 27,
+      "criterion_code": "technique",
+      "code": "matrix",
+      "title": "Δισδιάστατοι πίνακες"
+    },
+    {
+      "id": 28,
+      "criterion_code": "technique",
+      "code": "merge",
+      "title": "Συγχώνευση πινάκων"
+    },
+    {
+      "id": 29,
+      "criterion_code": "technique",
+      "code": "copy",
+      "title": "Αντιγραφή πινάκων"
+    },
+    {
+      "id": 30,
+      "criterion_code": "technique",
+      "code": "duplicates",
+      "title": "Διπλότυπα"
+    },
+    {
+      "id": 31,
+      "criterion_code": "technique",
+      "code": "shift",
+      "title": "Ολίσθηση στοιχείων"
+    },
+    {
+      "id": 32,
+      "criterion_code": "technique",
+      "code": "row_col",
+      "title": "Επεξεργασία γραμμών και στηλών"
+    },
+    {
+      "id": 33,
+      "criterion_code": "technique",
+      "code": "array_consecutive",
+      "title": "Έλεγχος διαδοχικών στοιχείων"
+    },
+    {
+      "id": 34,
+      "criterion_code": "type",
+      "code": "exam_segment",
+      "title": "exam_segment"
+    },
+    {
+      "id": 35,
+      "criterion_code": "type",
+      "code": "checklist_example",
+      "title": "checklist_example"
+    },
+    {
+      "id": 36,
+      "criterion_code": "type",
+      "code": "exercise",
+      "title": "exercise"
+    },
+    {
+      "id": 37,
+      "criterion_code": "type",
+      "code": "exam_theme",
+      "title": "exam_theme"
+    },
+    {
+      "id": 38,
+      "criterion_code": "type",
+      "code": "example",
+      "title": "example"
+    },
+    {
+      "id": 39,
+      "criterion_code": "type",
+      "code": "activity",
+      "title": "activity"
+    },
+    {
+      "id": 40,
+      "criterion_code": "type",
+      "code": "supplementary",
+      "title": "supplementary"
+    },
+    {
+      "id": 47,
+      "criterion_code": "type",
+      "code": "solved",
+      "title": "solved"
+    },
+    {
+      "id": 48,
+      "criterion_code": "type",
+      "code": "unsolved",
+      "title": "unsolved"
+    },
+    {
+      "id": 50,
+      "criterion_code": "unit",
+      "code": "general",
+      "title": "Γενικές"
+    },
+    {
+      "id": 51,
+      "criterion_code": "unit",
+      "code": "selection",
+      "title": "Δομή επιλογής"
+    },
+    {
+      "id": 52,
+      "criterion_code": "unit",
+      "code": "subprograms",
+      "title": "Υποπρογράμματα"
+    },
+    {
+      "id": 53,
+      "criterion_code": "technique",
+      "code": "variables",
+      "title": "Μεταβλητές και σταθερές"
+    },
+    {
+      "id": 54,
+      "criterion_code": "technique",
+      "code": "data_types",
+      "title": "Τύποι δεδομένων"
+    },
+    {
+      "id": 55,
+      "criterion_code": "technique",
+      "code": "arithmetic",
+      "title": "Αριθμητικές εκφράσεις"
+    },
+    {
+      "id": 56,
+      "criterion_code": "technique",
+      "code": "logic",
+      "title": "Λογικές εκφράσεις"
+    },
+    {
+      "id": 57,
+      "criterion_code": "technique",
+      "code": "operators",
+      "title": "Τελεστές"
+    },
+    {
+      "id": 58,
+      "criterion_code": "technique",
+      "code": "assignment",
+      "title": "Εντολή εκχώρησης"
+    },
+    {
+      "id": 59,
+      "criterion_code": "technique",
+      "code": "io",
+      "title": "Είσοδος και έξοδος"
+    },
+    {
+      "id": 60,
+      "criterion_code": "technique",
+      "code": "sequence",
+      "title": "Δομή ακολουθίας"
+    },
+    {
+      "id": 61,
+      "criterion_code": "technique",
+      "code": "trace",
+      "title": "Πίνακας τιμών / εκτέλεση κώδικα"
+    },
+    {
+      "id": 62,
+      "criterion_code": "technique",
+      "code": "simple_if",
+      "title": "Απλή επιλογή"
+    },
+    {
+      "id": 63,
+      "criterion_code": "technique",
+      "code": "double_if",
+      "title": "Σύνθετη επιλογή"
+    },
+    {
+      "id": 64,
+      "criterion_code": "technique",
+      "code": "multi_if",
+      "title": "Πολλαπλή επιλογή"
+    },
+    {
+      "id": 65,
+      "criterion_code": "technique",
+      "code": "nested_if",
+      "title": "Εμφωλευμένη επιλογή"
+    },
+    {
+      "id": 66,
+      "criterion_code": "technique",
+      "code": "tiered",
+      "title": "Κλιμακωτός υπολογισμός"
+    },
+    {
+      "id": 67,
+      "criterion_code": "technique",
+      "code": "non_tiered",
+      "title": "Μη κλιμακωτός υπολογισμός"
+    },
+    {
+      "id": 68,
+      "criterion_code": "technique",
+      "code": "known_count",
+      "title": "Γνωστό πλήθος επαναλήψεων"
+    },
+    {
+      "id": 69,
+      "criterion_code": "technique",
+      "code": "unknown_count",
+      "title": "Άγνωστο πλήθος επαναλήψεων"
+    },
+    {
+      "id": 70,
+      "criterion_code": "technique",
+      "code": "one_dim",
+      "title": "Μονοδιάστατοι πίνακες"
+    },
+    {
+      "id": 71,
+      "criterion_code": "technique",
+      "code": "sorted_check",
+      "title": "Έλεγχος ταξινομημένου πίνακα"
+    },
+    {
+      "id": 72,
+      "criterion_code": "technique",
+      "code": "procedure",
+      "title": "Διαδικασίες"
+    },
+    {
+      "id": 73,
+      "criterion_code": "technique",
+      "code": "function",
+      "title": "Συναρτήσεις"
+    },
+    {
+      "id": 74,
+      "criterion_code": "technique",
+      "code": "logical_function",
+      "title": "Λογικές συναρτήσεις"
+    },
+    {
+      "id": 75,
+      "criterion_code": "technique",
+      "code": "numeric_function",
+      "title": "Αριθμητικές συναρτήσεις"
+    },
+    {
+      "id": 76,
+      "criterion_code": "technique",
+      "code": "parameters",
+      "title": "Τυπικές και πραγματικές παράμετροι"
+    },
+    {
+      "id": 77,
+      "criterion_code": "technique",
+      "code": "call_subprogram",
+      "title": "Κλήση υποπρογραμμάτων"
+    },
+    {
+      "id": 78,
+      "criterion_code": "technique",
+      "code": "nested_call",
+      "title": "Κλήση διαδικασίας από διαδικασία"
+    },
+    {
+      "id": 79,
+      "criterion_code": "technique",
+      "code": "return_result",
+      "title": "Επιστροφή αποτελεσμάτων"
+    },
+    {
+      "id": 80,
+      "criterion_code": "technique",
+      "code": "array_parameters",
+      "title": "Πίνακες ως παράμετροι"
+    },
+    {
+      "id": 81,
+      "criterion_code": "technique",
+      "code": "search_subprogram",
+      "title": "Αναζήτηση με υποπρογράμματα"
+    },
+    {
+      "id": 82,
+      "criterion_code": "technique",
+      "code": "sort_subprogram",
+      "title": "Ταξινόμηση με υποπρογράμματα"
+    },
+    {
+      "id": 83,
+      "criterion_code": "technique",
+      "code": "validate_subprogram",
+      "title": "Έλεγχος εγκυρότητας με υποπρογράμματα"
+    },
+    {
+      "id": 84,
+      "criterion_code": "technique",
+      "code": "combined_subprogram",
+      "title": "Συνδυασμός διαδικασιών και συναρτήσεων"
+    },
+    {
+      "id": 85,
+      "criterion_code": "technique",
+      "code": "modular",
+      "title": "Τμηματικός προγραμματισμός"
+    },
+    {
+      "id": 86,
+      "criterion_code": "technique",
+      "code": "menu",
+      "title": "Μενού επιλογών"
+    },
+    {
+      "id": 87,
+      "criterion_code": "technique",
+      "code": "digits",
+      "title": "Επεξεργασία ψηφίων"
+    },
+    {
+      "id": 88,
+      "criterion_code": "technique",
+      "code": "percentage",
+      "title": "Ποσοστά"
+    },
+    {
+      "id": 89,
+      "criterion_code": "technique",
+      "code": "diagonal",
+      "title": "Διαγώνιοι πίνακα"
+    },
+    {
+      "id": 90,
+      "criterion_code": "technique",
+      "code": "double_sort",
+      "title": "Διπλή ταξινόμηση"
+    },
+    {
+      "id": 91,
+      "criterion_code": "technique",
+      "code": "swap",
+      "title": "Αντιμετάθεση"
+    },
+    {
+      "id": 92,
+      "criterion_code": "technique",
+      "code": "parity",
+      "title": "Άρτιοι και περιττοί"
+    },
+    {
+      "id": 93,
+      "criterion_code": "chapter",
+      "code": "B3_1",
+      "title": "1. Γενικές"
+    },
+    {
+      "id": 94,
+      "criterion_code": "chapter",
+      "code": "B3_2",
+      "title": "2. Δομή επιλογής"
+    },
+    {
+      "id": 95,
+      "criterion_code": "chapter",
+      "code": "B3_3",
+      "title": "3. Δομή επανάληψης"
+    },
+    {
+      "id": 96,
+      "criterion_code": "chapter",
+      "code": "B3_4",
+      "title": "4. Πίνακες"
+    },
+    {
+      "id": 97,
+      "criterion_code": "chapter",
+      "code": "B3_5",
+      "title": "5. Υποπρογράμματα"
+    },
+    {
+      "id": 98,
+      "criterion_code": "chapter",
+      "code": "AN25_3",
+      "title": "1. Ανάλυση προβλήματος"
+    },
+    {
+      "id": 99,
+      "criterion_code": "chapter",
+      "code": "AN25_4",
+      "title": "1.1 Η έννοια πρόβλημα."
+    },
+    {
+      "id": 100,
+      "criterion_code": "chapter",
+      "code": "AN25_5",
+      "title": "1.2 Κατανόηση προβλήματος."
+    },
+    {
+      "id": 101,
+      "criterion_code": "chapter",
+      "code": "AN25_6",
+      "title": "1.3 Δομή προβλήματος"
+    },
+    {
+      "id": 102,
+      "criterion_code": "chapter",
+      "code": "AN25_7",
+      "title": "1.4 Καθορισμός απαιτήσεων"
+    },
+    {
+      "id": 103,
+      "criterion_code": "chapter",
+      "code": "AN25_8",
+      "title": "1.5 Κατηγορίες προβλημάτων"
+    },
+    {
+      "id": 104,
+      "criterion_code": "chapter",
+      "code": "AN25_9",
+      "title": "1.6 Πρόβλημα και υπολογιστής"
+    },
+    {
+      "id": 105,
+      "criterion_code": "chapter",
+      "code": "AN25_10",
+      "title": "2. Βασικές Έννοιες Αλγορίθμων"
+    },
+    {
+      "id": 106,
+      "criterion_code": "chapter",
+      "code": "AN25_11",
+      "title": "2.1 Τι είναι αλγόριθμος"
+    },
+    {
+      "id": 107,
+      "criterion_code": "chapter",
+      "code": "AN25_12",
+      "title": "2.2 Σπουδαιότητα αλγορίθμων"
+    },
+    {
+      "id": 108,
+      "criterion_code": "chapter",
+      "code": "AN25_13",
+      "title": "2.3 Περιγραφή και αναπαράσταση αλγορίθμων"
+    },
+    {
+      "id": 109,
+      "criterion_code": "chapter",
+      "code": "AN25_14",
+      "title": "2.4 Βασικές συνιστώσες/ εντολές ενός αλγορίθμου"
+    },
+    {
+      "id": 110,
+      "criterion_code": "chapter",
+      "code": "AN25_15",
+      "title": "2.4.1 Δομή ακολουθίας."
+    },
+    {
+      "id": 111,
+      "criterion_code": "chapter",
+      "code": "AN25_16",
+      "title": "2.4.2 Δομή Επιλογής"
+    },
+    {
+      "id": 112,
+      "criterion_code": "chapter",
+      "code": "AN25_17",
+      "title": "2.4.3 Διαδικασίες πολλαπλών επιλογών."
+    },
+    {
+      "id": 113,
+      "criterion_code": "chapter",
+      "code": "AN25_18",
+      "title": "2.4.4 Εμφωλευμένες Διαδικασίες."
+    },
+    {
+      "id": 114,
+      "criterion_code": "chapter",
+      "code": "AN25_19",
+      "title": "2.4.5 Δομή Επανάληψης."
+    },
+    {
+      "id": 115,
+      "criterion_code": "chapter",
+      "code": "AN25_20",
+      "title": "Πολλαπλασιασμός αλα ρωσικά"
+    },
+    {
+      "id": 116,
+      "criterion_code": "chapter",
+      "code": "AN25_21",
+      "title": "3. Δομές Δεδομένων και Αλγόριθμοι"
+    },
+    {
+      "id": 117,
+      "criterion_code": "chapter",
+      "code": "AN25_22",
+      "title": "3.1 Δεδομένα"
+    },
+    {
+      "id": 118,
+      "criterion_code": "chapter",
+      "code": "AN25_23",
+      "title": "3.2 Αλγόριθμοι + Δομές Δεδομένων = Προγράμματα"
+    },
+    {
+      "id": 119,
+      "criterion_code": "chapter",
+      "code": "AN25_24",
+      "title": "Στατικές και δυναμικές δομές"
+    },
+    {
+      "id": 120,
+      "criterion_code": "chapter",
+      "code": "AN25_25",
+      "title": "3.3 Πίνακες"
+    },
+    {
+      "id": 121,
+      "criterion_code": "chapter",
+      "code": "AN25_26",
+      "title": "Ασκήσεις με μονοδιάστατους πίνακες"
+    },
+    {
+      "id": 122,
+      "criterion_code": "chapter",
+      "code": "AN25_27",
+      "title": "Ασκήσεις με συγχώνευση σε μονοδιάστατους πίνακες"
+    },
+    {
+      "id": 123,
+      "criterion_code": "chapter",
+      "code": "AN25_28",
+      "title": "Ασκήσεις με δισδιάστατους πίνακες"
+    },
+    {
+      "id": 124,
+      "criterion_code": "chapter",
+      "code": "AN25_29",
+      "title": "Ασκήσεις με αραιούς πίνακες"
+    },
+    {
+      "id": 125,
+      "criterion_code": "chapter",
+      "code": "AN25_30",
+      "title": "3.4 Στοίβα"
+    },
+    {
+      "id": 126,
+      "criterion_code": "chapter",
+      "code": "AN25_31",
+      "title": "3.5 Ουρά"
+    },
+    {
+      "id": 127,
+      "criterion_code": "chapter",
+      "code": "AN25_32",
+      "title": "3.6 Αναζήτηση"
+    },
+    {
+      "id": 128,
+      "criterion_code": "chapter",
+      "code": "AN25_33",
+      "title": "Ασκήσεις με αναζήτηση σε μονοδιάστατους πίνακες"
+    },
+    {
+      "id": 129,
+      "criterion_code": "chapter",
+      "code": "AN25_34",
+      "title": "Ασκήσεις με αναζήτηση σε δισδιάστατους πίνακες"
+    },
+    {
+      "id": 130,
+      "criterion_code": "chapter",
+      "code": "AN25_35",
+      "title": "3.7 Ταξινόμηση"
+    },
+    {
+      "id": 131,
+      "criterion_code": "chapter",
+      "code": "AN25_36",
+      "title": "Ασκήσεις με μονοδιάστατους πίνακες"
+    },
+    {
+      "id": 132,
+      "criterion_code": "chapter",
+      "code": "AN25_37",
+      "title": "Ασκήσεις με δισδιάστατους πίνακες"
+    },
+    {
+      "id": 133,
+      "criterion_code": "chapter",
+      "code": "AN25_38",
+      "title": "Δομές Δεδομένων δευτερεύουσας μνήμης"
+    },
+    {
+      "id": 134,
+      "criterion_code": "chapter",
+      "code": "AN25_39",
+      "title": "3.9 Άλλες δομές δεδομένων"
+    },
+    {
+      "id": 135,
+      "criterion_code": "chapter",
+      "code": "AN25_40",
+      "title": "Ε1.3 Άλλες δομές δεδομένων"
+    },
+    {
+      "id": 136,
+      "criterion_code": "chapter",
+      "code": "AN25_41",
+      "title": "Ε1.3.1 Λίστες"
+    },
+    {
+      "id": 137,
+      "criterion_code": "chapter",
+      "code": "AN25_42",
+      "title": "Ε1.3.2 Δένδρα"
+    },
+    {
+      "id": 138,
+      "criterion_code": "chapter",
+      "code": "AN25_43",
+      "title": "Ε1.3.3 Γράφοι"
+    },
+    {
+      "id": 139,
+      "criterion_code": "chapter",
+      "code": "AN25_44",
+      "title": "Ε1.3.4 Ερωτήσεις - Ασκήσεις"
+    },
+    {
+      "id": 140,
+      "criterion_code": "chapter",
+      "code": "AN25_45",
+      "title": "4. Τεχνικές Σχεδίασης Αλγορίθμων"
+    },
+    {
+      "id": 141,
+      "criterion_code": "chapter",
+      "code": "AN25_46",
+      "title": "4.1 Ανάλυση προβλημάτων"
+    },
+    {
+      "id": 142,
+      "criterion_code": "chapter",
+      "code": "AN25_47",
+      "title": "4.2 Μέθοδοι σχεδίασης αλγορίθμων"
+    },
+    {
+      "id": 143,
+      "criterion_code": "chapter",
+      "code": "AN25_48",
+      "title": "Ε2.1 Μέθοδος Διαίρει και Βασίλευε"
+    },
+    {
+      "id": 144,
+      "criterion_code": "chapter",
+      "code": "AN25_49",
+      "title": "5. Ανάλυση Αλγορίθμων"
+    },
+    {
+      "id": 145,
+      "criterion_code": "chapter",
+      "code": "AN25_50",
+      "title": "5.1 Επίδοση αλγορίθμων"
+    },
+    {
+      "id": 146,
+      "criterion_code": "chapter",
+      "code": "AN25_51",
+      "title": "5.1.1 Χειρότερη περίπτωση ενός αλγορίθμου"
+    },
+    {
+      "id": 147,
+      "criterion_code": "chapter",
+      "code": "AN25_52",
+      "title": "5.1.2 Μέγεθος εισόδου ενός αλγορίθμου"
+    },
+    {
+      "id": 148,
+      "criterion_code": "chapter",
+      "code": "AN25_53",
+      "title": "5.1.3 Χρόνος εκτέλεσης προγράμματος ενός αλγορίθμου"
+    },
+    {
+      "id": 149,
+      "criterion_code": "chapter",
+      "code": "AN25_54",
+      "title": "5.1.4 Αποδοτικότητα αλγορίθμων"
+    },
+    {
+      "id": 150,
+      "criterion_code": "chapter",
+      "code": "AN25_55",
+      "title": "5.3 Πολυπλοκότητα αλγορίθμων"
+    },
+    {
+      "id": 151,
+      "criterion_code": "chapter",
+      "code": "AN25_56",
+      "title": "6. Εισαγωγή στον προγραμματισμό"
+    },
+    {
+      "id": 152,
+      "criterion_code": "chapter",
+      "code": "AN25_57",
+      "title": "6.1 Η έννοια του προγράμματος"
+    },
+    {
+      "id": 153,
+      "criterion_code": "chapter",
+      "code": "AN25_58",
+      "title": "6.2 Ιστορική αναδρομή"
+    },
+    {
+      "id": 154,
+      "criterion_code": "chapter",
+      "code": "AN25_59",
+      "title": "6.2.1 Γλώσσες μηχανής"
+    },
+    {
+      "id": 155,
+      "criterion_code": "chapter",
+      "code": "AN25_60",
+      "title": "6.2.2 Συμβολικές γλώσσες ή γλώσσες χαμηλού επιπέδου"
+    },
+    {
+      "id": 156,
+      "criterion_code": "chapter",
+      "code": "AN25_61",
+      "title": "6.2.3 Γλώσσες υψηλού επιπέδου"
+    },
+    {
+      "id": 157,
+      "criterion_code": "chapter",
+      "code": "AN25_62",
+      "title": "6.2.4 Γλώσσες 4ης γενιάς"
+    },
+    {
+      "id": 158,
+      "criterion_code": "chapter",
+      "code": "AN25_63",
+      "title": "6.3 Φυσικές και τεχνητές γλώσσες"
+    },
+    {
+      "id": 159,
+      "criterion_code": "chapter",
+      "code": "AN25_64",
+      "title": "6.4 Τεχνικές σχεδίασης προγραμμάτων"
+    },
+    {
+      "id": 160,
+      "criterion_code": "chapter",
+      "code": "AN25_65",
+      "title": "6.4.1 Ιεραρχική σχεδίαση προγράμματος"
+    },
+    {
+      "id": 161,
+      "criterion_code": "chapter",
+      "code": "AN25_66",
+      "title": "6.4.2 Τμηματικός προγραμματισμός"
+    },
+    {
+      "id": 162,
+      "criterion_code": "chapter",
+      "code": "AN25_67",
+      "title": "6.4.3 Δομημένος προγραμματισμός"
+    },
+    {
+      "id": 163,
+      "criterion_code": "chapter",
+      "code": "AN25_68",
+      "title": "6.5 Αντικειμενοστραφής προγραμματισμός"
+    },
+    {
+      "id": 164,
+      "criterion_code": "chapter",
+      "code": "AN25_69",
+      "title": "6.6 Παράλληλος προγραμματισμός"
+    },
+    {
+      "id": 165,
+      "criterion_code": "chapter",
+      "code": "AN25_70",
+      "title": "6.7 Προγραμματιστικά περιβάλλοντα"
+    },
+    {
+      "id": 166,
+      "criterion_code": "chapter",
+      "code": "AN25_71",
+      "title": "7. Βασικά στοιχεία προγραμματισμού"
+    },
+    {
+      "id": 167,
+      "criterion_code": "chapter",
+      "code": "AN25_72",
+      "title": "7.1 Το αλφάβητο της ΓΛΩΣΣΑΣ"
+    },
+    {
+      "id": 168,
+      "criterion_code": "chapter",
+      "code": "AN25_73",
+      "title": "7.2 Τύποι δεδομένων"
+    },
+    {
+      "id": 169,
+      "criterion_code": "chapter",
+      "code": "AN25_74",
+      "title": "7.3 Σταθερές"
+    },
+    {
+      "id": 170,
+      "criterion_code": "chapter",
+      "code": "AN25_75",
+      "title": "7.4 Μεταβλητές"
+    },
+    {
+      "id": 171,
+      "criterion_code": "chapter",
+      "code": "AN25_76",
+      "title": "7.5 Αριθμητικοί τελεστές"
+    },
+    {
+      "id": 172,
+      "criterion_code": "chapter",
+      "code": "AN25_77",
+      "title": "7.6 Συναρτήσεις"
+    },
+    {
+      "id": 173,
+      "criterion_code": "chapter",
+      "code": "AN25_78",
+      "title": "7.7 Αριθμητικές εκφράσεις"
+    },
+    {
+      "id": 174,
+      "criterion_code": "chapter",
+      "code": "AN25_79",
+      "title": "7.8 Εντολή εκχώρησης"
+    },
+    {
+      "id": 175,
+      "criterion_code": "chapter",
+      "code": "AN25_80",
+      "title": "7.9 Εντολές εισόδου-εξόδου"
+    },
+    {
+      "id": 176,
+      "criterion_code": "chapter",
+      "code": "AN25_81",
+      "title": "7.10 Δομή προγράμματος"
+    },
+    {
+      "id": 177,
+      "criterion_code": "chapter",
+      "code": "AN25_82",
+      "title": "8. Επιλογή και επανάληψη"
+    },
+    {
+      "id": 178,
+      "criterion_code": "chapter",
+      "code": "AN25_83",
+      "title": "8.1 Εντολές Επιλογής"
+    },
+    {
+      "id": 179,
+      "criterion_code": "chapter",
+      "code": "AN25_84",
+      "title": "8.1.1 Εντολή ΑΝ"
+    },
+    {
+      "id": 180,
+      "criterion_code": "chapter",
+      "code": "AN25_85",
+      "title": "8.1.2 Εντολή ΕΠΙΛΕΞΕ"
+    },
+    {
+      "id": 181,
+      "criterion_code": "chapter",
+      "code": "AN25_86",
+      "title": "Ε3.1 Εντολή ΕΠΙΛΕΞΕ"
+    },
+    {
+      "id": 182,
+      "criterion_code": "chapter",
+      "code": "AN25_87",
+      "title": "Ε3.1.1 Παραδείγματα με χρήση της εντολής ΕΠΙΛΕΞΕ"
+    },
+    {
+      "id": 183,
+      "criterion_code": "chapter",
+      "code": "AN25_88",
+      "title": "Ε3.1.2 Ερωτήσεις - Ασκήσεις"
+    },
+    {
+      "id": 184,
+      "criterion_code": "chapter",
+      "code": "AN25_89",
+      "title": "8.2 Εντολές επανάληψης"
+    },
+    {
+      "id": 185,
+      "criterion_code": "chapter",
+      "code": "AN25_90",
+      "title": "8.2.1 Εντολή ΟΣΟ...ΕΠΑΝΑΛΑΒΕ"
+    },
+    {
+      "id": 186,
+      "criterion_code": "chapter",
+      "code": "AN25_91",
+      "title": "8.2.2 Εντολή ΜΕΧΡΙΣ_ΟΤΟΥ"
+    },
+    {
+      "id": 187,
+      "criterion_code": "chapter",
+      "code": "AN25_92",
+      "title": "8.2.3 Εντολή ΓΙΑ...ΑΠΟ...ΜΕΧΡΙ"
+    },
+    {
+      "id": 188,
+      "criterion_code": "chapter",
+      "code": "AN25_93",
+      "title": "9. Πίνακες"
+    },
+    {
+      "id": 189,
+      "criterion_code": "chapter",
+      "code": "AN25_94",
+      "title": "9.1 Μονοδιάστατοι πίνακες"
+    },
+    {
+      "id": 190,
+      "criterion_code": "chapter",
+      "code": "AN25_95",
+      "title": "Αναζήτηση"
+    },
+    {
+      "id": 191,
+      "criterion_code": "chapter",
+      "code": "AN25_96",
+      "title": "Ταξινόμηση"
+    },
+    {
+      "id": 192,
+      "criterion_code": "chapter",
+      "code": "AN25_97",
+      "title": "9.2 Πότε πρέπει να χρησιμοποιούνται πίνακες"
+    },
+    {
+      "id": 193,
+      "criterion_code": "chapter",
+      "code": "AN25_98",
+      "title": "9.3 Πολυδιάστατοι πίνακες"
+    },
+    {
+      "id": 194,
+      "criterion_code": "chapter",
+      "code": "AN25_99",
+      "title": "9.4 Τυπικές επεξεργασίες πινάκων"
+    },
+    {
+      "id": 195,
+      "criterion_code": "chapter",
+      "code": "AN25_100",
+      "title": "10. Υποπρογράμματα"
+    },
+    {
+      "id": 196,
+      "criterion_code": "chapter",
+      "code": "AN25_101",
+      "title": "10.1 Τμηματικός προγραμματισμός"
+    },
+    {
+      "id": 197,
+      "criterion_code": "chapter",
+      "code": "AN25_102",
+      "title": "10.2 Χαρακτηριστικά των υποπρογραμμάτων."
+    },
+    {
+      "id": 198,
+      "criterion_code": "chapter",
+      "code": "AN25_103",
+      "title": "10.3 Πλεονεκτήματα του τμηματικού προγραμματισμού"
+    },
+    {
+      "id": 199,
+      "criterion_code": "chapter",
+      "code": "AN25_104",
+      "title": "10.4 Παράμετροι"
+    },
+    {
+      "id": 200,
+      "criterion_code": "chapter",
+      "code": "AN25_105",
+      "title": "10.5 Διαδικασίες και συναρτήσεις"
+    },
+    {
+      "id": 201,
+      "criterion_code": "chapter",
+      "code": "AN25_106",
+      "title": "10.5.1 Ορισμός και κλήση συναρτήσεων"
+    },
+    {
+      "id": 202,
+      "criterion_code": "chapter",
+      "code": "AN25_107",
+      "title": "10.5.2 Ορισμός και κλήση διαδικασιών."
+    },
+    {
+      "id": 203,
+      "criterion_code": "chapter",
+      "code": "AN25_108",
+      "title": "10.5.3 Πραγματικές και τυπικές παράμετροι"
+    },
+    {
+      "id": 204,
+      "criterion_code": "chapter",
+      "code": "AN25_109",
+      "title": "10.6 Εμβέλεια μεταβλητών – σταθερών"
+    },
+    {
+      "id": 205,
+      "criterion_code": "chapter",
+      "code": "AN25_110",
+      "title": "13. Εκσφαλμάτωση προγράμματος"
+    },
+    {
+      "id": 206,
+      "criterion_code": "chapter",
+      "code": "AN25_111",
+      "title": "13.1 Κατηγορίες λαθών"
+    },
+    {
+      "id": 207,
+      "criterion_code": "chapter",
+      "code": "AN25_112",
+      "title": "Ε5.1 Κατηγορίες Λαθών"
+    },
+    {
+      "id": 208,
+      "criterion_code": "chapter",
+      "code": "AN25_113",
+      "title": "Ε5.1.1 Συντακτικά λάθη"
+    },
+    {
+      "id": 209,
+      "criterion_code": "chapter",
+      "code": "AN25_114",
+      "title": "Ε5.1.2 Λάθη που οδηγούν σε αντικανονικό τερματισμό του προγράμματος"
+    },
+    {
+      "id": 210,
+      "criterion_code": "chapter",
+      "code": "AN25_115",
+      "title": "Ε5.1.3 Λογικά λάθη"
+    },
+    {
+      "id": 211,
+      "criterion_code": "chapter",
+      "code": "AN25_116",
+      "title": "13.2 Εκσφαλμάτωση"
+    },
+    {
+      "id": 212,
+      "criterion_code": "chapter",
+      "code": "AN25_117",
+      "title": "Ε5.2 Εκσφαλμάτωση"
+    },
+    {
+      "id": 213,
+      "criterion_code": "chapter",
+      "code": "AN25_118",
+      "title": "Ε5.2.1 Εκσφαλμάτωση λογικών λαθών στις δομές επιλογής"
+    },
+    {
+      "id": 214,
+      "criterion_code": "chapter",
+      "code": "AN25_119",
+      "title": "Ε5.2.2 Εκσφαλμάτωση λογικών λαθών στις δομές επανάληψης"
+    },
+    {
+      "id": 215,
+      "criterion_code": "chapter",
+      "code": "AN25_120",
+      "title": "Ε5.2.3 Εκσφαλμάτωση λογικών λαθών σε πίνακες"
+    },
+    {
+      "id": 216,
+      "criterion_code": "chapter",
+      "code": "AN25_121",
+      "title": "Ε5.2.4 Εκσφαλμάτωση λογικών λαθών στα υποπρογράμματα"
+    },
+    {
+      "id": 217,
+      "criterion_code": "chapter",
+      "code": "AN25_122",
+      "title": "Ε5.2.5 Μέθοδος ελέγχου «Μαύρο Κουτί»"
+    },
+    {
+      "id": 218,
+      "criterion_code": "chapter",
+      "code": "AN25_123",
+      "title": "Ε5.3 Ερωτήσεις - Ασκήσεις"
+    },
+    {
+      "id": 219,
+      "criterion_code": "chapter",
+      "code": "AN25_124",
+      "title": "Ενότητα 4. Σύγχρονα Προγραμματιστικά Περιβάλλοντα"
+    },
+    {
+      "id": 220,
+      "criterion_code": "chapter",
+      "code": "AN25_125",
+      "title": "Ε4.1 Αντικειμενοστραφής Προγραμματισμός: ένας φυσικός τρόπος επίλυσης προβλημάτων"
+    },
+    {
+      "id": 221,
+      "criterion_code": "chapter",
+      "code": "AN25_126",
+      "title": "Ε4.2 Χτίζοντας Αντικειμενοστραφή Προγράμματα"
+    },
+    {
+      "id": 222,
+      "criterion_code": "chapter",
+      "code": "AN25_127",
+      "title": "Ε4.2.1 Μεθοδολογία"
+    },
+    {
+      "id": 223,
+      "criterion_code": "chapter",
+      "code": "AN25_128",
+      "title": "Ε4.2.2 Διαγραμματική αναπαράσταση"
+    },
+    {
+      "id": 224,
+      "criterion_code": "chapter",
+      "code": "AN25_129",
+      "title": "Ε4.3 Ομαδοποίηση Αντικειμένων σε Κλάσεις: Αφαιρετικότητα και Ενθυλάκωση"
+    },
+    {
+      "id": 225,
+      "criterion_code": "chapter",
+      "code": "AN25_130",
+      "title": "Ε4.3.1 Παραδείγματα Διαγραμματικής Αναπαράστασης Κλάσεων"
+    },
+    {
+      "id": 226,
+      "criterion_code": "chapter",
+      "code": "AN25_131",
+      "title": "Ε4.4 Η Αντικειμενοστραφής «Οικογένεια»: Κλάσεις - Πρόγονοι, Κλάσεις – Απόγονοι"
+    },
+    {
+      "id": 227,
+      "criterion_code": "chapter",
+      "code": "AN25_132",
+      "title": "Ε4.5 Ορίζοντας την Κατάλληλη Συμπεριφορά: Πολυμορφισμός"
+    },
+    {
+      "id": 228,
+      "criterion_code": "chapter",
+      "code": "AN25_133",
+      "title": "Ε4.6 Ερωτήσεις – Ασκήσεις"
+    },
+    {
+      "id": 229,
+      "criterion_code": "chapter",
+      "code": "B2_1",
+      "title": "Β2 · 1. Δομές Δεδομένων και Αλγόριθμοι"
+    },
+    {
+      "id": 230,
+      "criterion_code": "chapter",
+      "code": "B2_1.1",
+      "title": "Β2 · 1.1 Στοίβα"
+    },
+    {
+      "id": 231,
+      "criterion_code": "chapter",
+      "code": "B2_1.1.1",
+      "title": "Β2 · 1.1.1 Παραδείγματα υλοποίησης στοίβας"
+    },
+    {
+      "id": 232,
+      "criterion_code": "chapter",
+      "code": "B2_1.1.2",
+      "title": "Β2 · 1.1.2 Ερωτήσεις – Ασκήσεις"
+    },
+    {
+      "id": 233,
+      "criterion_code": "chapter",
+      "code": "B2_1.2",
+      "title": "Β2 · 1.2 Ουρά"
+    },
+    {
+      "id": 234,
+      "criterion_code": "chapter",
+      "code": "B2_1.2.1",
+      "title": "Β2 · 1.2.1 Παραδείγματα υλοποίησης ουράς"
+    },
+    {
+      "id": 235,
+      "criterion_code": "chapter",
+      "code": "B2_1.2.2",
+      "title": "Β2 · 1.2.2 Ερωτήσεις – Ασκήσεις"
+    },
+    {
+      "id": 236,
+      "criterion_code": "chapter",
+      "code": "B2_2",
+      "title": "Β2 · 2. Τεχνικές Σχεδίασης Αλγορίθμων"
+    },
+    {
+      "id": 237,
+      "criterion_code": "chapter",
+      "code": "B2_3",
+      "title": "Β2 · 3. Επιλογή και Επανάληψη"
+    },
+    {
+      "id": 238,
+      "criterion_code": "chapter",
+      "code": "B2_4",
+      "title": "Β2 · 4. Σύγχρονα Προγραμματιστικά Περιβάλλοντα"
+    },
+    {
+      "id": 239,
+      "criterion_code": "chapter",
+      "code": "B2_5",
+      "title": "Β2 · 5. Εκσφαλμάτωση Προγράμματος"
+    },
+    {
+      "id": 240,
+      "criterion_code": "unit",
+      "code": "data_structures",
+      "title": "Δομές δεδομένων"
+    },
+    {
+      "id": 241,
+      "criterion_code": "unit",
+      "code": "algorithm_design",
+      "title": "Τεχνικές σχεδίασης αλγορίθμων"
+    },
+    {
+      "id": 242,
+      "criterion_code": "unit",
+      "code": "oop",
+      "title": "Αντικειμενοστραφής προγραμματισμός"
+    },
+    {
+      "id": 243,
+      "criterion_code": "unit",
+      "code": "debugging",
+      "title": "Εκσφαλμάτωση"
+    },
+    {
+      "id": 244,
+      "criterion_code": "technique",
+      "code": "stack",
+      "title": "Στοίβα (LIFO)"
+    },
+    {
+      "id": 245,
+      "criterion_code": "technique",
+      "code": "push",
+      "title": "Ώθηση"
+    },
+    {
+      "id": 246,
+      "criterion_code": "technique",
+      "code": "pop",
+      "title": "Απώθηση"
+    },
+    {
+      "id": 247,
+      "criterion_code": "technique",
+      "code": "queue",
+      "title": "Ουρά (FIFO)"
+    },
+    {
+      "id": 248,
+      "criterion_code": "technique",
+      "code": "enqueue",
+      "title": "Εισαγωγή στην ουρά"
+    },
+    {
+      "id": 249,
+      "criterion_code": "technique",
+      "code": "dequeue",
+      "title": "Εξαγωγή από την ουρά"
+    },
+    {
+      "id": 250,
+      "criterion_code": "technique",
+      "code": "overflow_underflow",
+      "title": "Έλεγχος υπερχείλισης / υποχείλισης"
+    },
+    {
+      "id": 251,
+      "criterion_code": "technique",
+      "code": "linked_list",
+      "title": "Συνδεδεμένη λίστα"
+    },
+    {
+      "id": 252,
+      "criterion_code": "technique",
+      "code": "doubly_linked_list",
+      "title": "Διπλά συνδεδεμένη λίστα"
+    },
+    {
+      "id": 253,
+      "criterion_code": "technique",
+      "code": "tree",
+      "title": "Δένδρα"
+    },
+    {
+      "id": 254,
+      "criterion_code": "technique",
+      "code": "binary_tree",
+      "title": "Δυαδικά δένδρα"
+    },
+    {
+      "id": 255,
+      "criterion_code": "technique",
+      "code": "binary_search_tree",
+      "title": "Δυαδικά δένδρα αναζήτησης"
+    },
+    {
+      "id": 256,
+      "criterion_code": "technique",
+      "code": "graph",
+      "title": "Γράφοι"
+    },
+    {
+      "id": 257,
+      "criterion_code": "technique",
+      "code": "directed_graph",
+      "title": "Κατευθυνόμενοι γράφοι"
+    },
+    {
+      "id": 258,
+      "criterion_code": "technique",
+      "code": "undirected_graph",
+      "title": "Μη κατευθυνόμενοι γράφοι"
+    },
+    {
+      "id": 259,
+      "criterion_code": "technique",
+      "code": "decision_tree",
+      "title": "Δένδρο απόφασης"
+    },
+    {
+      "id": 260,
+      "criterion_code": "technique",
+      "code": "divide_conquer",
+      "title": "Διαίρει και Βασίλευε"
+    },
+    {
+      "id": 261,
+      "criterion_code": "technique",
+      "code": "select_case",
+      "title": "ΕΠΙΛΕΞΕ"
+    },
+    {
+      "id": 262,
+      "criterion_code": "technique",
+      "code": "select_conversion",
+      "title": "Μετατροπή ΕΠΙΛΕΞΕ ↔ ΑΝ…ΑΛΛΙΩΣ_ΑΝ"
+    },
+    {
+      "id": 263,
+      "criterion_code": "technique",
+      "code": "objects",
+      "title": "Αντικείμενα και μηνύματα"
+    },
+    {
+      "id": 264,
+      "criterion_code": "technique",
+      "code": "classes",
+      "title": "Κλάσεις"
+    },
+    {
+      "id": 265,
+      "criterion_code": "technique",
+      "code": "class_diagram",
+      "title": "Διάγραμμα κλάσεων"
+    },
+    {
+      "id": 266,
+      "criterion_code": "technique",
+      "code": "abstraction",
+      "title": "Αφαιρετικότητα"
+    },
+    {
+      "id": 267,
+      "criterion_code": "technique",
+      "code": "encapsulation",
+      "title": "Ενθυλάκωση"
+    },
+    {
+      "id": 268,
+      "criterion_code": "technique",
+      "code": "inheritance",
+      "title": "Κληρονομικότητα"
+    },
+    {
+      "id": 269,
+      "criterion_code": "technique",
+      "code": "polymorphism",
+      "title": "Πολυμορφισμός"
+    },
+    {
+      "id": 270,
+      "criterion_code": "technique",
+      "code": "syntax_error",
+      "title": "Συντακτικό λάθος"
+    },
+    {
+      "id": 271,
+      "criterion_code": "technique",
+      "code": "runtime_error",
+      "title": "Λάθος αντικανονικού τερματισμού"
+    },
+    {
+      "id": 272,
+      "criterion_code": "technique",
+      "code": "logic_error",
+      "title": "Λογικό λάθος"
+    },
+    {
+      "id": 273,
+      "criterion_code": "technique",
+      "code": "black_box",
+      "title": "Έλεγχος μαύρου κουτιού"
+    },
+    {
+      "id": 274,
+      "criterion_code": "technique",
+      "code": "boundary_values",
+      "title": "Έλεγχος ακραίων τιμών"
+    },
+    {
+      "id": 275,
+      "criterion_code": "technique",
+      "code": "equivalence_classes",
+      "title": "Ισοδύναμα διαστήματα"
+    },
+    {
+      "id": 276,
+      "criterion_code": "type",
+      "code": "true_false",
+      "title": "Σωστό / Λάθος"
+    },
+    {
+      "id": 277,
+      "criterion_code": "type",
+      "code": "multiple_choice",
+      "title": "Πολλαπλής επιλογής"
+    },
+    {
+      "id": 278,
+      "criterion_code": "type",
+      "code": "matching",
+      "title": "Αντιστοίχισης"
+    },
+    {
+      "id": 279,
+      "criterion_code": "type",
+      "code": "fill_blanks",
+      "title": "Συμπλήρωσης κενών"
+    },
+    {
+      "id": 280,
+      "criterion_code": "chapter",
+      "code": "B2_4.6",
+      "title": "Β2 · 4.6 Ερωτήσεις - Ασκήσεις"
+    },
+    {
+      "id": 281,
+      "criterion_code": "chapter",
+      "code": "B2_4.3.1",
+      "title": "Β2 · 4.3.1 Παραδείγματα Διαγραμματικής Αναπαράστασης Κλάσεων"
+    },
+    {
+      "id": 282,
+      "criterion_code": "chapter",
+      "code": "B2_4.2",
+      "title": "Β2 · 4.2 Χτίζοντας Αντικειμενοστραφή Προγράμματα"
+    },
+    {
+      "id": 283,
+      "criterion_code": "chapter",
+      "code": "B2_4.1",
+      "title": "Β2 · 4.1 Αντικειμενοστραφής Προγραμματισμός: ένας φυσικός τρόπος επίλυσης προβλημάτων"
+    },
+    {
+      "id": 284,
+      "criterion_code": "chapter",
+      "code": "B2_1.3.1",
+      "title": "Β2 · 1.3.1 Λίστες"
+    },
+    {
+      "id": 285,
+      "criterion_code": "chapter",
+      "code": "B2_1.3.2",
+      "title": "Β2 · 1.3.2 Δένδρα"
+    },
+    {
+      "id": 286,
+      "criterion_code": "chapter",
+      "code": "B2_5.2.5",
+      "title": "Β2 · 5.2.5 Μέθοδος ελέγχου «Μαύρο Κουτί»"
+    },
+    {
+      "id": 287,
+      "criterion_code": "chapter",
+      "code": "B2_5.2.2",
+      "title": "Β2 · 5.2.2 Εκσφαλμάτωση λογικών λαθών στις δομές επανάληψης"
+    },
+    {
+      "id": 288,
+      "criterion_code": "chapter",
+      "code": "B2_4.2.2",
+      "title": "Β2 · 4.2.2 Διαγραμματική αναπαράσταση"
+    },
+    {
+      "id": 289,
+      "criterion_code": "chapter",
+      "code": "B2_5.1.1",
+      "title": "Β2 · 5.1.1 Συντακτικά λάθη"
+    },
+    {
+      "id": 290,
+      "criterion_code": "chapter",
+      "code": "B2_4.2.1",
+      "title": "Β2 · 4.2.1 Μεθοδολογία"
+    },
+    {
+      "id": 291,
+      "criterion_code": "chapter",
+      "code": "B2_1.3.4",
+      "title": "Β2 · 1.3.4 Ερωτήσεις - Ασκήσεις"
+    },
+    {
+      "id": 292,
+      "criterion_code": "chapter",
+      "code": "B2_4.3",
+      "title": "Β2 · 4.3 Ομαδοποίηση Αντικειμένων σε Κλάσεις: Αφαιρετικότητα και Ενθυλάκωση"
+    },
+    {
+      "id": 293,
+      "criterion_code": "chapter",
+      "code": "B2_5.1",
+      "title": "Β2 · 5.1 Κατηγορίες Λαθών"
+    },
+    {
+      "id": 294,
+      "criterion_code": "chapter",
+      "code": "B2_3.1.2",
+      "title": "Β2 · 3.1.2 Ερωτήσεις - Ασκήσεις"
+    },
+    {
+      "id": 295,
+      "criterion_code": "chapter",
+      "code": "B2_5.2.4",
+      "title": "Β2 · 5.2.4 Εκσφαλμάτωση λογικών λαθών στα υποπρογράμματα"
+    },
+    {
+      "id": 296,
+      "criterion_code": "chapter",
+      "code": "B2_3.1",
+      "title": "Β2 · 3.1 Εντολή ΕΠΙΛΕΞΕ"
+    },
+    {
+      "id": 297,
+      "criterion_code": "chapter",
+      "code": "B2_1.3.3",
+      "title": "Β2 · 1.3.3 Γράφοι"
+    },
+    {
+      "id": 298,
+      "criterion_code": "chapter",
+      "code": "B2_5.1.2",
+      "title": "Β2 · 5.1.2 Λάθη που οδηγούν σε αντικανονικό τερματισμό του προγράμματος"
+    },
+    {
+      "id": 299,
+      "criterion_code": "chapter",
+      "code": "B2_3.1.1",
+      "title": "Β2 · 3.1.1 Παραδείγματα με χρήση της εντολής ΕΠΙΛΕΞΕ"
+    },
+    {
+      "id": 300,
+      "criterion_code": "chapter",
+      "code": "B2_5.3",
+      "title": "Β2 · 5.3 Ερωτήσεις - Ασκήσεις"
+    },
+    {
+      "id": 301,
+      "criterion_code": "chapter",
+      "code": "B2_5.2.3",
+      "title": "Β2 · 5.2.3 Εκσφαλμάτωση λογικών λαθών σε πίνακες"
+    },
+    {
+      "id": 302,
+      "criterion_code": "chapter",
+      "code": "B2_5.1.3",
+      "title": "Β2 · 5.1.3 Λογικά λάθη"
+    },
+    {
+      "id": 303,
+      "criterion_code": "chapter",
+      "code": "B2_4.5",
+      "title": "Β2 · 4.5 Ορίζοντας την Κατάλληλη Συμπεριφορά: Πολυμορφισμός"
+    },
+    {
+      "id": 304,
+      "criterion_code": "chapter",
+      "code": "B2_5.2",
+      "title": "Β2 · 5.2 Εκσφαλμάτωση"
+    },
+    {
+      "id": 305,
+      "criterion_code": "chapter",
+      "code": "B2_5.2.1",
+      "title": "Β2 · 5.2.1 Εκσφαλμάτωση λογικών λαθών στις δομές επιλογής"
+    },
+    {
+      "id": 306,
+      "criterion_code": "chapter",
+      "code": "B2_4.4",
+      "title": "Β2 · 4.4 Η Αντικειμενοστραφής «Οικογένεια»: Κλάσεις - Πρόγονοι, Κλάσεις - Απόγονοι"
+    },
+    {
+      "id": 307,
+      "criterion_code": "chapter",
+      "code": "B2_2.1",
+      "title": "Β2 · 2.1 Μέθοδος Διαίρει και Βασίλευε"
+    },
+    {
+      "id": 308,
+      "criterion_code": "chapter",
+      "code": "B2_1.3",
+      "title": "Β2 · 1.3 Άλλες δομές δεδομένων"
+    },
+    {
+      "id": 309,
+      "criterion_code": "technique",
+      "code": "problem_concept",
+      "title": "Έννοια προβλήματος"
+    },
+    {
+      "id": 310,
+      "criterion_code": "technique",
+      "code": "problem_categories",
+      "title": "Κατηγορίες προβλημάτων"
+    },
+    {
+      "id": 311,
+      "criterion_code": "technique",
+      "code": "problem_understanding",
+      "title": "Κατανόηση προβλήματος"
+    },
+    {
+      "id": 312,
+      "criterion_code": "technique",
+      "code": "problem_structure",
+      "title": "Δομή προβλήματος"
+    },
+    {
+      "id": 313,
+      "criterion_code": "technique",
+      "code": "problem_requirements",
+      "title": "Καθορισμός απαιτήσεων"
+    },
+    {
+      "id": 314,
+      "criterion_code": "technique",
+      "code": "problem_analysis",
+      "title": "Ανάλυση προβλήματος"
+    },
+    {
+      "id": 315,
+      "criterion_code": "technique",
+      "code": "algorithm_definition",
+      "title": "Ορισμός αλγορίθμου"
+    },
+    {
+      "id": 316,
+      "criterion_code": "technique",
+      "code": "algorithm_criteria",
+      "title": "Χαρακτηριστικά και κριτήρια αλγορίθμου"
+    },
+    {
+      "id": 317,
+      "criterion_code": "technique",
+      "code": "algorithm_representation",
+      "title": "Αναπαράσταση αλγορίθμου"
+    },
+    {
+      "id": 318,
+      "criterion_code": "technique",
+      "code": "algorithm_efficiency",
+      "title": "Αποδοτικότητα αλγορίθμου"
+    },
+    {
+      "id": 319,
+      "criterion_code": "technique",
+      "code": "worst_case",
+      "title": "Χειρότερη περίπτωση"
+    },
+    {
+      "id": 320,
+      "criterion_code": "technique",
+      "code": "input_size",
+      "title": "Μέγεθος εισόδου"
+    },
+    {
+      "id": 321,
+      "criterion_code": "technique",
+      "code": "execution_time",
+      "title": "Χρόνος εκτέλεσης"
+    },
+    {
+      "id": 322,
+      "criterion_code": "technique",
+      "code": "algorithm_correctness",
+      "title": "Ορθότητα αλγορίθμου"
+    },
+    {
+      "id": 323,
+      "criterion_code": "technique",
+      "code": "complexity",
+      "title": "Πολυπλοκότητα αλγορίθμων"
+    },
+    {
+      "id": 324,
+      "criterion_code": "technique",
+      "code": "program_concept",
+      "title": "Έννοια προγράμματος"
+    },
+    {
+      "id": 325,
+      "criterion_code": "technique",
+      "code": "natural_formal_languages",
+      "title": "Φυσικές και τεχνητές γλώσσες"
+    },
+    {
+      "id": 326,
+      "criterion_code": "technique",
+      "code": "language_levels",
+      "title": "Επίπεδα γλωσσών προγραμματισμού"
+    },
+    {
+      "id": 327,
+      "criterion_code": "technique",
+      "code": "compiler_interpreter",
+      "title": "Μεταγλωττιστής και διερμηνευτής"
+    },
+    {
+      "id": 328,
+      "criterion_code": "technique",
+      "code": "development_environment",
+      "title": "Προγραμματιστικά περιβάλλοντα"
+    },
+    {
+      "id": 329,
+      "criterion_code": "technique",
+      "code": "structured_programming",
+      "title": "Δομημένος προγραμματισμός"
+    },
+    {
+      "id": 330,
+      "criterion_code": "technique",
+      "code": "hierarchical_design",
+      "title": "Ιεραρχική σχεδίαση"
+    },
+    {
+      "id": 331,
+      "criterion_code": "technique",
+      "code": "parallel_programming",
+      "title": "Παράλληλος προγραμματισμός"
+    },
+    {
+      "id": 332,
+      "criterion_code": "technique",
+      "code": "data_info",
+      "title": "Δεδομένα και πληροφορίες"
+    },
+    {
+      "id": 333,
+      "criterion_code": "technique",
+      "code": "language_alphabet",
+      "title": "Αλφάβητο της ΓΛΩΣΣΑΣ"
+    },
+    {
+      "id": 334,
+      "criterion_code": "technique",
+      "code": "program_structure",
+      "title": "Δομή προγράμματος"
+    },
+    {
+      "id": 335,
+      "criterion_code": "technique",
+      "code": "declarations",
+      "title": "Δηλώσεις μεταβλητών και σταθερών"
+    },
+    {
+      "id": 336,
+      "criterion_code": "technique",
+      "code": "type_compatibility",
+      "title": "Συμβατότητα τύπων"
+    },
+    {
+      "id": 337,
+      "criterion_code": "technique",
+      "code": "identifiers",
+      "title": "Ονόματα μεταβλητών"
+    },
+    {
+      "id": 338,
+      "criterion_code": "technique",
+      "code": "operator_precedence",
+      "title": "Προτεραιότητα τελεστών"
+    },
+    {
+      "id": 339,
+      "criterion_code": "technique",
+      "code": "expression_translation",
+      "title": "Μετατροπή μαθηματικών τύπων"
+    },
+    {
+      "id": 340,
+      "criterion_code": "technique",
+      "code": "integer_div",
+      "title": "DIV – ακέραια διαίρεση"
+    },
+    {
+      "id": 341,
+      "criterion_code": "technique",
+      "code": "integer_mod",
+      "title": "MOD – υπόλοιπο διαίρεσης"
+    },
+    {
+      "id": 342,
+      "criterion_code": "technique",
+      "code": "unit_conversion",
+      "title": "Μετατροπές μονάδων"
+    },
+    {
+      "id": 343,
+      "criterion_code": "technique",
+      "code": "independent_if",
+      "title": "Διαδοχικές ανεξάρτητες ΑΝ"
+    },
+    {
+      "id": 344,
+      "criterion_code": "technique",
+      "code": "relational_operators",
+      "title": "Σχεσιακοί τελεστές"
+    },
+    {
+      "id": 345,
+      "criterion_code": "technique",
+      "code": "logical_operators",
+      "title": "Λογικοί τελεστές ΚΑΙ, Ή, ΟΧΙ"
+    },
+    {
+      "id": 346,
+      "criterion_code": "technique",
+      "code": "compound_conditions",
+      "title": "Σύνθετες συνθήκες"
+    },
+    {
+      "id": 347,
+      "criterion_code": "technique",
+      "code": "range_check",
+      "title": "Έλεγχος διαστήματος τιμών"
+    },
+    {
+      "id": 348,
+      "criterion_code": "technique",
+      "code": "complement_condition",
+      "title": "Συμπληρωματική συνθήκη"
+    },
+    {
+      "id": 349,
+      "criterion_code": "technique",
+      "code": "logical_equivalence",
+      "title": "Ισοδυναμία λογικών εκφράσεων"
+    },
+    {
+      "id": 350,
+      "criterion_code": "technique",
+      "code": "truth_table",
+      "title": "Πίνακας αληθείας"
+    },
+    {
+      "id": 351,
+      "criterion_code": "technique",
+      "code": "de_morgan",
+      "title": "Νόμοι De Morgan"
+    },
+    {
+      "id": 352,
+      "criterion_code": "technique",
+      "code": "overlapping_conditions",
+      "title": "Επικαλυπτόμενες συνθήκες"
+    },
+    {
+      "id": 353,
+      "criterion_code": "technique",
+      "code": "complete_cases",
+      "title": "Κάλυψη όλων των περιπτώσεων"
+    },
+    {
+      "id": 354,
+      "criterion_code": "technique",
+      "code": "multi_criteria",
+      "title": "Πολλαπλές προϋποθέσεις"
+    },
+    {
+      "id": 355,
+      "criterion_code": "technique",
+      "code": "simple_double_conversion",
+      "title": "Μετατροπή απλής και σύνθετης ΑΝ"
+    },
+    {
+      "id": 356,
+      "criterion_code": "technique",
+      "code": "independent_multi_conversion",
+      "title": "Μετατροπή ανεξάρτητων και πολλαπλών ΑΝ"
+    },
+    {
+      "id": 357,
+      "criterion_code": "technique",
+      "code": "nested_condition_conversion",
+      "title": "Μετατροπή εμφωλευμένης επιλογής και σύνθετων συνθηκών"
+    },
+    {
+      "id": 358,
+      "criterion_code": "technique",
+      "code": "selection_simplification",
+      "title": "Απλοποίηση δομών επιλογής"
+    },
+    {
+      "id": 359,
+      "criterion_code": "technique",
+      "code": "loop_choice",
+      "title": "Επιλογή κατάλληλης επανάληψης"
+    },
+    {
+      "id": 360,
+      "criterion_code": "technique",
+      "code": "loop_step",
+      "title": "Βήμα επανάληψης"
+    },
+    {
+      "id": 361,
+      "criterion_code": "technique",
+      "code": "negative_step",
+      "title": "Αρνητικό βήμα"
+    },
+    {
+      "id": 362,
+      "criterion_code": "technique",
+      "code": "zero_iterations",
+      "title": "Μηδενικές επαναλήψεις"
+    },
+    {
+      "id": 363,
+      "criterion_code": "technique",
+      "code": "infinite_loop",
+      "title": "Ατέρμονη επανάληψη"
+    },
+    {
+      "id": 364,
+      "criterion_code": "technique",
+      "code": "iteration_count",
+      "title": "Υπολογισμός πλήθους επαναλήψεων"
+    },
+    {
+      "id": 365,
+      "criterion_code": "technique",
+      "code": "loop_control",
+      "title": "Μεταβλητή ελέγχου"
+    },
+    {
+      "id": 366,
+      "criterion_code": "technique",
+      "code": "loop_exit_condition",
+      "title": "Συνθήκη συνέχισης και τερματισμού"
+    },
+    {
+      "id": 367,
+      "criterion_code": "technique",
+      "code": "yes_no_stop",
+      "title": "Τερματισμός με ΝΑΙ/ΟΧΙ"
+    },
+    {
+      "id": 368,
+      "criterion_code": "technique",
+      "code": "counter_stop",
+      "title": "Τερματισμός με μετρητή"
+    },
+    {
+      "id": 369,
+      "criterion_code": "technique",
+      "code": "accumulator_stop",
+      "title": "Τερματισμός με αθροιστή"
+    },
+    {
+      "id": 370,
+      "criterion_code": "technique",
+      "code": "multiple_stop",
+      "title": "Πολλαπλές συνθήκες τερματισμού"
+    },
+    {
+      "id": 371,
+      "criterion_code": "technique",
+      "code": "first_exceed",
+      "title": "Πρώτη υπέρβαση ορίου"
+    },
+    {
+      "id": 372,
+      "criterion_code": "technique",
+      "code": "early_stop",
+      "title": "Πρόωρος τερματισμός"
+    },
+    {
+      "id": 373,
+      "criterion_code": "technique",
+      "code": "no_data",
+      "title": "Απουσία δεδομένων"
+    },
+    {
+      "id": 374,
+      "criterion_code": "technique",
+      "code": "for_to_while",
+      "title": "ΓΙΑ σε ΟΣΟ"
+    },
+    {
+      "id": 375,
+      "criterion_code": "technique",
+      "code": "for_to_repeat",
+      "title": "ΓΙΑ σε ΜΕΧΡΙΣ_ΟΤΟΥ"
+    },
+    {
+      "id": 376,
+      "criterion_code": "technique",
+      "code": "while_to_repeat",
+      "title": "ΟΣΟ σε ΜΕΧΡΙΣ_ΟΤΟΥ"
+    },
+    {
+      "id": 377,
+      "criterion_code": "technique",
+      "code": "repeat_to_while",
+      "title": "ΜΕΧΡΙΣ_ΟΤΟΥ σε ΟΣΟ"
+    },
+    {
+      "id": 378,
+      "criterion_code": "technique",
+      "code": "while_to_for",
+      "title": "ΟΣΟ σε ΓΙΑ"
+    },
+    {
+      "id": 379,
+      "criterion_code": "technique",
+      "code": "repeat_to_for",
+      "title": "ΜΕΧΡΙΣ_ΟΤΟΥ σε ΓΙΑ"
+    },
+    {
+      "id": 380,
+      "criterion_code": "technique",
+      "code": "impossible_for",
+      "title": "Αδύνατη μετατροπή σε ΓΙΑ"
+    },
+    {
+      "id": 381,
+      "criterion_code": "technique",
+      "code": "guard_if",
+      "title": "Προστατευτική ΑΝ"
+    },
+    {
+      "id": 382,
+      "criterion_code": "technique",
+      "code": "preserve_final_value",
+      "title": "Διατήρηση τελικής τιμής μεταβλητής"
+    },
+    {
+      "id": 383,
+      "criterion_code": "technique",
+      "code": "dependent_inner_loop",
+      "title": "Εξαρτώμενος εσωτερικός βρόχος"
+    },
+    {
+      "id": 384,
+      "criterion_code": "technique",
+      "code": "variable_inner_count",
+      "title": "Μεταβλητό πλήθος εσωτερικών επαναλήψεων"
+    },
+    {
+      "id": 385,
+      "criterion_code": "technique",
+      "code": "fixed_inner_count",
+      "title": "Σταθερό πλήθος εσωτερικών επαναλήψεων"
+    },
+    {
+      "id": 386,
+      "criterion_code": "technique",
+      "code": "nested_total_iterations",
+      "title": "Συνολικό πλήθος εκτελέσεων εμφωλευμένων βρόχων"
+    },
+    {
+      "id": 387,
+      "criterion_code": "technique",
+      "code": "partial_total",
+      "title": "Μερικά και γενικά αποτελέσματα"
+    },
+    {
+      "id": 388,
+      "criterion_code": "technique",
+      "code": "reinitialize",
+      "title": "Επαναρχικοποίηση ανά ομάδα"
+    },
+    {
+      "id": 389,
+      "criterion_code": "technique",
+      "code": "max_of_sums",
+      "title": "Μέγιστο μεταξύ αθροισμάτων"
+    },
+    {
+      "id": 390,
+      "criterion_code": "technique",
+      "code": "max_of_averages",
+      "title": "Μέγιστο μεταξύ μέσων όρων"
+    },
+    {
+      "id": 391,
+      "criterion_code": "technique",
+      "code": "array_declaration",
+      "title": "Δήλωση πίνακα"
+    },
+    {
+      "id": 392,
+      "criterion_code": "technique",
+      "code": "array_index",
+      "title": "Δείκτης και περιεχόμενο πίνακα"
+    },
+    {
+      "id": 393,
+      "criterion_code": "technique",
+      "code": "array_init",
+      "title": "Αρχικοποίηση πίνακα"
+    },
+    {
+      "id": 394,
+      "criterion_code": "technique",
+      "code": "array_output",
+      "title": "Εμφάνιση πίνακα"
+    },
+    {
+      "id": 395,
+      "criterion_code": "technique",
+      "code": "array_reverse_scan",
+      "title": "Αντίστροφη σάρωση"
+    },
+    {
+      "id": 396,
+      "criterion_code": "technique",
+      "code": "array_partial_scan",
+      "title": "Μερική σάρωση"
+    },
+    {
+      "id": 397,
+      "criterion_code": "technique",
+      "code": "array_step_scan",
+      "title": "Σάρωση πίνακα με βήμα"
+    },
+    {
+      "id": 398,
+      "criterion_code": "technique",
+      "code": "partially_filled",
+      "title": "Μερικώς γεμάτος πίνακας"
+    },
+    {
+      "id": 399,
+      "criterion_code": "technique",
+      "code": "array_need",
+      "title": "Αναγκαιότητα χρήσης πίνακα"
+    },
+    {
+      "id": 400,
+      "criterion_code": "technique",
+      "code": "array_advantages",
+      "title": "Πλεονεκτήματα και μειονεκτήματα πινάκων"
+    },
+    {
+      "id": 401,
+      "criterion_code": "technique",
+      "code": "sparse_array",
+      "title": "Αραιοί πίνακες"
+    },
+    {
+      "id": 402,
+      "criterion_code": "technique",
+      "code": "common_index",
+      "title": "Κοινός δείκτης παράλληλων πινάκων"
+    },
+    {
+      "id": 403,
+      "criterion_code": "technique",
+      "code": "associated_item",
+      "title": "Αντίστοιχο στοιχείο παράλληλου πίνακα"
+    },
+    {
+      "id": 404,
+      "criterion_code": "technique",
+      "code": "array_filter",
+      "title": "Φιλτράρισμα πίνακα"
+    },
+    {
+      "id": 405,
+      "criterion_code": "technique",
+      "code": "array_split",
+      "title": "Διαχωρισμός πίνακα"
+    },
+    {
+      "id": 406,
+      "criterion_code": "technique",
+      "code": "reverse_copy",
+      "title": "Αντίστροφη αντιγραφή"
+    },
+    {
+      "id": 407,
+      "criterion_code": "technique",
+      "code": "concatenate",
+      "title": "Συνένωση πινάκων"
+    },
+    {
+      "id": 408,
+      "criterion_code": "technique",
+      "code": "alternate_concat",
+      "title": "Εναλλάξ συνένωση"
+    },
+    {
+      "id": 409,
+      "criterion_code": "technique",
+      "code": "unique_input",
+      "title": "Έλεγχος μοναδικότητας κατά την εισαγωγή"
+    },
+    {
+      "id": 410,
+      "criterion_code": "technique",
+      "code": "unique_values",
+      "title": "Πίνακας μοναδικών τιμών"
+    },
+    {
+      "id": 411,
+      "criterion_code": "technique",
+      "code": "array_intersection",
+      "title": "Κοινές τιμές πινάκων"
+    },
+    {
+      "id": 412,
+      "criterion_code": "technique",
+      "code": "array_difference",
+      "title": "Διαφορά πινάκων"
+    },
+    {
+      "id": 413,
+      "criterion_code": "technique",
+      "code": "array_pair_compare",
+      "title": "Σύγκριση αντίστοιχων θέσεων"
+    },
+    {
+      "id": 414,
+      "criterion_code": "technique",
+      "code": "array_all_pairs",
+      "title": "Σύγκριση όλων με όλα"
+    },
+    {
+      "id": 415,
+      "criterion_code": "technique",
+      "code": "array_symmetry",
+      "title": "Συμμετρία πίνακα"
+    },
+    {
+      "id": 416,
+      "criterion_code": "technique",
+      "code": "shift_right",
+      "title": "Ολίσθηση δεξιά"
+    },
+    {
+      "id": 417,
+      "criterion_code": "technique",
+      "code": "shift_left",
+      "title": "Ολίσθηση αριστερά"
+    },
+    {
+      "id": 418,
+      "criterion_code": "technique",
+      "code": "circular_shift",
+      "title": "Κυκλική ολίσθηση"
+    },
+    {
+      "id": 419,
+      "criterion_code": "technique",
+      "code": "array_insert",
+      "title": "Εισαγωγή στοιχείου σε πίνακα"
+    },
+    {
+      "id": 420,
+      "criterion_code": "technique",
+      "code": "array_delete",
+      "title": "Διαγραφή στοιχείου από πίνακα"
+    },
+    {
+      "id": 421,
+      "criterion_code": "technique",
+      "code": "sorted_insert",
+      "title": "Εισαγωγή σε ταξινομημένο πίνακα"
+    },
+    {
+      "id": 422,
+      "criterion_code": "technique",
+      "code": "value_as_index",
+      "title": "Τιμή ως δείκτης"
+    },
+    {
+      "id": 423,
+      "criterion_code": "technique",
+      "code": "index_offset",
+      "title": "Μετατόπιση δείκτη"
+    },
+    {
+      "id": 424,
+      "criterion_code": "technique",
+      "code": "negative_index_mapping",
+      "title": "Αντιστοίχιση αρνητικών τιμών σε δείκτες"
+    },
+    {
+      "id": 425,
+      "criterion_code": "technique",
+      "code": "array_accumulator",
+      "title": "Πίνακας αθροιστών"
+    },
+    {
+      "id": 426,
+      "criterion_code": "technique",
+      "code": "interval_frequency",
+      "title": "Συχνότητες διαστημάτων"
+    },
+    {
+      "id": 427,
+      "criterion_code": "technique",
+      "code": "named_categories",
+      "title": "Κατηγορίες με ονόματα"
+    },
+    {
+      "id": 428,
+      "criterion_code": "technique",
+      "code": "category_search",
+      "title": "Αναζήτηση κατηγορίας"
+    },
+    {
+      "id": 429,
+      "criterion_code": "technique",
+      "code": "category_avg",
+      "title": "Μέσος όρος ανά κατηγορία"
+    },
+    {
+      "id": 430,
+      "criterion_code": "technique",
+      "code": "category_percent",
+      "title": "Ποσοστά ανά κατηγορία"
+    },
+    {
+      "id": 431,
+      "criterion_code": "technique",
+      "code": "mode",
+      "title": "Επικρατούσα τιμή"
+    },
+    {
+      "id": 432,
+      "criterion_code": "technique",
+      "code": "zero_frequency",
+      "title": "Μηδενική συχνότητα"
+    },
+    {
+      "id": 433,
+      "criterion_code": "technique",
+      "code": "unknown_range_freq",
+      "title": "Συχνότητες χωρίς γνωστό εύρος"
+    },
+    {
+      "id": 434,
+      "criterion_code": "technique",
+      "code": "matrix_read_row",
+      "title": "Ανάγνωση κατά γραμμή"
+    },
+    {
+      "id": 435,
+      "criterion_code": "technique",
+      "code": "matrix_read_col",
+      "title": "Ανάγνωση κατά στήλη"
+    },
+    {
+      "id": 436,
+      "criterion_code": "technique",
+      "code": "matrix_row",
+      "title": "Επεξεργασία συγκεκριμένης γραμμής"
+    },
+    {
+      "id": 437,
+      "criterion_code": "technique",
+      "code": "matrix_col",
+      "title": "Επεξεργασία συγκεκριμένης στήλης"
+    },
+    {
+      "id": 438,
+      "criterion_code": "technique",
+      "code": "matrix_subregion",
+      "title": "Σάρωση τμήματος πίνακα"
+    },
+    {
+      "id": 439,
+      "criterion_code": "technique",
+      "code": "row_sum",
+      "title": "Άθροισμα γραμμής"
+    },
+    {
+      "id": 440,
+      "criterion_code": "technique",
+      "code": "col_sum",
+      "title": "Άθροισμα στήλης"
+    },
+    {
+      "id": 441,
+      "criterion_code": "technique",
+      "code": "row_avg",
+      "title": "Μέσος όρος γραμμής"
+    },
+    {
+      "id": 442,
+      "criterion_code": "technique",
+      "code": "col_avg",
+      "title": "Μέσος όρος στήλης"
+    },
+    {
+      "id": 443,
+      "criterion_code": "technique",
+      "code": "row_count",
+      "title": "Πλήθος ανά γραμμή"
+    },
+    {
+      "id": 444,
+      "criterion_code": "technique",
+      "code": "col_count",
+      "title": "Πλήθος ανά στήλη"
+    },
+    {
+      "id": 445,
+      "criterion_code": "technique",
+      "code": "row_percent",
+      "title": "Ποσοστό ανά γραμμή"
+    },
+    {
+      "id": 446,
+      "criterion_code": "technique",
+      "code": "col_percent",
+      "title": "Ποσοστό ανά στήλη"
+    },
+    {
+      "id": 447,
+      "criterion_code": "technique",
+      "code": "row_max",
+      "title": "Μέγιστο γραμμής"
+    },
+    {
+      "id": 448,
+      "criterion_code": "technique",
+      "code": "col_max",
+      "title": "Μέγιστο στήλης"
+    },
+    {
+      "id": 449,
+      "criterion_code": "technique",
+      "code": "row_min",
+      "title": "Ελάχιστο γραμμής"
+    },
+    {
+      "id": 450,
+      "criterion_code": "technique",
+      "code": "col_min",
+      "title": "Ελάχιστο στήλης"
+    },
+    {
+      "id": 451,
+      "criterion_code": "technique",
+      "code": "max_row_sum",
+      "title": "Γραμμή με μέγιστο άθροισμα"
+    },
+    {
+      "id": 452,
+      "criterion_code": "technique",
+      "code": "max_col_sum",
+      "title": "Στήλη με μέγιστο άθροισμα"
+    },
+    {
+      "id": 453,
+      "criterion_code": "technique",
+      "code": "max_row_avg",
+      "title": "Γραμμή με μεγαλύτερο μέσο όρο"
+    },
+    {
+      "id": 454,
+      "criterion_code": "technique",
+      "code": "max_col_avg",
+      "title": "Στήλη με μεγαλύτερο μέσο όρο"
+    },
+    {
+      "id": 455,
+      "criterion_code": "technique",
+      "code": "matrix_coordinates",
+      "title": "Συντεταγμένες στοιχείου"
+    },
+    {
+      "id": 456,
+      "criterion_code": "technique",
+      "code": "matrix_row_compare",
+      "title": "Σύγκριση γραμμών"
+    },
+    {
+      "id": 457,
+      "criterion_code": "technique",
+      "code": "matrix_compare",
+      "title": "Σύγκριση δισδιάστατων πινάκων"
+    },
+    {
+      "id": 458,
+      "criterion_code": "technique",
+      "code": "matrix_counter",
+      "title": "Δισδιάστατος πίνακας μετρητών"
+    },
+    {
+      "id": 459,
+      "criterion_code": "technique",
+      "code": "matrix_accumulator",
+      "title": "Δισδιάστατος πίνακας αθροιστών"
+    },
+    {
+      "id": 460,
+      "criterion_code": "technique",
+      "code": "matrix_frequency",
+      "title": "Δισδιάστατος πίνακας συχνοτήτων"
+    },
+    {
+      "id": 461,
+      "criterion_code": "technique",
+      "code": "matrix_to_vector",
+      "title": "Μεταφορά δισδιάστατου σε μονοδιάστατο"
+    },
+    {
+      "id": 462,
+      "criterion_code": "technique",
+      "code": "vector_to_matrix",
+      "title": "Μεταφορά μονοδιάστατου σε δισδιάστατο"
+    },
+    {
+      "id": 463,
+      "criterion_code": "technique",
+      "code": "matrix_transpose",
+      "title": "Ανάστροφος πίνακας"
+    },
+    {
+      "id": 464,
+      "criterion_code": "technique",
+      "code": "row_col_swap",
+      "title": "Αντιμετάθεση γραμμών ή στηλών"
+    },
+    {
+      "id": 465,
+      "criterion_code": "technique",
+      "code": "main_diagonal",
+      "title": "Κύρια διαγώνιος"
+    },
+    {
+      "id": 466,
+      "criterion_code": "technique",
+      "code": "secondary_diagonal",
+      "title": "Δευτερεύουσα διαγώνιος"
+    },
+    {
+      "id": 467,
+      "criterion_code": "technique",
+      "code": "above_main",
+      "title": "Πάνω από κύρια διαγώνιο"
+    },
+    {
+      "id": 468,
+      "criterion_code": "technique",
+      "code": "below_main",
+      "title": "Κάτω από κύρια διαγώνιο"
+    },
+    {
+      "id": 469,
+      "criterion_code": "technique",
+      "code": "above_secondary",
+      "title": "Πάνω από δευτερεύουσα διαγώνιο"
+    },
+    {
+      "id": 470,
+      "criterion_code": "technique",
+      "code": "below_secondary",
+      "title": "Κάτω από δευτερεύουσα διαγώνιο"
+    },
+    {
+      "id": 471,
+      "criterion_code": "technique",
+      "code": "matrix_perimeter",
+      "title": "Περίμετρος πίνακα"
+    },
+    {
+      "id": 472,
+      "criterion_code": "technique",
+      "code": "matrix_interior",
+      "title": "Εσωτερικά στοιχεία πίνακα"
+    },
+    {
+      "id": 473,
+      "criterion_code": "technique",
+      "code": "matrix_symmetry",
+      "title": "Συμμετρικός δισδιάστατος πίνακας"
+    },
+    {
+      "id": 474,
+      "criterion_code": "technique",
+      "code": "both_diagonals",
+      "title": "Επεξεργασία δύο διαγωνίων"
+    },
+    {
+      "id": 475,
+      "criterion_code": "technique",
+      "code": "search",
+      "title": "Αναζήτηση"
+    },
+    {
+      "id": 476,
+      "criterion_code": "technique",
+      "code": "search_all",
+      "title": "Πλήρης σειριακή αναζήτηση"
+    },
+    {
+      "id": 477,
+      "criterion_code": "technique",
+      "code": "search_first",
+      "title": "Αναζήτηση πρώτης εμφάνισης"
+    },
+    {
+      "id": 478,
+      "criterion_code": "technique",
+      "code": "search_last",
+      "title": "Αναζήτηση τελευταίας εμφάνισης"
+    },
+    {
+      "id": 479,
+      "criterion_code": "technique",
+      "code": "search_count",
+      "title": "Πλήθος εμφανίσεων"
+    },
+    {
+      "id": 480,
+      "criterion_code": "technique",
+      "code": "search_flag",
+      "title": "Αναζήτηση με λογική σημαία"
+    },
+    {
+      "id": 481,
+      "criterion_code": "technique",
+      "code": "search_parallel",
+      "title": "Αναζήτηση σε παράλληλους πίνακες"
+    },
+    {
+      "id": 482,
+      "criterion_code": "technique",
+      "code": "search_repeated",
+      "title": "Πολλαπλές αναζητήσεις"
+    },
+    {
+      "id": 483,
+      "criterion_code": "technique",
+      "code": "search_failed",
+      "title": "Αποτυχημένη αναζήτηση"
+    },
+    {
+      "id": 484,
+      "criterion_code": "technique",
+      "code": "binary_ascending",
+      "title": "Δυαδική αναζήτηση σε αύξουσα διάταξη"
+    },
+    {
+      "id": 485,
+      "criterion_code": "technique",
+      "code": "binary_descending",
+      "title": "Δυαδική αναζήτηση σε φθίνουσα διάταξη"
+    },
+    {
+      "id": 486,
+      "criterion_code": "technique",
+      "code": "search_compare",
+      "title": "Σύγκριση μεθόδων αναζήτησης"
+    },
+    {
+      "id": 487,
+      "criterion_code": "technique",
+      "code": "matrix_search",
+      "title": "Αναζήτηση σε δισδιάστατο πίνακα"
+    },
+    {
+      "id": 488,
+      "criterion_code": "technique",
+      "code": "selection_sort",
+      "title": "Ταξινόμηση με επιλογή"
+    },
+    {
+      "id": 489,
+      "criterion_code": "technique",
+      "code": "ascending_sort",
+      "title": "Αύξουσα ταξινόμηση"
+    },
+    {
+      "id": 490,
+      "criterion_code": "technique",
+      "code": "descending_sort",
+      "title": "Φθίνουσα ταξινόμηση"
+    },
+    {
+      "id": 491,
+      "criterion_code": "technique",
+      "code": "alphabetical_sort",
+      "title": "Αλφαβητική ταξινόμηση"
+    },
+    {
+      "id": 492,
+      "criterion_code": "technique",
+      "code": "multi_key_sort",
+      "title": "Ταξινόμηση με πολλαπλά κριτήρια"
+    },
+    {
+      "id": 493,
+      "criterion_code": "technique",
+      "code": "partial_sort",
+      "title": "Μερική ταξινόμηση"
+    },
+    {
+      "id": 494,
+      "criterion_code": "technique",
+      "code": "parallel_sort",
+      "title": "Ταξινόμηση παράλληλων πινάκων"
+    },
+    {
+      "id": 495,
+      "criterion_code": "technique",
+      "code": "bubble_optimized",
+      "title": "Βελτιωμένη φυσαλίδα"
+    },
+    {
+      "id": 496,
+      "criterion_code": "technique",
+      "code": "sort_pass",
+      "title": "Εκτέλεση ανά πέρασμα"
+    },
+    {
+      "id": 497,
+      "criterion_code": "technique",
+      "code": "comparison_count",
+      "title": "Πλήθος συγκρίσεων"
+    },
+    {
+      "id": 498,
+      "criterion_code": "technique",
+      "code": "swap_count",
+      "title": "Πλήθος ανταλλαγών"
+    },
+    {
+      "id": 499,
+      "criterion_code": "technique",
+      "code": "sort_rows",
+      "title": "Ταξινόμηση κάθε γραμμής"
+    },
+    {
+      "id": 500,
+      "criterion_code": "technique",
+      "code": "sort_cols",
+      "title": "Ταξινόμηση κάθε στήλης"
+    },
+    {
+      "id": 501,
+      "criterion_code": "technique",
+      "code": "sort_entire_rows",
+      "title": "Ταξινόμηση ολόκληρων γραμμών"
+    },
+    {
+      "id": 502,
+      "criterion_code": "technique",
+      "code": "sort_external_key",
+      "title": "Ταξινόμηση με εξωτερικό κριτήριο"
+    },
+    {
+      "id": 503,
+      "criterion_code": "technique",
+      "code": "static_dynamic",
+      "title": "Στατικές και δυναμικές δομές"
+    },
+    {
+      "id": 504,
+      "criterion_code": "technique",
+      "code": "data_structure_operations",
+      "title": "Βασικές λειτουργίες δομών δεδομένων"
+    },
+    {
+      "id": 505,
+      "criterion_code": "technique",
+      "code": "top_pointer",
+      "title": "Δείκτης top"
+    },
+    {
+      "id": 506,
+      "criterion_code": "technique",
+      "code": "stack_array",
+      "title": "Υλοποίηση στοίβας με πίνακα"
+    },
+    {
+      "id": 507,
+      "criterion_code": "technique",
+      "code": "stack_trace",
+      "title": "Ιχνηλάτηση λειτουργιών στοίβας"
+    },
+    {
+      "id": 508,
+      "criterion_code": "technique",
+      "code": "front_rear",
+      "title": "Δείκτες front και rear"
+    },
+    {
+      "id": 509,
+      "criterion_code": "technique",
+      "code": "queue_array",
+      "title": "Υλοποίηση ουράς με πίνακα"
+    },
+    {
+      "id": 510,
+      "criterion_code": "technique",
+      "code": "queue_trace",
+      "title": "Ιχνηλάτηση λειτουργιών ουράς"
+    },
+    {
+      "id": 511,
+      "criterion_code": "technique",
+      "code": "singly_linked_list",
+      "title": "Απλά συνδεδεμένη λίστα"
+    },
+    {
+      "id": 512,
+      "criterion_code": "technique",
+      "code": "list_node",
+      "title": "Κόμβος και δείκτης λίστας"
+    },
+    {
+      "id": 513,
+      "criterion_code": "technique",
+      "code": "list_insert",
+      "title": "Εισαγωγή κόμβου"
+    },
+    {
+      "id": 514,
+      "criterion_code": "technique",
+      "code": "list_delete",
+      "title": "Διαγραφή κόμβου"
+    },
+    {
+      "id": 515,
+      "criterion_code": "technique",
+      "code": "list_traverse",
+      "title": "Διάσχιση λίστας"
+    },
+    {
+      "id": 516,
+      "criterion_code": "technique",
+      "code": "tree_terms",
+      "title": "Ρίζα, φύλλο, γονέας και παιδί"
+    },
+    {
+      "id": 517,
+      "criterion_code": "technique",
+      "code": "tree_hierarchy",
+      "title": "Ιεραρχική αναπαράσταση"
+    },
+    {
+      "id": 518,
+      "criterion_code": "technique",
+      "code": "tree_insert",
+      "title": "Εισαγωγή σε δυαδικό δένδρο αναζήτησης"
+    },
+    {
+      "id": 519,
+      "criterion_code": "technique",
+      "code": "tree_search",
+      "title": "Αναζήτηση σε δυαδικό δένδρο αναζήτησης"
+    },
+    {
+      "id": 520,
+      "criterion_code": "technique",
+      "code": "weighted_graph",
+      "title": "Ζυγισμένος γράφος"
+    },
+    {
+      "id": 521,
+      "criterion_code": "technique",
+      "code": "graph_terms",
+      "title": "Κορυφές, ακμές και διαδρομές"
+    },
+    {
+      "id": 522,
+      "criterion_code": "technique",
+      "code": "graph_model",
+      "title": "Μοντελοποίηση προβλήματος με γράφο"
+    },
+    {
+      "id": 523,
+      "criterion_code": "technique",
+      "code": "formal_actual",
+      "title": "Αντιστοίχιση τυπικών και πραγματικών παραμέτρων"
+    },
+    {
+      "id": 524,
+      "criterion_code": "technique",
+      "code": "parameter_types",
+      "title": "Τύποι και πλήθος παραμέτρων"
+    },
+    {
+      "id": 525,
+      "criterion_code": "technique",
+      "code": "scope",
+      "title": "Εμβέλεια μεταβλητών"
+    },
+    {
+      "id": 526,
+      "criterion_code": "technique",
+      "code": "function_return",
+      "title": "Τιμή επιστροφής συνάρτησης"
+    },
+    {
+      "id": 527,
+      "criterion_code": "technique",
+      "code": "procedure_outputs",
+      "title": "Αποτελέσματα μέσω παραμέτρων διαδικασίας"
+    },
+    {
+      "id": 528,
+      "criterion_code": "technique",
+      "code": "subprogram_choice",
+      "title": "Επιλογή διαδικασίας ή συνάρτησης"
+    },
+    {
+      "id": 529,
+      "criterion_code": "technique",
+      "code": "extract_subprogram",
+      "title": "Μετατροπή κώδικα σε υποπρόγραμμα"
+    },
+    {
+      "id": 530,
+      "criterion_code": "technique",
+      "code": "subprogram_conversion",
+      "title": "Μετατροπή διαδικασίας και συνάρτησης"
+    },
+    {
+      "id": 531,
+      "criterion_code": "technique",
+      "code": "call_trace",
+      "title": "Ιχνηλάτηση κλήσεων υποπρογραμμάτων"
+    },
+    {
+      "id": 532,
+      "criterion_code": "technique",
+      "code": "subprogram_characteristics",
+      "title": "Χαρακτηριστικά και πλεονεκτήματα υποπρογραμμάτων"
+    },
+    {
+      "id": 533,
+      "criterion_code": "technique",
+      "code": "recursion",
+      "title": "Αναδρομή"
+    },
+    {
+      "id": 534,
+      "criterion_code": "technique",
+      "code": "dynamic_programming",
+      "title": "Δυναμικός προγραμματισμός"
+    },
+    {
+      "id": 535,
+      "criterion_code": "technique",
+      "code": "greedy",
+      "title": "Άπληστη μέθοδος"
+    },
+    {
+      "id": 536,
+      "criterion_code": "technique",
+      "code": "object_properties",
+      "title": "Ιδιότητες αντικειμένων"
+    },
+    {
+      "id": 537,
+      "criterion_code": "technique",
+      "code": "object_methods",
+      "title": "Μέθοδοι αντικειμένων"
+    },
+    {
+      "id": 538,
+      "criterion_code": "technique",
+      "code": "class_identification",
+      "title": "Εντοπισμός κλάσεων, ιδιοτήτων και μεθόδων"
+    },
+    {
+      "id": 539,
+      "criterion_code": "technique",
+      "code": "class_association",
+      "title": "Συσχέτιση κλάσεων"
+    },
+    {
+      "id": 540,
+      "criterion_code": "technique",
+      "code": "is_a",
+      "title": "Σχέση είναι-ένα (is-a)"
+    },
+    {
+      "id": 541,
+      "criterion_code": "technique",
+      "code": "has_a",
+      "title": "Σχέση έχει-ένα (has-a)"
+    },
+    {
+      "id": 542,
+      "criterion_code": "technique",
+      "code": "class_hierarchy",
+      "title": "Ιεραρχία υπερκλάσεων και υποκλάσεων"
+    },
+    {
+      "id": 543,
+      "criterion_code": "technique",
+      "code": "inheritance_properties",
+      "title": "Μεταφορά κοινών ιδιοτήτων σε υπερκλάση"
+    },
+    {
+      "id": 544,
+      "criterion_code": "technique",
+      "code": "object_interaction",
+      "title": "Συνεργασία αντικειμένων"
+    },
+    {
+      "id": 545,
+      "criterion_code": "technique",
+      "code": "event_driven",
+      "title": "Οδηγούμενος από γεγονότα προγραμματισμός"
+    },
+    {
+      "id": 546,
+      "criterion_code": "technique",
+      "code": "debug_selection",
+      "title": "Εκσφαλμάτωση δομών επιλογής"
+    },
+    {
+      "id": 547,
+      "criterion_code": "technique",
+      "code": "debug_loops",
+      "title": "Εκσφαλμάτωση επαναλήψεων"
+    },
+    {
+      "id": 548,
+      "criterion_code": "technique",
+      "code": "debug_arrays",
+      "title": "Εκσφαλμάτωση πινάκων"
+    },
+    {
+      "id": 549,
+      "criterion_code": "technique",
+      "code": "debug_subprograms",
+      "title": "Εκσφαλμάτωση υποπρογραμμάτων"
+    },
+    {
+      "id": 550,
+      "criterion_code": "technique",
+      "code": "test_cases",
+      "title": "Σενάρια ελέγχου"
+    },
+    {
+      "id": 551,
+      "criterion_code": "technique",
+      "code": "expected_output",
+      "title": "Αναμενόμενο αποτέλεσμα"
+    },
+    {
+      "id": 552,
+      "criterion_code": "technique",
+      "code": "invalid_input",
+      "title": "Μη έγκυρες τιμές εισόδου"
+    },
+    {
+      "id": 553,
+      "criterion_code": "technique",
+      "code": "error_classification",
+      "title": "Αναγνώριση κατηγορίας λάθους"
+    },
+    {
+      "id": 554,
+      "criterion_code": "technique",
+      "code": "digit_extract",
+      "title": "Απομόνωση ψηφίου"
+    },
+    {
+      "id": 555,
+      "criterion_code": "technique",
+      "code": "digit_sum",
+      "title": "Άθροισμα ψηφίων"
+    },
+    {
+      "id": 556,
+      "criterion_code": "technique",
+      "code": "digit_reverse",
+      "title": "Αντιστροφή ψηφίων"
+    },
+    {
+      "id": 557,
+      "criterion_code": "technique",
+      "code": "digit_build",
+      "title": "Σύνθεση αριθμού από ψηφία"
+    },
+    {
+      "id": 558,
+      "criterion_code": "technique",
+      "code": "divisibility",
+      "title": "Έλεγχος διαιρετότητας"
+    },
+    {
+      "id": 559,
+      "criterion_code": "technique",
+      "code": "divisors",
+      "title": "Διαιρέτες αριθμού"
+    },
+    {
+      "id": 560,
+      "criterion_code": "technique",
+      "code": "prime",
+      "title": "Έλεγχος πρώτου αριθμού"
+    },
+    {
+      "id": 561,
+      "criterion_code": "technique",
+      "code": "gcd",
+      "title": "Μέγιστος κοινός διαιρέτης"
+    },
+    {
+      "id": 562,
+      "criterion_code": "technique",
+      "code": "factorial",
+      "title": "Παραγοντικό"
+    },
+    {
+      "id": 563,
+      "criterion_code": "technique",
+      "code": "power",
+      "title": "Υπολογισμός δύναμης"
+    },
+    {
+      "id": 564,
+      "criterion_code": "technique",
+      "code": "sign",
+      "title": "Έλεγχος προσήμου"
+    },
+    {
+      "id": 565,
+      "criterion_code": "technique",
+      "code": "absolute_value",
+      "title": "Απόλυτη τιμή"
+    },
+    {
+      "id": 566,
+      "criterion_code": "technique",
+      "code": "rounding",
+      "title": "Ακέραιο μέρος και στρογγυλοποίηση"
+    },
+    {
+      "id": 567,
+      "criterion_code": "technique",
+      "code": "time_conversion",
+      "title": "Μετατροπή χρόνου"
+    },
+    {
+      "id": 568,
+      "criterion_code": "technique",
+      "code": "time_duration",
+      "title": "Χρονική διάρκεια"
+    },
+    {
+      "id": 569,
+      "criterion_code": "technique",
+      "code": "product_acc",
+      "title": "Πολλαπλασιαστής"
+    },
+    {
+      "id": 570,
+      "criterion_code": "technique",
+      "code": "conditional_counter",
+      "title": "Μετρητής υπό συνθήκη"
+    },
+    {
+      "id": 571,
+      "criterion_code": "technique",
+      "code": "conditional_sum",
+      "title": "Αθροιστής υπό συνθήκη"
+    },
+    {
+      "id": 572,
+      "criterion_code": "technique",
+      "code": "conditional_average",
+      "title": "Μέσος όρος υπό συνθήκη"
+    },
+    {
+      "id": 573,
+      "criterion_code": "technique",
+      "code": "multiple_counters",
+      "title": "Πολλαπλοί μετρητές"
+    },
+    {
+      "id": 574,
+      "criterion_code": "technique",
+      "code": "multiple_sums",
+      "title": "Πολλαπλοί αθροιστές"
+    },
+    {
+      "id": 575,
+      "criterion_code": "technique",
+      "code": "subset_percent",
+      "title": "Ποσοστό επί υποσυνόλου"
+    },
+    {
+      "id": 576,
+      "criterion_code": "technique",
+      "code": "running_sum",
+      "title": "Τρέχον άθροισμα"
+    },
+    {
+      "id": 577,
+      "criterion_code": "technique",
+      "code": "running_average",
+      "title": "Τρέχων μέσος όρος"
+    },
+    {
+      "id": 578,
+      "criterion_code": "technique",
+      "code": "compare_average",
+      "title": "Σύγκριση με μέσο όρο"
+    },
+    {
+      "id": 579,
+      "criterion_code": "technique",
+      "code": "median_of_values",
+      "title": "Μεσαία τιμή"
+    },
+    {
+      "id": 580,
+      "criterion_code": "technique",
+      "code": "order_values",
+      "title": "Διάταξη τιμών"
+    },
+    {
+      "id": 581,
+      "criterion_code": "technique",
+      "code": "equal_values",
+      "title": "Έλεγχος ισότητας τιμών"
+    },
+    {
+      "id": 582,
+      "criterion_code": "technique",
+      "code": "ties",
+      "title": "Ισοβαθμίες"
+    },
+    {
+      "id": 583,
+      "criterion_code": "technique",
+      "code": "extrema_bounds",
+      "title": "Αρχικοποίηση ακραίας τιμής με γνωστά όρια"
+    },
+    {
+      "id": 584,
+      "criterion_code": "technique",
+      "code": "first_value_init",
+      "title": "Αρχικοποίηση με την πρώτη τιμή"
+    },
+    {
+      "id": 585,
+      "criterion_code": "technique",
+      "code": "minmax",
+      "title": "Ταυτόχρονο μέγιστο και ελάχιστο"
+    },
+    {
+      "id": 586,
+      "criterion_code": "technique",
+      "code": "max_cond",
+      "title": "Μέγιστο υπό συνθήκη"
+    },
+    {
+      "id": 587,
+      "criterion_code": "technique",
+      "code": "min_cond",
+      "title": "Ελάχιστο υπό συνθήκη"
+    },
+    {
+      "id": 588,
+      "criterion_code": "technique",
+      "code": "extrema_position",
+      "title": "Θέση ακραίας τιμής"
+    },
+    {
+      "id": 589,
+      "criterion_code": "technique",
+      "code": "extrema_associated",
+      "title": "Ακραία τιμή με συνοδευτικό στοιχείο"
+    },
+    {
+      "id": 590,
+      "criterion_code": "technique",
+      "code": "extrema_count",
+      "title": "Πλήθος εμφανίσεων ακραίας τιμής"
+    },
+    {
+      "id": 591,
+      "criterion_code": "technique",
+      "code": "extrema_first",
+      "title": "Πρώτη εμφάνιση ακραίας τιμής"
+    },
+    {
+      "id": 592,
+      "criterion_code": "technique",
+      "code": "extrema_last",
+      "title": "Τελευταία εμφάνιση ακραίας τιμής"
+    },
+    {
+      "id": 593,
+      "criterion_code": "technique",
+      "code": "extrema_all",
+      "title": "Όλες οι εμφανίσεις ακραίας τιμής"
+    },
+    {
+      "id": 594,
+      "criterion_code": "technique",
+      "code": "second_max",
+      "title": "Δεύτερη μεγαλύτερη τιμή"
+    },
+    {
+      "id": 595,
+      "criterion_code": "technique",
+      "code": "second_distinct",
+      "title": "Δεύτερο διακριτό μέγιστο"
+    },
+    {
+      "id": 596,
+      "criterion_code": "technique",
+      "code": "running_max",
+      "title": "Τρέχον μέγιστο"
+    },
+    {
+      "id": 597,
+      "criterion_code": "technique",
+      "code": "local_max",
+      "title": "Τοπικό μέγιστο"
+    },
+    {
+      "id": 598,
+      "criterion_code": "technique",
+      "code": "discount",
+      "title": "Εκπτώσεις"
+    },
+    {
+      "id": 599,
+      "criterion_code": "technique",
+      "code": "surcharge",
+      "title": "Προσαυξήσεις"
+    },
+    {
+      "id": 600,
+      "criterion_code": "technique",
+      "code": "vat",
+      "title": "ΦΠΑ"
+    },
+    {
+      "id": 601,
+      "criterion_code": "technique",
+      "code": "commission",
+      "title": "Προμήθειες"
+    },
+    {
+      "id": 602,
+      "criterion_code": "technique",
+      "code": "fixed_fee",
+      "title": "Πάγια χρέωση"
+    },
+    {
+      "id": 603,
+      "criterion_code": "technique",
+      "code": "minimum_fee",
+      "title": "Ελάχιστη χρέωση"
+    },
+    {
+      "id": 604,
+      "criterion_code": "technique",
+      "code": "interval_classification",
+      "title": "Κατηγοριοποίηση σε διαστήματα"
+    },
+    {
+      "id": 605,
+      "criterion_code": "technique",
+      "code": "piecewise_formula",
+      "title": "Τμηματική συνάρτηση κόστους"
+    },
+    {
+      "id": 606,
+      "criterion_code": "technique",
+      "code": "percentage_increase",
+      "title": "Ποσοστιαία αύξηση"
+    },
+    {
+      "id": 607,
+      "criterion_code": "technique",
+      "code": "percentage_decrease",
+      "title": "Ποσοστιαία μείωση"
+    },
+    {
+      "id": 608,
+      "criterion_code": "technique",
+      "code": "percentage_change",
+      "title": "Ποσοστό μεταβολής"
+    },
+    {
+      "id": 609,
+      "criterion_code": "technique",
+      "code": "compound_interest",
+      "title": "Ανατοκισμός"
+    },
+    {
+      "id": 610,
+      "criterion_code": "technique",
+      "code": "discrete_valid_values",
+      "title": "Συγκεκριμένες επιτρεπόμενες τιμές"
+    },
+    {
+      "id": 611,
+      "criterion_code": "technique",
+      "code": "string_validation",
+      "title": "Εγκυρότητα αλφαριθμητικών τιμών"
+    },
+    {
+      "id": 612,
+      "criterion_code": "technique",
+      "code": "related_validation",
+      "title": "Συσχέτιση δεδομένων στην εγκυρότητα"
+    },
+    {
+      "id": 613,
+      "criterion_code": "technique",
+      "code": "compound_validation",
+      "title": "Σύνθετος έλεγχος εγκυρότητας"
+    },
+    {
+      "id": 614,
+      "criterion_code": "technique",
+      "code": "multiple_valid_ranges",
+      "title": "Πολλαπλά επιτρεπόμενα διαστήματα"
+    },
+    {
+      "id": 615,
+      "criterion_code": "technique",
+      "code": "nested_validation",
+      "title": "Εμφωλευμένος έλεγχος εγκυρότητας"
+    },
+    {
+      "id": 616,
+      "criterion_code": "technique",
+      "code": "zero_division_guard",
+      "title": "Προστασία από διαίρεση με μηδέν"
+    },
+    {
+      "id": 617,
+      "criterion_code": "technique",
+      "code": "existence",
+      "title": "Έλεγχος ύπαρξης"
+    },
+    {
+      "id": 618,
+      "criterion_code": "technique",
+      "code": "universal_property",
+      "title": "Έλεγχος καθολικής ιδιότητας"
+    },
+    {
+      "id": 619,
+      "criterion_code": "technique",
+      "code": "no_occurrence",
+      "title": "Καμία εμφάνιση"
+    },
+    {
+      "id": 620,
+      "criterion_code": "technique",
+      "code": "previous_value",
+      "title": "Προηγούμενη τιμή"
+    },
+    {
+      "id": 621,
+      "criterion_code": "technique",
+      "code": "two_previous_values",
+      "title": "Δύο προηγούμενες τιμές"
+    },
+    {
+      "id": 622,
+      "criterion_code": "technique",
+      "code": "increasing_sequence",
+      "title": "Αύξουσα ακολουθία"
+    },
+    {
+      "id": 623,
+      "criterion_code": "technique",
+      "code": "decreasing_sequence",
+      "title": "Φθίνουσα ακολουθία"
+    },
+    {
+      "id": 624,
+      "criterion_code": "technique",
+      "code": "strict_increasing",
+      "title": "Αυστηρά αύξουσα ακολουθία"
+    },
+    {
+      "id": 625,
+      "criterion_code": "technique",
+      "code": "alternating_values",
+      "title": "Εναλλαγή τιμών"
+    },
+    {
+      "id": 626,
+      "criterion_code": "technique",
+      "code": "change_count",
+      "title": "Μέτρηση αλλαγών"
+    },
+    {
+      "id": 627,
+      "criterion_code": "technique",
+      "code": "consecutive_diff",
+      "title": "Διαφορά διαδοχικών τιμών"
+    },
+    {
+      "id": 628,
+      "criterion_code": "technique",
+      "code": "max_consecutive_diff",
+      "title": "Μέγιστη διαφορά διαδοχικών τιμών"
+    },
+    {
+      "id": 629,
+      "criterion_code": "technique",
+      "code": "consecutive_occurrences",
+      "title": "Συνεχόμενες εμφανίσεις"
+    },
+    {
+      "id": 630,
+      "criterion_code": "technique",
+      "code": "longest_run",
+      "title": "Μεγαλύτερο συνεχόμενο σερί"
+    },
+    {
+      "id": 631,
+      "criterion_code": "technique",
+      "code": "group_count",
+      "title": "Πλήθος ομάδων"
+    },
+    {
+      "id": 632,
+      "criterion_code": "technique",
+      "code": "group_records",
+      "title": "Ομαδοποίηση διαδοχικών εγγραφών"
+    },
+    {
+      "id": 633,
+      "criterion_code": "technique",
+      "code": "series_sum",
+      "title": "Άθροισμα αριθμητικής σειράς"
+    },
+    {
+      "id": 634,
+      "criterion_code": "technique",
+      "code": "variable_term_sum",
+      "title": "Άθροισμα με μεταβαλλόμενο όρο"
+    },
+    {
+      "id": 635,
+      "criterion_code": "technique",
+      "code": "sequence_generation",
+      "title": "Παραγωγή ακολουθίας"
+    },
+    {
+      "id": 636,
+      "criterion_code": "technique",
+      "code": "target_reach",
+      "title": "Επίτευξη στόχου"
+    },
+    {
+      "id": 637,
+      "criterion_code": "technique",
+      "code": "competing_changes",
+      "title": "Ανταγωνιστική μεταβολή"
+    },
+    {
+      "id": 638,
+      "criterion_code": "technique",
+      "code": "parallel_sequences",
+      "title": "Ταυτόχρονη επεξεργασία ακολουθιών"
+    },
+    {
+      "id": 639,
+      "criterion_code": "task",
+      "code": "develop_algorithm",
+      "title": "Ανάπτυξη αλγορίθμου"
+    },
+    {
+      "id": 640,
+      "criterion_code": "task",
+      "code": "develop_program",
+      "title": "Ανάπτυξη προγράμματος σε ΓΛΩΣΣΑ"
+    },
+    {
+      "id": 641,
+      "criterion_code": "task",
+      "code": "develop_fragment",
+      "title": "Ανάπτυξη τμήματος προγράμματος"
+    },
+    {
+      "id": 642,
+      "criterion_code": "task",
+      "code": "develop_subprogram",
+      "title": "Ανάπτυξη υποπρογράμματος"
+    },
+    {
+      "id": 643,
+      "criterion_code": "task",
+      "code": "code_conversion",
+      "title": "Μετατροπή κώδικα"
+    },
+    {
+      "id": 644,
+      "criterion_code": "task",
+      "code": "flowchart",
+      "title": "Διάγραμμα ροής"
+    },
+    {
+      "id": 645,
+      "criterion_code": "task",
+      "code": "code_to_flowchart",
+      "title": "Μετατροπή κώδικα σε διάγραμμα ροής"
+    },
+    {
+      "id": 646,
+      "criterion_code": "task",
+      "code": "flowchart_to_code",
+      "title": "Μετατροπή διαγράμματος ροής σε κώδικα"
+    },
+    {
+      "id": 647,
+      "criterion_code": "task",
+      "code": "verbal_to_code",
+      "title": "Μετατροπή λεκτικής περιγραφής σε κώδικα"
+    },
+    {
+      "id": 648,
+      "criterion_code": "task",
+      "code": "fill_condition",
+      "title": "Συμπλήρωση συνθήκης"
+    },
+    {
+      "id": 649,
+      "criterion_code": "task",
+      "code": "reorder_code",
+      "title": "Αναδιάταξη εντολών"
+    },
+    {
+      "id": 650,
+      "criterion_code": "task",
+      "code": "trace_table",
+      "title": "Συμπλήρωση πίνακα τιμών"
+    },
+    {
+      "id": 651,
+      "criterion_code": "task",
+      "code": "find_output",
+      "title": "Εύρεση εξόδου προγράμματος"
+    },
+    {
+      "id": 652,
+      "criterion_code": "task",
+      "code": "find_input",
+      "title": "Εύρεση εισόδου για δοσμένη έξοδο"
+    },
+    {
+      "id": 653,
+      "criterion_code": "task",
+      "code": "final_values",
+      "title": "Εύρεση τελικών τιμών"
+    },
+    {
+      "id": 654,
+      "criterion_code": "task",
+      "code": "code_equivalence",
+      "title": "Έλεγχος ισοδυναμίας προγραμμάτων"
+    },
+    {
+      "id": 655,
+      "criterion_code": "task",
+      "code": "find_errors",
+      "title": "Εντοπισμός λαθών"
+    },
+    {
+      "id": 656,
+      "criterion_code": "task",
+      "code": "correct_errors",
+      "title": "Διόρθωση λαθών"
+    },
+    {
+      "id": 657,
+      "criterion_code": "task",
+      "code": "design_tests",
+      "title": "Σχεδιασμός σεναρίων ελέγχου"
+    },
+    {
+      "id": 658,
+      "criterion_code": "task",
+      "code": "definition",
+      "title": "Ορισμός ή περιγραφή έννοιας"
+    },
+    {
+      "id": 659,
+      "criterion_code": "task",
+      "code": "justify",
+      "title": "Αιτιολόγηση απάντησης"
+    },
+    {
+      "id": 660,
+      "criterion_code": "task",
+      "code": "compare_methods",
+      "title": "Σύγκριση μεθόδων"
+    },
+    {
+      "id": 661,
+      "criterion_code": "task",
+      "code": "give_example",
+      "title": "Παροχή παραδείγματος"
+    },
+    {
+      "id": 662,
+      "criterion_code": "task",
+      "code": "draw_structure",
+      "title": "Σχεδίαση δομής δεδομένων"
+    },
+    {
+      "id": 663,
+      "criterion_code": "task",
+      "code": "class_model",
+      "title": "Σχεδίαση διαγράμματος κλάσεων"
+    },
+    {
+      "id": 664,
+      "criterion_code": "task",
+      "code": "identify_structure",
+      "title": "Αναγνώριση κατάλληλης δομής δεδομένων"
+    },
+    {
+      "id": 665,
+      "criterion_code": "task",
+      "code": "compute_value",
+      "title": "Υπολογισμός συγκεκριμένης τιμής"
+    },
+    {
+      "id": 666,
+      "criterion_code": "pitfall",
+      "code": "and_or",
+      "title": "Σύγχυση ΚΑΙ και Ή"
+    },
+    {
+      "id": 667,
+      "criterion_code": "pitfall",
+      "code": "negation",
+      "title": "Λανθασμένη άρνηση συνθήκης"
+    },
+    {
+      "id": 668,
+      "criterion_code": "pitfall",
+      "code": "range_boundary",
+      "title": "Λάθος στα όρια διαστημάτων"
+    },
+    {
+      "id": 669,
+      "criterion_code": "pitfall",
+      "code": "condition_order",
+      "title": "Λανθασμένη σειρά ΑΛΛΙΩΣ_ΑΝ"
+    },
+    {
+      "id": 670,
+      "criterion_code": "pitfall",
+      "code": "independent_multi",
+      "title": "Σύγχυση ανεξάρτητων και πολλαπλών ΑΝ"
+    },
+    {
+      "id": 671,
+      "criterion_code": "pitfall",
+      "code": "missing_equality",
+      "title": "Παράλειψη ισότητας"
+    },
+    {
+      "id": 672,
+      "criterion_code": "pitfall",
+      "code": "tiered_confusion",
+      "title": "Σύγχυση κλιμακωτής και μη κλιμακωτής χρέωσης"
+    },
+    {
+      "id": 673,
+      "criterion_code": "pitfall",
+      "code": "unassigned_branch",
+      "title": "Μεταβλητή χωρίς τιμή σε κάποιον κλάδο"
+    },
+    {
+      "id": 674,
+      "criterion_code": "pitfall",
+      "code": "div_mod",
+      "title": "Σύγχυση DIV και MOD"
+    },
+    {
+      "id": 675,
+      "criterion_code": "pitfall",
+      "code": "nesting_if",
+      "title": "Λανθασμένη εμφώλευση ΑΝ"
+    },
+    {
+      "id": 676,
+      "criterion_code": "pitfall",
+      "code": "redundant_condition",
+      "title": "Πλεονάζουσες συνθήκες"
+    },
+    {
+      "id": 677,
+      "criterion_code": "pitfall",
+      "code": "assignment_compare",
+      "title": "Σύγχυση εκχώρησης και σύγκρισης"
+    },
+    {
+      "id": 678,
+      "criterion_code": "pitfall",
+      "code": "precedence",
+      "title": "Λάθος προτεραιότητα τελεστών"
+    },
+    {
+      "id": 679,
+      "criterion_code": "pitfall",
+      "code": "missing_case",
+      "title": "Μη καλυπτόμενη περίπτωση"
+    },
+    {
+      "id": 680,
+      "criterion_code": "pitfall",
+      "code": "init_max",
+      "title": "Λάθος αρχικοποίηση μέγιστου ή ελάχιστου"
+    },
+    {
+      "id": 681,
+      "criterion_code": "pitfall",
+      "code": "init_product",
+      "title": "Λάθος αρχικοποίηση γινομένου"
+    },
+    {
+      "id": 682,
+      "criterion_code": "pitfall",
+      "code": "init_counter",
+      "title": "Λάθος αρχικοποίηση μετρητή ή αθροιστή"
+    },
+    {
+      "id": 683,
+      "criterion_code": "pitfall",
+      "code": "init_position",
+      "title": "Λάθος θέση αρχικοποίησης"
+    },
+    {
+      "id": 684,
+      "criterion_code": "pitfall",
+      "code": "loop_condition",
+      "title": "Λάθος συνθήκη επανάληψης"
+    },
+    {
+      "id": 685,
+      "criterion_code": "pitfall",
+      "code": "loop_step",
+      "title": "Λάθος βήμα ή ενημέρωση ελέγχου"
+    },
+    {
+      "id": 686,
+      "criterion_code": "pitfall",
+      "code": "first_last",
+      "title": "Παράλειψη πρώτης ή τελευταίας τιμής"
+    },
+    {
+      "id": 687,
+      "criterion_code": "pitfall",
+      "code": "division_zero",
+      "title": "Διαίρεση με μηδέν"
+    },
+    {
+      "id": 688,
+      "criterion_code": "pitfall",
+      "code": "sentinel_processed",
+      "title": "Επεξεργασία τιμής φρουρού"
+    },
+    {
+      "id": 689,
+      "criterion_code": "pitfall",
+      "code": "reset_group",
+      "title": "Παράλειψη επαναρχικοποίησης ανά ομάδα"
+    },
+    {
+      "id": 690,
+      "criterion_code": "pitfall",
+      "code": "loop_infinite",
+      "title": "Ακούσια ατέρμονη επανάληψη"
+    },
+    {
+      "id": 691,
+      "criterion_code": "pitfall",
+      "code": "tie_handling",
+      "title": "Λάθος χειρισμός ισοβαθμιών"
+    },
+    {
+      "id": 692,
+      "criterion_code": "pitfall",
+      "code": "array_bounds",
+      "title": "Υπέρβαση ορίων πίνακα"
+    },
+    {
+      "id": 693,
+      "criterion_code": "pitfall",
+      "code": "index_value",
+      "title": "Σύγχυση δείκτη και περιεχομένου"
+    },
+    {
+      "id": 694,
+      "criterion_code": "pitfall",
+      "code": "row_col",
+      "title": "Αντιστροφή δεικτών γραμμής και στήλης"
+    },
+    {
+      "id": 695,
+      "criterion_code": "pitfall",
+      "code": "parallel_sync",
+      "title": "Απώλεια αντιστοίχισης παράλληλων πινάκων"
+    },
+    {
+      "id": 696,
+      "criterion_code": "pitfall",
+      "code": "binary_unsorted",
+      "title": "Δυαδική αναζήτηση χωρίς κατάλληλη διάταξη"
+    },
+    {
+      "id": 697,
+      "criterion_code": "pitfall",
+      "code": "flag_reset",
+      "title": "Λάθος χειρισμός λογικής σημαίας"
+    },
+    {
+      "id": 698,
+      "criterion_code": "pitfall",
+      "code": "filled_length",
+      "title": "Σύγχυση χωρητικότητας και πλήθους στοιχείων"
+    },
+    {
+      "id": 699,
+      "criterion_code": "pitfall",
+      "code": "shift_direction",
+      "title": "Λάθος φορά ολίσθησης"
+    },
+    {
+      "id": 700,
+      "criterion_code": "pitfall",
+      "code": "swap",
+      "title": "Λανθασμένη αντιμετάθεση"
+    },
+    {
+      "id": 701,
+      "criterion_code": "pitfall",
+      "code": "adjacent_bounds",
+      "title": "Λάθος όρια διαδοχικών στοιχείων"
+    },
+    {
+      "id": 702,
+      "criterion_code": "pitfall",
+      "code": "frequency_index",
+      "title": "Λανθασμένος δείκτης συχνότητας"
+    },
+    {
+      "id": 703,
+      "criterion_code": "pitfall",
+      "code": "parameter_mismatch",
+      "title": "Ασυμφωνία παραμέτρων"
+    },
+    {
+      "id": 704,
+      "criterion_code": "pitfall",
+      "code": "scope",
+      "title": "Σύγχυση τοπικών και καθολικών μεταβλητών"
+    },
+    {
+      "id": 705,
+      "criterion_code": "pitfall",
+      "code": "return_value",
+      "title": "Παράλειψη ή λάθος επιστροφή συνάρτησης"
+    },
+    {
+      "id": 706,
+      "criterion_code": "pitfall",
+      "code": "procedure_function",
+      "title": "Σύγχυση διαδικασίας και συνάρτησης"
+    },
+    {
+      "id": 707,
+      "criterion_code": "pitfall",
+      "code": "stack_queue",
+      "title": "Σύγχυση FIFO και LIFO"
+    },
+    {
+      "id": 708,
+      "criterion_code": "pitfall",
+      "code": "pointer_update",
+      "title": "Λάθος ενημέρωση δείκτη δομής"
+    },
+    {
+      "id": 709,
+      "criterion_code": "pitfall",
+      "code": "overflow",
+      "title": "Παράλειψη ελέγχου υπερχείλισης ή υποχείλισης"
+    },
+    {
+      "id": 710,
+      "criterion_code": "pitfall",
+      "code": "class_object",
+      "title": "Σύγχυση κλάσης και αντικειμένου"
+    },
+    {
+      "id": 711,
+      "criterion_code": "pitfall",
+      "code": "inheritance_association",
+      "title": "Σύγχυση κληρονομικότητας και συσχέτισης"
+    },
+    {
+      "id": 712,
+      "criterion_code": "pitfall",
+      "code": "poly_encap",
+      "title": "Σύγχυση πολυμορφισμού και ενθυλάκωσης"
+    },
+    {
+      "id": 713,
+      "criterion_code": "role",
+      "code": "intro",
+      "title": "Εισαγωγική"
+    },
+    {
+      "id": 714,
+      "criterion_code": "role",
+      "code": "practice",
+      "title": "Εμπέδωσης"
+    },
+    {
+      "id": 715,
+      "criterion_code": "role",
+      "code": "focused",
+      "title": "Στοχευμένη εξάσκηση τεχνικής"
+    },
+    {
+      "id": 716,
+      "criterion_code": "role",
+      "code": "combined",
+      "title": "Συνδυαστική"
+    },
+    {
+      "id": 717,
+      "criterion_code": "role",
+      "code": "advanced",
+      "title": "Προχωρημένη"
+    },
+    {
+      "id": 718,
+      "criterion_code": "role",
+      "code": "revision",
+      "title": "Επαναληπτική"
+    },
+    {
+      "id": 719,
+      "criterion_code": "role",
+      "code": "diagnostic",
+      "title": "Διαγνωστική"
+    },
+    {
+      "id": 720,
+      "criterion_code": "role",
+      "code": "test",
+      "title": "Κατάλληλη για διαγώνισμα"
+    },
+    {
+      "id": 721,
+      "criterion_code": "role",
+      "code": "exam_sim",
+      "title": "Προσομοίωση Πανελλαδικών"
+    },
+    {
+      "id": 722,
+      "criterion_code": "context",
+      "code": "billing",
+      "title": "Λογαριασμοί και χρεώσεις"
+    },
+    {
+      "id": 723,
+      "criterion_code": "context",
+      "code": "commerce",
+      "title": "Αγορές και πωλήσεις"
+    },
+    {
+      "id": 724,
+      "criterion_code": "context",
+      "code": "tax",
+      "title": "Φορολογία"
+    },
+    {
+      "id": 725,
+      "criterion_code": "context",
+      "code": "banking",
+      "title": "Τράπεζες και τόκοι"
+    },
+    {
+      "id": 726,
+      "criterion_code": "context",
+      "code": "grades",
+      "title": "Βαθμολογία"
+    },
+    {
+      "id": 727,
+      "criterion_code": "context",
+      "code": "sports",
+      "title": "Αθλητισμός"
+    },
+    {
+      "id": 728,
+      "criterion_code": "context",
+      "code": "transport",
+      "title": "Μεταφορές και δρομολόγια"
+    },
+    {
+      "id": 729,
+      "criterion_code": "context",
+      "code": "health",
+      "title": "Μετρήσεις υγείας"
+    },
+    {
+      "id": 730,
+      "criterion_code": "context",
+      "code": "weather",
+      "title": "Μετεωρολογικά δεδομένα"
+    },
+    {
+      "id": 731,
+      "criterion_code": "context",
+      "code": "games",
+      "title": "Παιχνίδια"
+    },
+    {
+      "id": 732,
+      "criterion_code": "context",
+      "code": "inventory",
+      "title": "Αποθήκη και αποθέματα"
+    },
+    {
+      "id": 733,
+      "criterion_code": "context",
+      "code": "geometry",
+      "title": "Γεωμετρικά προβλήματα"
+    },
+    {
+      "id": 734,
+      "criterion_code": "context",
+      "code": "calendar",
+      "title": "Χρόνος και ημερομηνίες"
+    },
+    {
+      "id": 735,
+      "criterion_code": "context",
+      "code": "school",
+      "title": "Σχολείο και μαθητές"
+    },
+    {
+      "id": 736,
+      "criterion_code": "context",
+      "code": "library",
+      "title": "Βιβλιοθήκη"
+    },
+    {
+      "id": 737,
+      "criterion_code": "context",
+      "code": "services",
+      "title": "Εξυπηρέτηση πελατών"
+    },
+    {
+      "id": 738,
+      "criterion_code": "context",
+      "code": "date_compare",
+      "title": "Σύγκριση ημερομηνιών"
+    },
+    {
+      "id": 739,
+      "criterion_code": "context",
+      "code": "leap_year",
+      "title": "Δίσεκτο έτος"
+    },
+    {
+      "id": 740,
+      "criterion_code": "context",
+      "code": "triangle",
+      "title": "Έλεγχος και είδος τριγώνου"
+    },
+    {
+      "id": 741,
+      "criterion_code": "technique",
+      "code": "array1d_01_scan",
+      "title": "1Δ — Σάρωση πίνακα (ανάγνωση / εμφάνιση)"
+    },
+    {
+      "id": 742,
+      "criterion_code": "technique",
+      "code": "array1d_02_stats",
+      "title": "1Δ — Μετρητές και αθροιστές"
+    },
+    {
+      "id": 743,
+      "criterion_code": "technique",
+      "code": "array1d_03_extrema",
+      "title": "1Δ — Min / Max"
+    },
+    {
+      "id": 744,
+      "criterion_code": "technique",
+      "code": "array1d_04_search",
+      "title": "1Δ — Αναζήτηση (όλες οι μέθοδοι)"
+    },
+    {
+      "id": 745,
+      "criterion_code": "technique",
+      "code": "array1d_05_linear",
+      "title": "1Δ — Σειριακή αναζήτηση"
+    },
+    {
+      "id": 746,
+      "criterion_code": "technique",
+      "code": "array1d_06_binary",
+      "title": "1Δ — Δυαδική αναζήτηση"
+    },
+    {
+      "id": 747,
+      "criterion_code": "technique",
+      "code": "array1d_07_sort",
+      "title": "1Δ — Ταξινόμηση"
+    },
+    {
+      "id": 748,
+      "criterion_code": "technique",
+      "code": "array1d_08_frequency",
+      "title": "1Δ — Πίνακες μετρητών / αθροιστών / συχνοτήτων"
+    },
+    {
+      "id": 749,
+      "criterion_code": "technique",
+      "code": "array1d_09_complex",
+      "title": "1Δ — Σύνθετες / δύσκολες ασκήσεις"
+    },
+    {
+      "id": 750,
+      "criterion_code": "technique",
+      "code": "array1d_10_consecutive",
+      "title": "1Δ — Διαδοχικές θέσεις"
+    },
+    {
+      "id": 751,
+      "criterion_code": "technique",
+      "code": "array1d_11_trace",
+      "title": "1Δ — Πίνακας τιμών"
+    },
+    {
+      "id": 752,
+      "criterion_code": "technique",
+      "code": "loop_stats_group",
+      "title": "Επανάληψη — Μετρητές και αθροιστές"
+    },
+    {
+      "id": 753,
+      "criterion_code": "technique",
+      "code": "loop_extrema_group",
+      "title": "Επανάληψη — Ελάχιστα και μέγιστα"
+    },
+    {
+      "id": 754,
+      "criterion_code": "technique",
+      "code": "array2d_01_scan",
+      "title": "2Δ — Σάρωση / Απλές ενέργειες"
+    },
+    {
+      "id": 755,
+      "criterion_code": "technique",
+      "code": "array2d_02_stats",
+      "title": "2Δ — Μετρητές, αθροιστές, ελάχιστα, μέγιστα"
+    },
+    {
+      "id": 756,
+      "criterion_code": "technique",
+      "code": "array2d_03_search",
+      "title": "2Δ — Αναζήτηση"
+    },
+    {
+      "id": 757,
+      "criterion_code": "technique",
+      "code": "array2d_04_sort",
+      "title": "2Δ — Ταξινόμηση"
+    },
+    {
+      "id": 758,
+      "criterion_code": "technique",
+      "code": "array2d_05_square",
+      "title": "2Δ — Τετραγωνικοί πίνακες"
+    },
+    {
+      "id": 759,
+      "criterion_code": "technique",
+      "code": "array2d_06_complex",
+      "title": "2Δ — Σύνθετες / Συνδυαστικές"
+    },
+    {
+      "id": 760,
+      "criterion_code": "technique",
+      "code": "selection_tiered_group",
+      "title": "Κλιμακωτή χρέωση"
+    },
+    {
+      "id": 761,
+      "criterion_code": "technique",
+      "code": "selection_conversion_group",
+      "title": "Μετατροπές δομών επιλογής"
+    },
+    {
+      "id": 762,
+      "criterion_code": "technique",
+      "code": "selection_divmod_group",
+      "title": "DIV – MOD"
+    }
+  ]
+}

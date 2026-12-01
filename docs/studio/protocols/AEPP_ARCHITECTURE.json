@@ -1,0 +1,161 @@
+{
+  "snapshot": "2026-12-02",
+  "code": "AEPP_ARCHITECTURE",
+  "version": 1,
+  "specification": {
+    "title": "Κοινό πρωτόκολλο Πληροφορική Studio Β΄ και Γ΄ Λυκείου",
+    "phases": [
+      "1. Persist canonical protocol and baseline, prepare grade identity, audit RLS.",
+      "2. Validate B curriculum mapping and dynamic technique registry.",
+      "3. Implement and test grade scope for classes/assignments/submissions and authorization; preserve legacy G.",
+      "4. Single teacher and student UI grade selection, no B activation before regression.",
+      "5. Deploy only validated release; performance improvements separately."
+    ],
+    "account": "<SCHOOL_ACCOUNT>",
+    "b_scope": {
+      "scope": "Official 2026–27 B curriculum governs active teaching filters. Historical out-of-scope material retained but distinguished. Reuse shared taxonomy where appropriate. No G-only arrays/subprograms shown as current B programming syllabus without curriculum confirmation.",
+      "sources": [
+        "B_GUIDE_2026_27",
+        "B_BANK_2015"
+      ],
+      "catalog_views": [
+        "studio_grade_b_exercises",
+        "studio_grade_b_sources",
+        "studio_grade_b_tags"
+      ]
+    },
+    "project": "aepp-exambase",
+    "quality": {
+      "rules": [
+        "Faithful source wording; join artificial PDF wraps only; preserve real paragraphs, numbering, code indentation and formulas.",
+        "Extract necessary graphics with anchor, exact SHA-256, source page and visual review; no duplicate text or empty prompt index cards.",
+        "Separate solutions from prompts; no automatic student solution exposure.",
+        "Retain source identifiers, original content history, candidate vs certified status; no deletion or duplicate insert.",
+        "Before/after counts, hashes, RLS tests, real browser regression; no unsupported certification."
+      ],
+      "protocol": "AEPP_LAYOUT_QC"
+    },
+    "grade_ui": [
+      {
+        "code": "GEL3",
+        "mode": "operational_legacy",
+        "title": "Γ΄ Λυκείου – ΑΕΠΠ",
+        "tags_view": "studio_exercise_tags",
+        "sort_order": 1,
+        "catalog_view": "studio_exercises",
+        "sources_view": "studio_source_filters"
+      },
+      {
+        "code": "GEL2",
+        "mode": "read_only_preview",
+        "title": "Β΄ Λυκείου",
+        "tags_view": "studio_grade_b_tags",
+        "sort_order": 2,
+        "catalog_view": "studio_grade_b_exercises",
+        "sources_view": "studio_grade_b_sources",
+        "legacy_mode_note": "mode read_only_preview retained for older teacher clients; operational_enabled is authoritative in v0.5.0",
+        "unit_filter_mode": "candidate_inferred",
+        "operational_enabled": true,
+        "curriculum_scope_field": "curriculum_status_2026_27",
+        "historical_scope_values": [
+          "historical_out_of_scope"
+        ]
+      }
+    ],
+    "g_baseline": {
+      "filters": "All existing combined AND filters and question forms, worked/practice, book paragraphs, difficulty and theme aliases D/4 preserved.",
+      "techniques": {
+        "loops": {
+          "count": 7,
+          "group": "loop_studio_filters",
+          "scope": "loop_scalar_qc.status=verified_scalar; metadata.filter_ids; no real arrays"
+        },
+        "arrays": {
+          "count": 17,
+          "group": "array_studio_filters",
+          "one_dimensional": 11,
+          "two_dimensional": 6
+        },
+        "selection": {
+          "count": 8,
+          "group": "selection_studio_filters"
+        }
+      },
+      "source_contract": "studio_source_filters + studio_source_filter_members",
+      "visible_sources": [
+        "PAN",
+        "B1",
+        "B2",
+        "B3",
+        "TE",
+        "collection:guidelines-2026-2027",
+        "IEP_GEL3_CS"
+      ],
+      "internal_sources": "Keep checklist/SUP data active; not separate visible source options; retain All behavior.",
+      "source_visibility": "metadata.studio_source_filter_visible"
+    },
+    "guardrails": [
+      "Do not touch LexaPics or other Supabase projects.",
+      "No destructive migrations, no mass reclassification of established G taxonomy without evidence and explicit scope.",
+      "Keep existing assignment snapshots, ids, student membership, submissions and lab functions.",
+      "Do not overwrite stable production files; versioned rollback and actual test artifacts.",
+      "No hardcoded source lists or technique lists in HTML; read registry dynamically; new compatible source must appear without HTML update.",
+      "No release B before tested authorization, grade scoped class/assignment/submission and student UI."
+    ],
+    "approved_on": "2026-12-01",
+    "architecture": {
+      "catalog": "common exercise tables; grade-scoped compatible access; no source-specific UI",
+      "student": "one shared student.html",
+      "teacher": "one shared teacher.html",
+      "cross_grade": "No mixing assignments, students, submissions, catalog, filters, exports or caches. No duplicate exercises merely to share across grades; explicit grade membership when genuinely shared.",
+      "grade_codes": [
+        "GEL2",
+        "GEL3"
+      ],
+      "grade_selector": "dynamic registry; default legacy GEL3; optional URL grade parameter only UI, never authorization",
+      "grade_authority": "classes and student membership; assignments by class; submissions by assignment and student. Server-side checks, not browser only.",
+      "legacy_compatibility": "Keep v0.4.3a teacher UI and existing student release unchanged until both pass regression; old URLs continue default G; do not activate B classes in unscoped legacy UI."
+    },
+    "cross_thread": {
+      "workflow": "Πριν από οποιαδήποτε αλλαγή ανάκτησε specification και progress. Μετά από κάθε επιτυχή εργασία ενημέρωσε progress με έκδοση, SQL ελέγχους, αλλαγές, εκκρεμότητες και rollback. Μην επαναλαμβάνεις πιστοποιημένες εργασίες χωρίς λόγο. Μη δηλώνεις ολοκλήρωση χωρίς αποδεικτικό.",
+      "mandatory_read": [
+        "AEPP_ARCHITECTURE",
+        "AEPP_STUDIO_FILTERS",
+        "AEPP_TAXONOMY",
+        "AEPP_LAYOUT_QC"
+      ],
+      "canonical_registry": "public.taxonomy_protocol"
+    },
+    "shared_lab_contract": {
+      "activation": "active",
+      "class_mode": "shared_lab",
+      "teacher_review": "score and comment",
+      "grade_b_class_name": "Εργαστήριο4",
+      "name_popup_on_login": true,
+      "local_temporary_code": true,
+      "student_name_required": true,
+      "no_peer_submission_access": true,
+      "independent_named_submissions": true,
+      "change_student_clears_previous_local_work": true
+    },
+    "interpreter_contract": {
+      "voice": "optional, default disabled on every open; iframe allow microphone; HTTPS for microphone; no automatic recording",
+      "student": "preserve v0.4.9b features; grade derived from class membership; shared_lab mode by class_mode not class name; clear prior local work on change student",
+      "teacher": "open selected prompt with its graphics and available code blocks or blank editor; private in-memory drafts keyed by grade/exercise/block; no student submission or database write",
+      "fallback": "none; missing/incompatible version fails with visible message",
+      "directory": "interpreter-v051",
+      "shared_by": [
+        "teacher.html",
+        "student.html"
+      ],
+      "entrypoint": "index.html",
+      "compatibility": "Actual 0.5.1 archive unavailable in current thread; verify same-origin API against actual package before production activation",
+      "required_version": "0.5.1"
+    },
+    "performance_contract": {
+      "cache": "session-memory only per grade; invalidate on explicit refresh and logout/reload; refresh G operational data on return; no mixing of grade caches",
+      "transfer": "avoid duplicate full raw prompts/metadata; fetch raw ids and required segment text only; asset payloads on demand; non-blocking study tips",
+      "regression": "Preserve all filters and mappings; benchmark actual server cold login and warm grade switching before claiming time improvement"
+    }
+  }
+}

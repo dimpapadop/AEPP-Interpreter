@@ -1,0 +1,71 @@
+{
+  "snapshot": "2026-12-02",
+  "code": "AEPP_LAYOUT_QC",
+  "version": 2,
+  "specification": {
+    "name": "AEPP layout quality control",
+    "rules": [
+      "Distinguish semantic paragraph boundaries, list items, code, tables, formulas and source PDF soft wraps.",
+      "No blind global newline replacement; protect code lines, asset anchors and quoted literal spacing.",
+      "Every change stores original and corrected prompt in exercise_text_corrections with unique rule_code; check tokens after whitespace normalization and verify current prompt and anchor text.",
+      "Do not certify visual source fidelity based solely on regex or whitespace equality.",
+      "B1 has multi-column extraction artifacts; rebuild from original PDF coordinates and visually verify, not by stripping spaces.",
+      "Keep original legacy fragments until separately checked; do not treat them as active exercises."
+    ],
+    "scope": "All exercises; prioritize Studio-visible canonical records. Preserve source, UUID, tokens, marks, code line structure, asset anchors and placement.",
+    "pending": [
+      "Recover exact B1 original PDF; rebuild 35 examples including figures and side notes.",
+      "Inspect remaining ambiguous soft wraps, lists, numeric and uppercase continuations, split words and code/table blocks against original PDFs.",
+      "Audit remaining mark indentation and all active asset anchor matches.",
+      "Test rendering in Studio and exported PDF; use semantic paragraphs and distinct code blocks."
+    ],
+    "import_gate": {
+      "steps": [
+        "Keep exact original source, page range, source SHA-256 and original extracted text.",
+        "Reconstruct paragraphs by semantic meaning and source page coordinates; join only PDF soft wraps including across pages, numbers, array names, quoted messages and capitalized words. Preserve genuine paragraph/list boundaries.",
+        "Inspect split words, unjustified whitespace, headers, footers, column mixing and code indentation. Do not repair content without original evidence.",
+        "Protect numbered questions, marking lines, code, formulae and tables. A/B/1/2 split at actual numbered questions; C/D/3/4 remain unified. Retain legitimate shared context only.",
+        "Check all graphics against source pages, correct placement/anchor, payload PNG signature, SHA-256, teacher/student access and separation of solution assets. If an anchor must change, record old/new and update it atomically with prompt.",
+        "Record all corrections in exercise_text_corrections; preserve UUID and references; verify content equivalence after whitespace normalization for layout-only fixes.",
+        "Independently compare every reconstructed exercise with original pages and verify browser/PDF rendering before declaring layout certified. SQL/regex alone never certifies visual fidelity.",
+        "Log source, batch, protocol version, prompt hash, review evidence, status and unresolved issues. Reopen layout review after any prompt change. If source unavailable, retain pending_review; never assert certification.",
+        "New imports must complete QC before release for teaching as certified; pending entries may be visible for teacher review under existing Studio behavior. Do not silently hide existing records."
+      ],
+      "mandatory": true,
+      "applies_to": "Every new exercise, imported source, re-import and prompt change; all source codes.",
+      "database_guard": {
+        "table": "public.exercises",
+        "events": [
+          "INSERT",
+          "UPDATE OF prompt when prompt changed"
+        ],
+        "status": "pending_review",
+        "rejects": "blank or null prompt",
+        "trigger": "aepp_layout_ingest_guard",
+        "metadata": "metadata.layout_qc",
+        "flags_are": "review indicators, not errors",
+        "scope_limit": "Does not enforce visual certification or filter Studio, does not inspect assets automatically. No independent certification writer or frontend gate implemented."
+      }
+    },
+    "array_scope_rule": {
+      "code": "LOOPS_WITHOUT_PROGRAMMATIC_ARRAYS",
+      "scope": "Όλες οι υπάρχουσες και νέες ασκήσεις, κάθε πηγή, εισαγωγή, επανεισαγωγή, διόρθωση, ταξινόμηση, επανέλεγχος και φίλτρο Studio.",
+      "review": [
+        "Αξιολόγηση πραγματικού ζητουμένου, κώδικα, απαιτούμενης λύσης και σχετικών γραφικών, όχι απλή ανίχνευση λέξης πίνακας ή εντολής ΓΙΑ.",
+        "Αν μια άσκηση μπορεί να λυθεί χωρίς πίνακα αλλά έχει δοσμένο κώδικα με πίνακα, αποκλείεται. Προαιρετική εναλλακτική με πίνακα δεν αρκεί από μόνη της για αποκλεισμό.",
+        "Αμφίβολη περίπτωση παραμένει προς έλεγχο, χωρίς αυτόματη πιστοποίηση.",
+        "Πολλαπλές από τις επτά συμφωνημένες τεχνικές επιτρέπονται. Η μορφή ερωτήματος (π.χ. πίνακας τιμών) και η δυσκολία είναι ανεξάρτητα φίλτρα.",
+        "Διατηρούνται οι αρχικές εκφωνήσεις, οι συσχετίσεις και οι εγκεκριμένες χειροκίνητες ταξινομήσεις. Τεκμηρίωση αποκλεισμών και επανελέγχων."
+      ],
+      "studio": "Η επιλογή Δομή επανάληψης περιορίζει το σύνολο σε ασκήσεις χωρίς προγραμματιστικούς πίνακες και εμφανίζει ακριβώς τις επτά εγκεκριμένες βασικές τεχνικές, με συμπληρωματικά φίλτρα μορφής και δυσκολίας.",
+      "allowed": [
+        "Πίνακας τιμών για ιχνηλάτηση αλγορίθμου χωρίς προγραμματιστικούς πίνακες.",
+        "Πίνακας εκφώνησης, τιμοκατάλογος, κλιμάκια, όρια, συντελεστές, ενδεικτικά δεδομένα, δείγματα εισόδου/εξόδου, αποτελέσματα, εφόσον δεν υλοποιούνται ως προγραμματιστικός πίνακας."
+      ],
+      "exclude": "Προγραμματιστικοί πίνακες 1Δ/2Δ, αποθήκευση, προσπέλαση, επεξεργασία, αναζήτηση, ταξινόμηση και πίνακες μετρητών/αθροιστών, ακόμη και όταν υπάρχουν επαναλήψεις. Διατηρούνται οι αναλυτικές ετικέτες γνώσης αλλά δεν καθιστούν την άσκηση επιλέξιμη για την καθαρή ενότητα επανάληψης.",
+      "include": "Ασκήσεις με ουσιαστικό αντικείμενο επανάληψης που δεν χρησιμοποιούν ούτε απαιτούν μονοδιάστατο ή δισδιάστατο προγραμματιστικό πίνακα στην εκφώνηση, στον δοσμένο κώδικα ή στην απαιτούμενη λύση.",
+      "version": 1,
+      "mandatory": true
+    }
+  }
+}
