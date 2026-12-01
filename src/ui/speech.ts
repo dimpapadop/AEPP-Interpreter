@@ -1,5 +1,6 @@
 /** Περιτύλιγμα του Web Speech API (SpeechRecognition) για ελληνικά. Δεν αποθηκεύει ήχο· δεν χρησιμοποιεί getUserMedia/MediaRecorder. */
-interface SRResult { isFinal: boolean; 0: { transcript: string } }
+interface SRAlt { transcript: string; confidence?: number }
+interface SRResult { isFinal: boolean; length?: number; [i: number]: SRAlt }
 interface SREvent { resultIndex: number; results: ArrayLike<SRResult> & { length: number } }
 interface SRInstance {
   lang: string; continuous: boolean; interimResults: boolean; maxAlternatives: number;
@@ -33,7 +34,8 @@ export function speechErrorMessage(code: string): string {
 }
 
 export interface SpeechHandlers {
-  onFinal(text: string): void;
+  /** Εναλλακτικές μεταγραφές της φράσης (η πρώτη είναι η πιθανότερη κατά τον αναγνωριστή). */
+  onFinal(alts: { t: string; c: number }[]): void;
   onInterim(text: string): void;
   onState(listening: boolean): void;
   onError(code: string): void;
@@ -71,7 +73,7 @@ export class SpeechSession {
     r.lang = this.lang;
     r.continuous = true;
     r.interimResults = true;
-    r.maxAlternatives = 1;
+    r.maxAlternatives = 5;
     this.next = 0;
     r.onresult = (e) => {
       this.bump();
@@ -79,7 +81,12 @@ export class SpeechSession {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i];
         if (res.isFinal) {
-          if (i >= this.next) { this.next = i + 1; const t = res[0].transcript.trim(); if (t) this.h.onFinal(t); }
+          if (i >= this.next) {
+            this.next = i + 1;
+            const alts: { t: string; c: number }[] = [];
+            for (let j = 0; j < (res.length ?? 1); j++) { const a = res[j]; if (a?.transcript?.trim()) alts.push({ t: a.transcript.trim(), c: a.confidence ?? 0 }); }
+            if (alts.length) this.h.onFinal(alts);
+          }
         } else interim += res[0].transcript;
       }
       this.h.onInterim(interim.trim());

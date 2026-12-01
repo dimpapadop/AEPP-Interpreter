@@ -11,7 +11,7 @@ import { FlowchartPanel } from './ui/panels/flowchart';
 import { TracePanel } from './ui/panels/trace';
 import { ArraysPanel } from './ui/panels/arrays';
 import { collectIndexUses } from './trace/arrayvars';
-import { DictationSheet } from './ui/dictation';
+import { Dictation } from './ui/dictation';
 import { BOOL_LABEL, esc, sliceLoc } from './ui/util';
 import { loadPrefs, savePrefs, safeRead, safeSet, PRESETS, type PanelId, type Prefs, type Theme } from './ui/prefs';
 import { formatSource } from './ui/format';
@@ -19,7 +19,7 @@ import { EXAMPLES } from './ui/examples';
 import { copyText, download, readTextFile } from './ui/files';
 import type { At, FromWorker, Observe } from './worker/protocol';
 
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const app = $('app');
 const prefs = loadPrefs();
@@ -126,6 +126,7 @@ kb.addEventListener('click', (e) => {
 let allowedTools: Set<string> | null = null;
 const toolAllowed = (id: string) => !allowedTools || allowedTools.has(id);
 
+let dictationRef: Dictation | null = null;
 const dockEl = $('dock');
 const variablesPanel = new VariablesPanel(prefs, persist);
 const inputSection = document.createElement('section');
@@ -161,7 +162,7 @@ function syncPanels() {
   $('btn-step').hidden = !toolAllowed('debugbar');
   const dictOn = prefs.panels.dictation && toolAllowed('dictation');
   $('btn-dictate').hidden = !dictOn;
-  if (!dictOn && dictation?.isOpen) dictation.close();
+  if (!dictOn && dictationRef?.active) dictationRef.close();
   $('tab-tools').hidden = !dock.anyOpen();
   if (!dock.anyOpen() && app.dataset.tab === 'tools') setTab('code');
   for (const [id, key] of CHECKS) {
@@ -763,10 +764,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 // ---------- Υπαγόρευση ----------
 let cloudSpeechAllowed = true;
-const dictation: DictationSheet = new DictationSheet({
-  insert: (lines, format) => editor.insertDictated(lines, format),
+const dictation: Dictation = new Dictation({
+  editor,
   policy: () => ({ enabled: prefs.panels.dictation && toolAllowed('dictation'), cloudSpeech: cloudSpeechAllowed }),
-  onClose: () => $('btn-dictate').setAttribute('aria-pressed', 'false'),
   askConsent: (provider, paragraphs) => new Promise((resolve) => {
     dlg.innerHTML = `<form method="dialog" class="dlg-body">
       <div class="dlg-head"><h2>Φωνητική υπαγόρευση — ενημέρωση</h2></div>
@@ -801,7 +801,9 @@ const dictation: DictationSheet = new DictationSheet({
     dlg.showModal();
   },
 });
-$('btn-dictate').onclick = () => { dictation.toggle(); $('btn-dictate').setAttribute('aria-pressed', String(dictation.isOpen)); };
+dictationRef = dictation;
+$('btn-dictate').addEventListener('pointerdown', (e) => e.preventDefault()); // ο δρομέας/πληκτρολόγιο μένουν στον κώδικα
+$('btn-dictate').onclick = () => void dictation.toggle();
 
 // ---------- Dock: πλάτος, μεγιστοποίηση ----------
 const dockSplitter = $('splitter-dock');
@@ -840,7 +842,6 @@ pushObserve();
   editor, run, stop, console: con, version: VERSION, get lastDiagnostics() { return lastDiagnostics; },
   /** Για δοκιμές: προσομοιώνει φράση που ειπώθηκε. */
   _dictate: (t: string) => dictation.feed(t),
-  get _dictationPreview() { return dictation.previewText; },
 };
 
 const api = {
