@@ -513,6 +513,180 @@ for (const [label, opts] of [
   await ctx.close();
 }
 
+
+// ---------- v0.5: φωνητική υπαγόρευση (προσομοίωση SpeechRecognition — όχι πραγματικό μικρόφωνο) ----------
+const FAKE_SR = () => {
+  window.__sr = { instances: [], starts: 0, gum: 0, recorder: 0 };
+  class FakeSR {
+    constructor() { this._results = []; window.__sr.instances.push(this); }
+    start() { window.__sr.starts++; setTimeout(() => this.onstart && this.onstart(), 0); }
+    stop() {} abort() {}
+  }
+  window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;
+  window.__sr.say = (text, isFinal = true) => {
+    const i = window.__sr.instances.at(-1);
+    i._results.push({ isFinal, 0: { transcript: text } });
+    i.onresult({ resultIndex: i._results.length - 1, results: i._results });
+  };
+  if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => { window.__sr.gum++; return Promise.reject(new Error('δεν πρέπει να κληθεί')); };
+  window.MediaRecorder = class { constructor() { window.__sr.recorder++; } };
+};
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(FAKE_SR);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(URL);
+  await page.waitForSelector('.cm-content');
+  const preview = () => page.inputValue('#dict-code');
+  const editorVal = () => page.evaluate(() => window.aepp.editor.value);
+  const say = (t) => page.evaluate((x) => window.__sr.say(x), t);
+
+  await check('v0.5: η υπαγόρευση είναι κρυφή μέχρι να ζητηθεί', async () => {
+    assert(await page.isHidden('#btn-dictate'), 'το κουμπί μικροφώνου φαίνεται');
+    assert(await page.isHidden('#dictation'), 'το φύλλο φαίνεται');
+    await page.click('#btn-tools'); await page.check('#tg-dictation'); await page.keyboard.press('Escape');
+    assert(await page.isVisible('#btn-dictate'), 'το κουμπί δεν εμφανίστηκε');
+    assert(await page.isHidden('#dictation'), 'το φύλλο άνοιξε από μόνο του');
+  });
+  await check('v0.5: ρητή συγκατάθεση με τον πραγματικό πάροχο· χωρίς συγκατάθεση το μικρόφωνο δεν ανοίγει', async () => {
+    await page.click('#btn-dictate');
+    assert(await page.isVisible('#dictation'), 'φύλλο');
+    await page.click('#dict-mic');
+    await page.waitForSelector('dialog[open]');
+    const t = await page.textContent('dialog[open]');
+    assert(t.includes('Google') && t.includes('δεν ηχογραφεί, δεν αποθηκεύει') && t.includes('φωνητικό πληκτρολόγιο'), t.slice(0, 200));
+    await page.click('dialog[open] button[value=no]');
+    await page.waitForTimeout(150);
+    assert((await page.evaluate(() => window.__sr.starts)) === 0, 'το μικρόφωνο ξεκίνησε χωρίς συγκατάθεση');
+    await page.click('#dict-mic');
+    await page.waitForSelector('dialog[open]');
+    await page.click('dialog[open] button[value=yes]');
+    await page.waitForFunction(() => window.__sr.starts === 1);
+    assert((await page.textContent('#dict-status')).includes('Ακούω'), await page.textContent('#dict-status'));
+    assert(await page.isVisible('#dict-live'), 'ένδειξη ακρόασης');
+  });
+  await check('v0.5: υπαγόρευση πολλών γραμμών → προεπισκόπηση, εισαγωγή με μορφοποίηση, εκτέλεση = 100', async () => {
+    await setCode(page, '');
+    await say('σ βέλος μηδέν για i από ένα μέχρι είκοσι με βήμα δύο');
+    await say('σ βέλος σ συν i τέλος επανάληψης γράψε σ');
+    assert((await preview()) === 'σ ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 20 ΜΕ_ΒΗΜΑ 2\nσ ← σ + i\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΓΡΑΨΕ σ', await preview());
+    assert(((await page.inputValue('#dict-raw')).includes('μέχρι είκοσι')), 'λείπει το «ό,τι ακούστηκε»');
+    await page.click('#dict-insert');
+    const code = await editorVal();
+    assert(code === 'σ ← 0\nΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 20 ΜΕ_ΒΗΜΑ 2\n  σ ← σ + i\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\nΓΡΑΨΕ σ', JSON.stringify(code));
+    assert((await preview()) === '', 'η προεπισκόπηση έπρεπε να καθαρίσει');
+    await page.click('#btn-run'); await waitIdle(page);
+    assert((await output(page)).endsWith('100'), await output(page));
+    await page.keyboard.press('Control+z');
+  });
+  await check('v0.5: εντολές νέα γραμμή / σβήσε τελευταία λέξη / αναίρεση', async () => {
+    await page.click('#dict-clear');
+    await say('x βέλος ένα νέα γραμμή y βέλος δύο');
+    assert((await page.inputValue('#dict-raw')) === 'x βέλος ένα\ny βέλος δύο', JSON.stringify(await page.inputValue('#dict-raw')));
+    await say('σβήσε τελευταία λέξη');
+    assert((await page.inputValue('#dict-raw')) === 'x βέλος ένα\ny βέλος', 'delword');
+    await say('αναίρεση');
+    assert((await page.inputValue('#dict-raw')) === 'x βέλος ένα\ny βέλος δύο', 'undo');
+    assert((await preview()) === 'x ← 1\ny ← 2', await preview());
+  });
+  await check('v0.5: επεξεργάσιμη προεπισκόπηση — η χειροκίνητη διόρθωση διατηρείται και οι νέες φράσεις προστίθενται από κάτω', async () => {
+    await page.fill('#dict-code', 'x ← 100\ny ← 2');
+    assert((await page.inputValue('#dict-raw')) === '', 'το πλαίσιο ακούσματος έπρεπε να αδειάσει');
+    await say('z βέλος τρία');
+    assert((await preview()) === 'x ← 100\ny ← 2\nz ← 3', await preview());
+  });
+  await check('v0.5: εισαγωγή στη θέση του δρομέα, χωρίς να πειραχτεί ο υπάρχων κώδικας· ένα Ctrl+Z την αναιρεί', async () => {
+    await setCode(page, 'α ← 1\nβ ← 3');
+    await page.evaluate(() => window.aepp.editor.view.dispatch({ selection: { anchor: 2 } }));
+    await page.click('#dict-clear');
+    await say('γ βέλος δύο');
+    await page.click('#dict-insert');
+    assert((await editorVal()) === 'α ← 1\nγ ← 2\nβ ← 3', JSON.stringify(await editorVal()));
+    await page.click('.cm-content'); await page.keyboard.press('Control+z');
+    assert((await editorVal()) === 'α ← 1\nβ ← 3', 'αναίρεση: ' + JSON.stringify(await editorVal()));
+  });
+  await check('v0.5: εναλλακτική με πληκτρολόγιο/φωνητικό πληκτρολόγιο συσκευής στο πλαίσιο «Ό,τι ακούστηκε»', async () => {
+    await page.click('#dict-clear');
+    await page.fill('#dict-raw', 'αν α μεγαλύτερο ή ίσο του β τότε γράψε α αλλιώς γράψε β τέλος αν');
+    assert((await preview()) === 'ΑΝ α >= β ΤΟΤΕ\nΓΡΑΨΕ α\nΑΛΛΙΩΣ\nΓΡΑΨΕ β\nΤΕΛΟΣ_ΑΝ', await preview());
+  });
+  await check('v0.5: σημειώσεις ελέγχου — χωρίς σιωπηλές διορθώσεις ή εντολές που δεν ειπώθηκαν', async () => {
+    await page.fill('#dict-raw', 'αν α μεγαλύτερο του β τότε διαβασαι α');
+    assert((await preview()) === 'ΑΝ α > β ΤΟΤΕ\nδιαβασαι α', await preview());
+    const notes = await page.textContent('#dict-notes');
+    assert(notes.includes('ΔΙΑΒΑΣΕ') && notes.includes('ΤΕΛΟΣ_ΑΝ'), notes);
+  });
+  await check('v0.5: καμία ηχογράφηση — δεν κλήθηκε getUserMedia/MediaRecorder και δεν αποθηκεύτηκε ήχος', async () => {
+    const r = await page.evaluate(() => ({ gum: window.__sr.gum, rec: window.__sr.recorder, keys: Object.keys(localStorage).join(','), idb: indexedDB.databases ? true : false }));
+    assert(r.gum === 0 && r.rec === 0, JSON.stringify(r));
+    assert(!/audio|speech|voice|ήχος/i.test(r.keys), r.keys);
+  });
+  await check('v0.5: έλεγχος από τον καθηγητή — setDictationOptions και setAllowedTools', async () => {
+    await page.click('#dict-clear');
+    await page.evaluate(() => window.AEPPInterpreter.setDictationOptions({ cloudSpeech: false }));
+    assert(await page.isDisabled('#dict-mic'), 'το κουμπί μικροφώνου έπρεπε να είναι απενεργό');
+    assert((await page.textContent('#dict-status')).includes('απενεργοποιημένη'), await page.textContent('#dict-status'));
+    await page.fill('#dict-raw', 'γράψε α');
+    assert((await preview()) === 'ΓΡΑΨΕ α', 'η υπαγόρευση με το πληκτρολόγιο έπρεπε να δουλεύει');
+    await page.evaluate(() => window.AEPPInterpreter.setDictationOptions({ cloudSpeech: true }));
+    assert(!(await page.isDisabled('#dict-mic')), 'ενεργοποίηση');
+    await page.evaluate(() => window.AEPPInterpreter.setAllowedTools(['variables']));
+    assert(await page.isHidden('#dictation') && await page.isHidden('#btn-dictate'), 'η υπαγόρευση έπρεπε να κρυφτεί');
+    await page.click('#btn-tools');
+    assert(await page.isDisabled('#tg-dictation'), 'το checkbox έπρεπε να είναι απενεργό');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => window.AEPPInterpreter.setAllowedTools(null));
+    assert(await page.isVisible('#btn-dictate'), 'επαναφορά');
+  });
+  await check('v0.5: χωρίς σφάλματα JavaScript', async () => assert(errors.length === 0, errors.join('; ')));
+  await ctx.close();
+}
+{
+  // browser χωρίς Web Speech API (π.χ. Firefox): σαφής οδηγία, η υπαγόρευση με πληκτρολόγιο συσκευής δουλεύει
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; });
+  const page = await ctx.newPage();
+  await page.goto(URL);
+  await page.waitForSelector('.cm-content');
+  await check('v0.5: χωρίς υποστήριξη ομιλίας → οδηγία για το πληκτρολόγιο της συσκευής, λειτουργεί η εναλλακτική', async () => {
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ dictation: true }));
+    await page.click('#btn-dictate');
+    await page.click('#dict-mic');
+    assert((await page.textContent('#dict-status')).includes('φωνητικό πληκτρολόγιο'), await page.textContent('#dict-status'));
+    assert(await page.isHidden('dialog[open]'), 'δεν έπρεπε να ζητηθεί συγκατάθεση');
+    await page.fill('#dict-raw', 'διάβασε α γράψε α');
+    assert((await page.inputValue('#dict-code')) === 'ΔΙΑΒΑΣΕ α\nΓΡΑΨΕ α', await page.inputValue('#dict-code'));
+  });
+  await ctx.close();
+}
+{
+  // κινητό (εξομοίωση iPhone): το φύλλο χωρά, χωρίς οριζόντια υπερχείλιση, κουμπιά ≥ 44px
+  const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+  await ctx.addInitScript(FAKE_SR);
+  const page = await ctx.newPage();
+  await page.goto(URL);
+  await page.waitForSelector('.cm-content');
+  await check('v0.5: κινητό — φύλλο υπαγόρευσης χωρίς υπερχείλιση και με μεγάλους στόχους αφής', async () => {
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ dictation: true }));
+    await page.click('#btn-dictate');
+    await page.evaluate(() => window.__sr.say && 0);
+    await page.fill('#dict-raw', 'για i από ένα μέχρι δέκα γράψε i τέλος επανάληψης');
+    const r = await page.evaluate(() => {
+      const q = (id) => document.getElementById(id).getBoundingClientRect();
+      return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, mic: q('dict-mic').height, ins: q('dict-insert').height, bottom: q('dictation').bottom, vh: window.innerHeight, w: q('dictation').width };
+    });
+    assert(r.sw <= r.cw, `scrollWidth ${r.sw} > ${r.cw}`);
+    assert(r.mic >= 44 && r.ins >= 44, `ύψη κουμπιών ${r.mic}/${r.ins}`);
+    assert(r.bottom <= r.vh + 1 && r.w <= r.cw, 'το φύλλο δεν χωρά στην οθόνη');
+    await page.click('#dict-insert');
+    assert((await page.evaluate(() => window.aepp.editor.value)).includes('ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10\n  ΓΡΑΨΕ i\nΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ'), 'εισαγωγή');
+    if (shots) await page.screenshot({ path: join(shots, '390-dictation.png') });
+  });
+  await ctx.close();
+}
+
 await browser.close();
 server.kill();
 console.log(results.join('\n'));

@@ -52,6 +52,7 @@
           <label class="menu-check"><input type="checkbox" id="tg-arrays" /> Οπτικοποίηση πινάκων</label>
           <label class="menu-check"><input type="checkbox" id="tg-input" /> Δεδομένα εισόδου (TXT/CSV)</label>
           <label class="menu-check"><input type="checkbox" id="tg-keywords" /> Γραμμή συμβόλων &amp; λέξεων</label>
+          <label class="menu-check"><input type="checkbox" id="tg-dictation" /> Υπαγόρευση (φωνητική)</label>
           <div class="menu-sep"></div>
           <div class="menu-title">Διάταξη</div>
           <label class="menu-row">
@@ -127,10 +128,25 @@
       <section class="pane editor-pane" id="pane-code" aria-label="Κώδικας">
         <div class="pane-head">
           <span class="pane-title"><span id="file-name">πρόγραμμα.glo</span><span id="dialect-badge" class="badge"></span></span>
+          <button id="btn-dictate" class="btn btn-icon btn-sm" title="Υπαγόρευση κώδικα με φωνή" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="sr-only">Υπαγόρευση</span></button>
           <button class="btn btn-icon btn-sm" data-max="code" title="Μεγιστοποίηση"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="sr-only">Μεγιστοποίηση</span></button>
         </div>
         <div id="editor" class="editor-host"></div>
         <div id="keywordbar" class="keywordbar" role="toolbar" aria-label="Σύμβολα και λέξεις-κλειδιά" hidden></div>
+        <section id="dictation" class="dict" aria-label="Υπαγόρευση κώδικα" hidden>
+          <div class="dict-head"><strong>Υπαγόρευση</strong><span class="spacer"></span><button id="dict-help" class="btn btn-sm" type="button">Φράσεις</button><button id="dict-close" class="btn btn-icon btn-sm" type="button" aria-label="Κλείσιμο υπαγόρευσης">✕</button></div>
+          <div class="dict-body">
+            <div class="dict-row"><button id="dict-mic" class="btn btn-primary" type="button" aria-pressed="false">🎤 Έναρξη</button><span id="dict-live" class="dict-live" hidden>● ακούω</span><button id="dict-clear" class="btn btn-sm" type="button">Καθαρισμός</button><button id="dict-revoke" class="btn btn-sm" type="button" hidden>Ανάκληση συγκατάθεσης</button></div>
+            <div id="dict-status" class="dict-status" aria-live="polite"></div>
+            <label class="field"><span>Ό,τι ακούστηκε (επεξεργάσιμο) — ή υπαγορεύστε με το φωνητικό πληκτρολόγιο της συσκευής</span>
+              <textarea id="dict-raw" rows="3" lang="el" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="π.χ. για i από ένα μέχρι δέκα γράψε i τέλος επανάληψης"></textarea></label>
+            <div id="dict-interim" class="dict-interim" aria-live="off"></div>
+            <label class="field"><span>Κώδικας (επεξεργάσιμη προεπισκόπηση)</span>
+              <textarea id="dict-code" rows="6" class="mono" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea></label>
+            <ul id="dict-notes" class="dict-notes" aria-live="polite"></ul>
+            <div class="dict-row"><button id="dict-insert" class="btn btn-primary" type="button">Εισαγωγή στη θέση του δρομέα</button><label class="check"><input id="dict-format" type="checkbox" checked /> Αυτόματη μορφοποίηση (γραμμές, εσοχές)</label></div>
+          </div>
+        </section>
       </section>
       <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Αλλαγή πλάτους" tabindex="0"></div>
       <section class="pane console-pane" id="pane-output" aria-label="Έξοδος">

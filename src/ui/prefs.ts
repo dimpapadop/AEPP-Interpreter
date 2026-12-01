@@ -3,7 +3,7 @@ import type { Mode, Separator } from '../engine';
 export type Theme = 'system' | 'light' | 'dark';
 export type Preset = 'simple' | 'debug' | 'teaching' | 'arrays' | 'custom';
 export type PanelId = 'variables' | 'flowchart' | 'trace' | 'arrays' | 'input';
-export interface Panels { input: boolean; keywords: boolean; variables: boolean; flowchart: boolean; trace: boolean; arrays: boolean; debugbar: boolean }
+export interface Panels { input: boolean; keywords: boolean; variables: boolean; flowchart: boolean; trace: boolean; arrays: boolean; debugbar: boolean; dictation: boolean }
 
 export interface Prefs {
   theme: Theme;
@@ -37,7 +37,7 @@ export const DEFAULT_PREFS: Prefs = {
   fontSize: 15,
   wrap: false,
   mode: 'auto',
-  panels: { input: false, keywords: false, variables: false, flowchart: false, trace: false, arrays: false, debugbar: false },
+  panels: { input: false, keywords: false, variables: false, flowchart: false, trace: false, arrays: false, debugbar: false, dictation: false },
   preset: 'simple',
   split: 58,
   dockW: 400,
@@ -49,7 +49,7 @@ export const DEFAULT_PREFS: Prefs = {
   input: { mode: 'interactive', text: '', fileText: '', fileName: '', separator: 'auto', decimalComma: false, onExhausted: 'error' },
 };
 
-const OFF: Panels = { input: false, keywords: false, variables: false, flowchart: false, trace: false, arrays: false, debugbar: false };
+const OFF: Panels = { input: false, keywords: false, variables: false, flowchart: false, trace: false, arrays: false, debugbar: false, dictation: false };
 export const PRESETS: Record<Exclude<Preset, 'custom'>, { label: string; panels: Panels }> = {
   simple: { label: 'Απλή (επεξεργαστής + έξοδος)', panels: { ...OFF } },
   debug: { label: 'Αποσφαλμάτωση', panels: { ...OFF, debugbar: true, variables: true } },

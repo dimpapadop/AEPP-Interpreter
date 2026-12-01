@@ -507,3 +507,28 @@ table.vars tr.is-const .vn { font-style: italic; }
   .topbar, .mobile-tabs, .splitter, .pane-head .pane-actions, .keywordbar, .input-row, .dock, .debugbar { display: none !important; }
   body { overflow: visible; }
 }
+
+/* ---------- Υπαγόρευση ---------- */
+.editor-pane { position: relative; }
+.dict { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 78%; display: flex; flex-direction: column; background: var(--surface); border-top: 2px solid var(--accent); box-shadow: 0 -10px 30px -12px rgba(20, 24, 40, 0.35); }
+.dict[hidden] { display: none; }
+.dict-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-bottom: 1px solid var(--border); flex: none; }
+.dict-head .spacer { flex: 1; }
+.dict-body { overflow: auto; padding: 10px 14px 14px; display: grid; gap: 8px; overscroll-behavior: contain; }
+.dict-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dict-live { color: var(--danger); font-weight: 700; font-size: 13px; animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.dict-status { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.dict-status.is-error { color: var(--danger); }
+.dict-interim { font-size: 13.5px; color: var(--muted); font-style: italic; min-height: 0; }
+.dict textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); padding: 8px 10px; font-size: 16px; line-height: 1.5; resize: vertical; }
+.dict textarea.mono { font-family: var(--mono); font-size: 15px; }
+.dict-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dict-notes:empty { display: none; }
+.dict-notes li { font-size: 12.5px; padding: 5px 9px; border-radius: 7px; line-height: 1.4; }
+.dict-notes li.check { background: var(--warn-soft); color: var(--warn); }
+.dict-notes li.info { background: var(--surface-2); color: var(--muted); }
+@media (min-width: 1024px) { .dict { max-height: 70%; } }
+.dict .btn { flex: none; }
+.dict #dict-insert { flex: 1 1 220px; white-space: normal; height: auto; min-height: var(--tap); padding-top: 6px; padding-bottom: 6px; line-height: 1.25; }
+@media (max-width: 767px) { .dict { max-height: 74%; } .dict-body { padding-bottom: 20px; } }

@@ -11,6 +11,7 @@ import { linter, lintGutter, setDiagnostics, type Diagnostic as CMDiagnostic } f
 import { tags as t } from '@lezer/highlight';
 import { glossaLanguage, glossaCompletions } from './language';
 import type { Diagnostic } from '../engine';
+import { planInsert } from '../dictation/place';
 
 const highlight = HighlightStyle.define([
   { tag: t.keyword, color: 'var(--syn-kw)', fontWeight: '600' },
@@ -224,6 +225,15 @@ export class CodeEditor {
     const l = doc.line(Math.min(Math.max(1, line), doc.lines));
     this.view.dispatch({ selection: { anchor: l.from + (l.text.length - l.text.trimStart().length) }, scrollIntoView: true });
     this.view.focus();
+  }
+
+  /** Εισάγει υπαγορευμένο κώδικα στη θέση του δρομέα (βλ. planInsert). Μία συναλλαγή → ένα Ctrl+Z. */
+  insertDictated(lines: string[], format: boolean): number {
+    const v = this.view;
+    const sel = v.state.selection.main;
+    const plan = planInsert(v.state.doc.toString(), sel.from, sel.to, lines, format);
+    v.dispatch({ changes: { from: plan.from, to: plan.to, insert: plan.insert }, selection: { anchor: plan.cursor }, scrollIntoView: true, userEvent: 'input.dictation' });
+    return lines.length;
   }
 
   get breakpoints(): number[] { return bpLines(this.view.state); }

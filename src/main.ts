@@ -11,6 +11,7 @@ import { FlowchartPanel } from './ui/panels/flowchart';
 import { TracePanel } from './ui/panels/trace';
 import { ArraysPanel } from './ui/panels/arrays';
 import { collectIndexUses } from './trace/arrayvars';
+import { DictationSheet } from './ui/dictation';
 import { BOOL_LABEL, esc, sliceLoc } from './ui/util';
 import { loadPrefs, savePrefs, safeRead, safeSet, PRESETS, type PanelId, type Prefs, type Theme } from './ui/prefs';
 import { formatSource } from './ui/format';
@@ -18,7 +19,7 @@ import { EXAMPLES } from './ui/examples';
 import { copyText, download, readTextFile } from './ui/files';
 import type { At, FromWorker, Observe } from './worker/protocol';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const app = $('app');
 const prefs = loadPrefs();
@@ -151,13 +152,16 @@ dock.register({ id: 'input', title: 'Δεδομένα', el: inputSection, setVis
 
 const DOCK_ORDER: PanelId[] = ['variables', 'flowchart', 'trace', 'arrays', 'input'];
 const CHECKS: [string, keyof Prefs['panels']][] = [
-  ['tg-debugbar', 'debugbar'], ['tg-variables', 'variables'], ['tg-flowchart', 'flowchart'], ['tg-trace', 'trace'], ['tg-arrays', 'arrays'], ['tg-input', 'input'], ['tg-keywords', 'keywords'],
+  ['tg-debugbar', 'debugbar'], ['tg-variables', 'variables'], ['tg-flowchart', 'flowchart'], ['tg-trace', 'trace'], ['tg-arrays', 'arrays'], ['tg-dictation', 'dictation'], ['tg-input', 'input'], ['tg-keywords', 'keywords'],
 ];
 function syncPanels() {
   if (dock.isOpen('flowchart')) refreshFlowchart();
   dock.sync();
   kb.hidden = !(prefs.panels.keywords && toolAllowed('keywords'));
   $('btn-step').hidden = !toolAllowed('debugbar');
+  const dictOn = prefs.panels.dictation && toolAllowed('dictation');
+  $('btn-dictate').hidden = !dictOn;
+  if (!dictOn && dictation?.isOpen) dictation.close();
   $('tab-tools').hidden = !dock.anyOpen();
   if (!dock.anyOpen() && app.dataset.tab === 'tools') setTab('code');
   for (const [id, key] of CHECKS) {
@@ -757,6 +761,48 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => undefined); });
 }
 
+// ---------- Υπαγόρευση ----------
+let cloudSpeechAllowed = true;
+const dictation: DictationSheet = new DictationSheet({
+  insert: (lines, format) => editor.insertDictated(lines, format),
+  policy: () => ({ enabled: prefs.panels.dictation && toolAllowed('dictation'), cloudSpeech: cloudSpeechAllowed }),
+  onClose: () => $('btn-dictate').setAttribute('aria-pressed', 'false'),
+  askConsent: (provider, paragraphs) => new Promise((resolve) => {
+    dlg.innerHTML = `<form method="dialog" class="dlg-body">
+      <div class="dlg-head"><h2>Φωνητική υπαγόρευση — ενημέρωση</h2></div>
+      <div class="dlg-content">${paragraphs.map((p) => `<p>${escHtml(p)}</p>`).join('')}<p class="meta">Πάροχος που θα χρησιμοποιηθεί: <strong>${escHtml(provider.name)}</strong> (${escHtml(provider.browser)}). Η συγκατάθεση μπορεί να ανακληθεί οποτεδήποτε από το πλαίσιο υπαγόρευσης.</p></div>
+      <div class="dlg-foot"><button class="btn" value="no">Όχι, ευχαριστώ</button><button class="btn btn-primary" value="yes">Συμφωνώ και ξεκινώ</button></div></form>`;
+    let ok = false;
+    (dlg.querySelector('form') as HTMLFormElement).onsubmit = (e) => { ok = (e as SubmitEvent).submitter?.getAttribute('value') === 'yes'; };
+    dlg.onclose = () => resolve(ok);
+    dlg.showModal();
+  }),
+  showPhrases: () => {
+    dlg.innerHTML = `<div class="dlg-body"><div class="dlg-head"><h2>Φράσεις υπαγόρευσης</h2><button class="btn btn-icon btn-sm" data-close title="Κλείσιμο">✕</button></div><div class="dlg-content">
+      <p>Μιλήστε φυσικά, όπως θα διαβάζατε τον αλγόριθμο. Ο κώδικας γράφεται μόνο από ό,τι πείτε — τίποτα δεν συμπληρώνεται.</p>
+      <table class="kbd-table">
+        <tr><td>«σ βέλος μηδέν»</td><td><code>σ ← 0</code> (και «παίρνει την τιμή», «γίνεται»)</td></tr>
+        <tr><td>«για i από ένα μέχρι δέκα με βήμα δύο … τέλος επανάληψης»</td><td>ΓΙΑ … ΜΕ_ΒΗΜΑ … ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</td></tr>
+        <tr><td>«όσο x μικρότερο από δέκα επανάλαβε»</td><td>ΟΣΟ x &lt; 10 ΕΠΑΝΑΛΑΒΕ</td></tr>
+        <tr><td>«αν α μεγαλύτερο ή ίσο του β τότε … αλλιώς … τέλος αν»</td><td>ΑΝ α &gt;= β ΤΟΤΕ …</td></tr>
+        <tr><td>«συν, πλην, επί, διά, ντιβ, μοντ, στη δύναμη»</td><td>+ − * / DIV MOD ^</td></tr>
+        <tr><td>«ίσο με, διαφορετικό από, μικρότερο, μεγαλύτερο ή ίσο»</td><td>= &lt;&gt; &lt; &gt;=</td></tr>
+        <tr><td>«και», «ή», «όχι»</td><td>ΚΑΙ, Ή, ΟΧΙ</td></tr>
+        <tr><td>«Α θέση i», «Π γραμμή i στήλη j»</td><td>Α[i], Π[i, j]  (ή «αγκύλη … κλείνει αγκύλη»)</td></tr>
+        <tr><td>«ακέραιες α β πίνακας Β δέκα θέσεις»</td><td>ΑΚΕΡΑΙΕΣ: α, β, Β[10]</td></tr>
+        <tr><td>«δύο κόμμα πέντε», «τρία τελεία δεκατέσσερα»</td><td>2.5, 3.14</td></tr>
+        <tr><td>«εισαγωγικά Καλημέρα εισαγωγικά»</td><td><code>'Καλημέρα'</code></td></tr>
+        <tr><td>«λατινικό άι», «μέσος κάτω παύλα όρος»</td><td>i, μέσος_όρος</td></tr>
+        <tr><td>«νέα γραμμή», «σβήσε τελευταία λέξη», «σβήσε γραμμή», «αναίρεση»</td><td>εντολές επεξεργασίας</td></tr>
+      </table>
+      <p class="meta">Οι γραμμές και οι εσοχές διαμορφώνονται αυτόματα. Ελέγξτε και διορθώστε την προεπισκόπηση πριν την εισαγωγή· οι ⚠ σημειώσεις δείχνουν ό,τι χρειάζεται προσοχή.</p></div></div>`;
+    dlg.onclick = (e) => { const t = e.target as HTMLElement; if (t.closest('[data-close]') || t === dlg) dlg.close(); };
+    dlg.onclose = null;
+    dlg.showModal();
+  },
+});
+$('btn-dictate').onclick = () => { dictation.toggle(); $('btn-dictate').setAttribute('aria-pressed', String(dictation.isOpen)); };
+
 // ---------- Dock: πλάτος, μεγιστοποίηση ----------
 const dockSplitter = $('splitter-dock');
 dockSplitter.addEventListener('pointerdown', (e) => {
@@ -792,6 +838,9 @@ pushObserve();
 // Το `window.aepp` διατηρείται αμετάβλητο από την v0.1 (editor, run, stop, console, lastDiagnostics) — μόνο προστίθενται πεδία.
 (window as unknown as { aepp: unknown }).aepp = {
   editor, run, stop, console: con, version: VERSION, get lastDiagnostics() { return lastDiagnostics; },
+  /** Για δοκιμές: προσομοιώνει φράση που ειπώθηκε. */
+  _dictate: (t: string) => dictation.feed(t),
+  get _dictationPreview() { return dictation.previewText; },
 };
 
 const api = {
@@ -832,15 +881,17 @@ const api = {
   getBreakpoints: () => editor.breakpoints,
   setBreakpoints: (lines: number[]) => editor.setBreakpoints(lines),
   /** Περιορίζει τα διαθέσιμα εργαλεία (π.χ. `['variables']`)· `null` τα επιτρέπει όλα. Τα εργαλεία που δεν επιτρέπονται δεν ανοίγουν ποτέ, ούτε αυτόματα ούτε από τον χρήστη. */
-  setAllowedTools(list: (PanelId | 'keywords' | 'debugbar')[] | null) { allowedTools = list ? new Set(list) : null; syncPanels(); pushObserve(); },
+  setAllowedTools(list: (PanelId | 'keywords' | 'debugbar' | 'dictation')[] | null) { allowedTools = list ? new Set(list) : null; syncPanels(); pushObserve(); },
   /** Ανοίγει/κλείνει προαιρετικά πάνελ, π.χ. `{ variables: true }`. */
-  setPanels(p: Partial<Record<PanelId | 'keywords' | 'debugbar', boolean>>) {
+  setPanels(p: Partial<Record<PanelId | 'keywords' | 'debugbar' | 'dictation', boolean>>) {
     for (const [k, v] of Object.entries(p)) {
       if (DOCK_ORDER.includes(k as PanelId)) { if (dock.isOpen(k as PanelId) !== v) dock.setOpen(k as PanelId, !!v); }
-      else if (k === 'keywords' || k === 'debugbar') prefs.panels[k] = !!v;
+      else if (k === 'keywords' || k === 'debugbar' || k === 'dictation') prefs.panels[k] = !!v;
     }
     prefs.preset = 'custom'; syncPanels(); pushObserve(); persist();
   },
+  /** Επιλογές υπαγόρευσης: `cloudSpeech: false` απενεργοποιεί την αναγνώριση ομιλίας του browser (η υπαγόρευση με το πληκτρολόγιο της συσκευής παραμένει). */
+  setDictationOptions(o: { cloudSpeech?: boolean }) { if (o.cloudSpeech !== undefined) cloudSpeechAllowed = !!o.cloudSpeech; dictation.applyPolicy(); },
   /** Συμβάντα: 'state' (idle|running|paused|input), 'done' (αποτέλεσμα), 'change' (αλλαγή κώδικα). Επιστρέφει συνάρτηση διαγραφής. */
   on(ev: 'state' | 'done' | 'change', fn: (d: unknown) => void) {
     (listeners[ev] ??= new Set()).add(fn);
