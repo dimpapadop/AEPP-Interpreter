@@ -18,7 +18,7 @@ export class Dock {
     private readonly bodyEl: HTMLElement,
     private readonly splitter: HTMLElement,
     private readonly prefs: Prefs,
-    private readonly ctx: { mobileToolsVisible: () => boolean; onChange: () => void },
+    private readonly ctx: { mobileToolsVisible: () => boolean; onChange: () => void; allowed: (id: PanelId) => boolean },
   ) {
     tabsEl.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
@@ -44,9 +44,9 @@ export class Dock {
   }
 
   openIds(): PanelId[] {
-    return [...this.panels.keys()].filter((id) => this.prefs.panels[id]);
+    return [...this.panels.keys()].filter((id) => this.isOpen(id));
   }
-  isOpen(id: PanelId) { return !!this.prefs.panels[id]; }
+  isOpen(id: PanelId) { return !!this.prefs.panels[id] && this.ctx.allowed(id); }
   active(): PanelId | undefined {
     const open = this.openIds();
     return open.includes(this.prefs.dockTab) ? this.prefs.dockTab : open[0];
@@ -59,6 +59,7 @@ export class Dock {
   }
 
   setOpen(id: PanelId, on: boolean) {
+    if (on && !this.ctx.allowed(id)) return;
     this.prefs.panels[id] = on;
     if (on) this.prefs.dockTab = id;
     this.prefs.preset = 'custom';

@@ -7,6 +7,7 @@ import { InputPanel } from './ui/inputPanel';
 import { Dock } from './ui/dock';
 import { Runtime } from './ui/runtime';
 import { VariablesPanel } from './ui/panels/variables';
+import { FlowchartPanel } from './ui/panels/flowchart';
 import { BOOL_LABEL, esc, sliceLoc } from './ui/util';
 import { loadPrefs, savePrefs, safeRead, safeSet, PRESETS, type PanelId, type Prefs, type Theme } from './ui/prefs';
 import { formatSource } from './ui/format';
@@ -14,7 +15,7 @@ import { EXAMPLES } from './ui/examples';
 import { copyText, download, readTextFile } from './ui/files';
 import type { At, FromWorker, Observe } from './worker/protocol';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const app = $('app');
 const prefs = loadPrefs();
@@ -48,6 +49,7 @@ const editor = new CodeEditor({
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => safeSet(SRC_KEY, doc), 300);
     emit('change', { length: doc.length });
+    if (dock.isOpen('flowchart') && !rt.active) { clearTimeout(fcTimer); fcTimer = setTimeout(() => refreshFlowchart(), 350); }
   },
   lint: (doc) => compileCached(doc).diagnostics,
   onRun: () => resumeOrRun(),
@@ -116,27 +118,45 @@ kb.addEventListener('click', (e) => {
   if (b) editor.insert(KEYWORDS[Number(b.dataset.i)][1]);
 });
 
+/** Εργαλεία που επιτρέπονται από τον φιλοξενούντα (π.χ. Studio). null = όλα. Δεν αλλάζει τις προτιμήσεις του χρήστη. */
+let allowedTools: Set<string> | null = null;
+const toolAllowed = (id: string) => !allowedTools || allowedTools.has(id);
+
 const dockEl = $('dock');
 const variablesPanel = new VariablesPanel(prefs, persist);
 const inputSection = document.createElement('section');
 const inputPanel = new InputPanel(inputSection, prefs, persist, () => dock.setOpen('input', false));
 const dock = new Dock(dockEl, $('dock-tabs'), $('dock-body'), $('splitter-dock'), prefs, {
   mobileToolsVisible: () => !isMobile() || app.dataset.tab === 'tools',
+  allowed: (id) => toolAllowed(id),
   onChange: () => { persist(); syncPanels(); pushObserve(); },
 });
+const flowchartPanel = new FlowchartPanel({
+  onNodeClick: (line) => { if (isMobile()) setTab('code'); editor.goToLine(line); },
+  getName: () => fileName,
+});
 dock.register(variablesPanel);
+dock.register(flowchartPanel);
 dock.register({ id: 'input', title: 'Δεδομένα', el: inputSection, setVisible: () => undefined });
 
 const DOCK_ORDER: PanelId[] = ['variables', 'flowchart', 'trace', 'arrays', 'input'];
 const CHECKS: [string, keyof Prefs['panels']][] = [
-  ['tg-debugbar', 'debugbar'], ['tg-variables', 'variables'], ['tg-input', 'input'], ['tg-keywords', 'keywords'],
+  ['tg-debugbar', 'debugbar'], ['tg-variables', 'variables'], ['tg-flowchart', 'flowchart'], ['tg-input', 'input'], ['tg-keywords', 'keywords'],
 ];
 function syncPanels() {
+  if (dock.isOpen('flowchart')) refreshFlowchart();
   dock.sync();
-  kb.hidden = !prefs.panels.keywords;
+  kb.hidden = !(prefs.panels.keywords && toolAllowed('keywords'));
+  $('btn-step').hidden = !toolAllowed('debugbar');
   $('tab-tools').hidden = !dock.anyOpen();
   if (!dock.anyOpen() && app.dataset.tab === 'tools') setTab('code');
-  for (const [id, key] of CHECKS) { const el = document.getElementById(id) as HTMLInputElement | null; if (el) el.checked = prefs.panels[key]; }
+  for (const [id, key] of CHECKS) {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    if (!el) continue;
+    el.checked = prefs.panels[key] && toolAllowed(key);
+    el.disabled = !toolAllowed(key);
+    (el.closest('label') as HTMLElement | null)?.classList.toggle('is-disabled', !toolAllowed(key));
+  }
   ($('preset') as HTMLSelectElement).value = prefs.preset;
   dockEl.style.setProperty('--dock-w', `${prefs.dockW}px`);
   syncRunUi();
@@ -205,6 +225,25 @@ let lastAt: At | undefined;
 let lastStart: 'run' | 'step' = 'run';
 let debugSession = false;
 let lastResult: RunSummary | undefined;
+let runCompiled: CompileResult | undefined;
+let fcTimer: ReturnType<typeof setTimeout> | undefined;
+let fcSrc: string | undefined;
+
+/** Ενημερώνει το διάγραμμα ροής: κατά την εκτέλεση από τον κώδικα που εκτελείται, αλλιώς από τον τρέχοντα. */
+function refreshFlowchart(force = false) {
+  if (!dock.isOpen('flowchart')) return;
+  const useRun = rt.active && runCompiled;
+  const src = useRun ? runSource : editor.value;
+  const key = `${prefs.mode}\u0000${src}`;
+  if (!force && fcSrc === key) return;
+  fcSrc = key;
+  const res = useRun ? runCompiled! : compileCached(src);
+  if (res.ok && res.program) flowchartPanel.setProgram(res.program, src);
+  else {
+    const d = res.diagnostics.find((x) => x.severity === 'error');
+    flowchartPanel.setProgram(undefined, src, `Το διάγραμμα δημιουργείται μόνο για κώδικα χωρίς σφάλματα. Διορθώστε πρώτα: ${d?.message ?? ''}${d?.loc ? ` (γραμμή ${d.loc.line})` : ''}`);
+  }
+}
 const statusEl = $('run-status');
 const inputRow = $('input-row') as HTMLFormElement;
 const inputField = $('input-field') as HTMLInputElement;
@@ -224,10 +263,11 @@ function setStatus(text: string, cls = '') {
   statusEl.className = `status ${cls}`;
 }
 
-const speedActive = () => (prefs.panels.debugbar || debugSession ? prefs.speedMs : 0);
+const debugbarOn = () => prefs.panels.debugbar && toolAllowed('debugbar');
+const speedActive = () => (debugbarOn() || debugSession ? prefs.speedMs : 0);
 
 function syncDebugbar() {
-  const show = prefs.panels.debugbar || (rt.active && debugSession);
+  const show = debugbarOn() || (rt.active && debugSession);
   $('debugbar').hidden = !show;
   const st = rt.state;
   const idle = st === 'idle';
@@ -237,7 +277,7 @@ function syncDebugbar() {
   ($('db-step') as HTMLButtonElement).disabled = !(idle || st === 'paused');
   ($('db-restart') as HTMLButtonElement).disabled = idle && !runSource;
   ($('db-speed') as HTMLSelectElement).value = String(prefs.speedMs);
-  if (idle && !lastAt) $('db-status').textContent = prefs.panels.debugbar ? 'Πατήστε «Βήμα» για βηματική εκτέλεση ή «Εκτέλεση». Κάντε κλικ στον αριθμό γραμμής για σημείο διακοπής.' : '';
+  if (idle && !lastAt) $('db-status').textContent = debugbarOn() ? 'Πατήστε «Βήμα» για βηματική εκτέλεση ή «Εκτέλεση». Κάντε κλικ στον αριθμό γραμμής για σημείο διακοπής.' : '';
 }
 
 function syncRunUi() {
@@ -264,6 +304,7 @@ function applyAt(at: At, snap: Snapshot | undefined, note?: string) {
   editor.setActiveLine(at.line);
   $('db-status').innerHTML = dbStatusHtml(at, note);
   variablesPanel.update(snap, at, runSource);
+  flowchartPanel.setActive(at);
 }
 
 function finishRun(clearUi = true) {
@@ -271,6 +312,9 @@ function finishRun(clearUi = true) {
   debugSession = false;
   editor.setActiveLine(null);
   lastAt = undefined;
+  flowchartPanel.setActive(undefined);
+  runCompiled = undefined;
+  refreshFlowchart();
   if (clearUi) $('db-status').textContent = '';
   if (isMobile() && document.activeElement === inputField) inputField.blur();
   syncRunUi();
@@ -373,6 +417,7 @@ async function startSession(start: 'run' | 'step'): Promise<void> {
     initialValues = r;
   }
   runSource = src;
+  runCompiled = res;
   runLines = src.split('\n');
   lastStart = start;
   lastAt = undefined;
@@ -404,7 +449,7 @@ function stop() {
 /** Συνέχεια (αν είναι σε παύση) ή έναρξη εκτέλεσης. */
 function resumeOrRun() { if (rt.state === 'paused') rt.resume(); else void run(); }
 /** Επόμενο βήμα (αν είναι σε παύση) ή έναρξη βηματικής εκτέλεσης. */
-function stepOrStart() { if (rt.state === 'paused') rt.step(); else if (rt.state === 'idle') void startSession('step'); }
+function stepOrStart() { if (!toolAllowed('debugbar')) return; if (rt.state === 'paused') rt.step(); else if (rt.state === 'idle') void startSession('step'); }
 async function restart() {
   if (rt.active) { rt.stop(); finishRun(); }
   await startSession(lastStart);
@@ -758,6 +803,8 @@ const api = {
   getResult: () => lastResult,
   getBreakpoints: () => editor.breakpoints,
   setBreakpoints: (lines: number[]) => editor.setBreakpoints(lines),
+  /** Περιορίζει τα διαθέσιμα εργαλεία (π.χ. `['variables']`)· `null` τα επιτρέπει όλα. Τα εργαλεία που δεν επιτρέπονται δεν ανοίγουν ποτέ, ούτε αυτόματα ούτε από τον χρήστη. */
+  setAllowedTools(list: (PanelId | 'keywords' | 'debugbar')[] | null) { allowedTools = list ? new Set(list) : null; syncPanels(); pushObserve(); },
   /** Ανοίγει/κλείνει προαιρετικά πάνελ, π.χ. `{ variables: true }`. */
   setPanels(p: Partial<Record<PanelId | 'keywords' | 'debugbar', boolean>>) {
     for (const [k, v] of Object.entries(p)) {

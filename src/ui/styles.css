@@ -250,6 +250,32 @@ kbd { font-family: var(--mono); font-size: 0.78em; color: var(--muted); backgrou
 .panel-bar { display: flex; align-items: center; gap: 12px; padding: 6px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .panel-bar .check { margin: 0; }
 
+/* ---------- Πάνελ διαγράμματος ροής ---------- */
+.dock-panel.fc-panel { display: flex; flex-direction: column; overflow: hidden; }
+.dock-panel.fc-panel[hidden] { display: none; }
+.fc-bar { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; flex: none; }
+.fc-bar .btn { min-width: 40px; padding: 0 10px; }
+.fc-gap { flex: 1; }
+.fc-flow { height: var(--tap); border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); padding: 0 8px; max-width: 100%; }
+.fc-warn { font-size: 12.5px; color: var(--warn); background: var(--warn-soft); padding: 6px 12px; flex: none; }
+.fc-view { flex: 1 1 0; min-height: 0; overflow: hidden; position: relative; touch-action: none; cursor: grab; background: var(--surface); outline-offset: -2px; }
+.fc-view:active { cursor: grabbing; }
+.fc-view svg { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; -webkit-user-select: none; }
+.flow-svg .shape { fill: var(--surface); stroke: var(--text); stroke-width: 1.6; }
+.flow-svg .shape-in { stroke: var(--text); stroke-width: 1.6; }
+.flow-svg .fn-decision .shape { fill: var(--warn-soft); }
+.flow-svg .fn-io .shape { fill: var(--accent-soft); }
+.flow-svg .fn-terminal .shape { fill: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+.flow-svg .fn-call .shape { fill: color-mix(in srgb, var(--syn-opkw) 14%, var(--surface)); }
+.flow-svg .ft { fill: var(--text); font: 13px var(--sans); pointer-events: none; }
+.flow-svg .fe { stroke: var(--muted); stroke-width: 1.5; }
+.flow-svg .fa { fill: var(--muted); }
+.flow-svg .fl { fill: var(--muted); font: 700 11px var(--sans); }
+.flow-svg .fn { cursor: pointer; outline: none; }
+.flow-svg .fn:hover .shape { stroke: var(--accent); }
+.flow-svg .fn:focus-visible .shape { stroke: var(--focus); stroke-width: 3; }
+.flow-svg .fn.is-active .shape { stroke: var(--accent); stroke-width: 3.4; fill: color-mix(in srgb, var(--accent) 24%, var(--surface)); filter: drop-shadow(0 0 5px var(--accent)); }
+
 /* ---------- Πάνελ μεταβλητών ---------- */
 .var-state { padding: 10px 14px 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .var-cond { display: flex; align-items: center; gap: 8px; margin: 6px 12px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; flex-wrap: wrap; }

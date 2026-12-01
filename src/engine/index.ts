@@ -10,3 +10,4 @@ export * from './input';
 export * from './session';
 export * from './snapshot';
 export { condText, type TraceEvent, type StepYield, type Phase, type LastCond } from './interpreter';
+export { sliceLoc } from './source';

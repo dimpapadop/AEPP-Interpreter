@@ -1,17 +1,8 @@
-import { displayValue, formatValue, TYPE_LABEL, type Loc, type Scalar, type StaticType } from '../engine';
+import { displayValue, formatValue, TYPE_LABEL, type Scalar, type StaticType } from '../engine';
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-/** Τμήμα του πηγαίου κώδικα σύμφωνα με τη θέση (πολλαπλά κενά συμπτύσσονται). */
-export function sliceLoc(src: string, loc: Loc | undefined): string {
-  if (!loc) return '';
-  const lines = src.split('\n');
-  if (loc.line < 1 || loc.line > lines.length) return '';
-  let text: string;
-  if (loc.endLine === loc.line) text = lines[loc.line - 1].slice(loc.col - 1, loc.endCol - 1);
-  else text = [lines[loc.line - 1].slice(loc.col - 1), ...lines.slice(loc.line, loc.endLine - 1), lines[loc.endLine - 1]?.slice(0, loc.endCol - 1) ?? ''].join(' ');
-  return text.replace(/\s+/g, ' ').trim();
-}
+export { sliceLoc } from '../engine/source';
 
 export const BOOL_LABEL = (v: boolean) => (v ? 'ΑΛΗΘΗΣ' : 'ΨΕΥΔΗΣ');
 export const typeLabel = (t: StaticType) => TYPE_LABEL[t];

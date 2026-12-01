@@ -302,6 +302,91 @@ for (const [label, opts] of [
     await waitState(page, 'idle');
     assert((await output(page)).endsWith('3'), await output(page));
   });
+
+  // ---------- v0.3: διάγραμμα ροής ----------
+  const FCODE = 'ΠΡΟΓΡΑΜΜΑ Τ\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: χ, σ\nΑΡΧΗ\n  σ ← 0\n  χ ← 0\n  ΟΣΟ χ < 3 ΕΠΑΝΑΛΑΒΕ\n    χ ← χ + 1\n    σ ← σ + Δ(χ)\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ σ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ\nΣΥΝΑΡΤΗΣΗ Δ(ν): ΑΚΕΡΑΙΑ\nΜΕΤΑΒΛΗΤΕΣ\n  ΑΚΕΡΑΙΕΣ: ν\nΑΡΧΗ\n  Δ ← ν * 2\nΤΕΛΟΣ_ΣΥΝΑΡΤΗΣΗΣ';
+  const activeFc = (p) => p.evaluate(() => { const g = document.querySelector('#dock .fn.is-active'); return g ? { id: g.dataset.id, line: Number(g.dataset.line) } : null; });
+  await check('v0.3: το διάγραμμα δημιουργείται μόνο όταν ζητηθεί και περιέχει τους σωστούς κόμβους', async () => {
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ variables: false, input: false, debugbar: false, flowchart: false }));
+    await setCode(page, FCODE);
+    assert(await page.isHidden('#dock'), 'το dock έπρεπε να είναι κρυφό');
+    assert((await page.locator('.flow-svg').count()) === 0, 'δεν έπρεπε να υπάρχει SVG');
+    await page.click('#btn-tools'); await page.check('#tg-flowchart'); await page.keyboard.press('Escape');
+    await page.waitForSelector('#dock .flow-svg .fn');
+    const info = await page.evaluate(() => ({ kinds: [...document.querySelectorAll('#dock .fn')].map((g) => g.getAttribute('class').split(' ')[1]), texts: [...document.querySelectorAll('#dock .fn .ft')].map((t) => t.textContent) }));
+    assert(info.kinds.filter((k) => k === 'fn-decision').length === 1, JSON.stringify(info.kinds));
+    assert(info.texts.includes('χ < 3') && info.texts.includes('σ ← σ + Δ(χ)'), JSON.stringify(info.texts));
+    assert((await page.textContent('#dock .fl')).length > 0, 'λείπουν ετικέτες ΝΑΙ/ΟΧΙ');
+    assert((await page.locator('.fc-flow option').count()) === 2, 'λείπει το διάγραμμα του υποπρογράμματος');
+  });
+  await check('v0.3: συγχρονισμός με την εκτέλεση — ενεργός κόμβος ανά βήμα, σε υποπρόγραμμα αλλάζει διάγραμμα', async () => {
+    await page.click('#btn-step'); await waitState(page, 'paused');
+    let a = await activeFc(page);
+    assert(a && a.line === 5, JSON.stringify(a));
+    await page.click('#db-step'); await waitState(page, 'paused');
+    await page.click('#db-step'); await waitState(page, 'paused');
+    a = await activeFc(page);
+    assert(a && a.line === 7, 'ο έλεγχος ΟΣΟ: ' + JSON.stringify(a));
+    await page.evaluate(() => window.AEPPInterpreter.setBreakpoints([17]));
+    await page.click('#db-resume'); await waitState(page, 'paused');
+    a = await activeFc(page);
+    assert(a && a.line === 17, 'μέσα στη συνάρτηση: ' + JSON.stringify(a));
+    assert((await page.inputValue('.fc-flow')) === '1', 'δεν άλλαξε το διάγραμμα στη συνάρτηση');
+    await page.evaluate(() => window.AEPPInterpreter.setBreakpoints([]));
+    await page.click('#db-resume'); await waitState(page, 'idle');
+    assert((await activeFc(page)) === null, 'η επισήμανση έπρεπε να καθαρίσει');
+    assert((await output(page)).endsWith('12'), await output(page));
+  });
+  await check('v0.3: κλικ σε κόμβο μεταβαίνει στη γραμμή του κώδικα', async () => {
+    await page.selectOption('.fc-flow', '0');
+    const pt = await page.evaluate(() => { const g = [...document.querySelectorAll('#dock .fn')].find((x) => x.dataset.line === '8'); const r = g.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    await page.mouse.click(pt.x, pt.y);
+    const line = await page.evaluate(() => { const v = window.aepp.editor.view; return v.state.doc.lineAt(v.state.selection.main.head).number; });
+    assert(line === 8, `γραμμή ${line}`);
+  });
+  await check('v0.3: ζουμ, προσαρμογή και μετακίνηση', async () => {
+    const tf = () => page.evaluate(() => document.querySelector('#dock .flow-svg').style.transform);
+    await page.click('[data-fc=fit]'); const t0 = await tf();
+    await page.click('[data-fc=in]'); const t1 = await tf();
+    assert(t0 !== t1, 'το ζουμ δεν άλλαξε');
+    const box = await page.locator('.fc-view').boundingBox();
+    await page.mouse.move(box.x + 50, box.y + 50); await page.mouse.down(); await page.mouse.move(box.x + 120, box.y + 90, { steps: 4 }); await page.mouse.up();
+    assert((await tf()) !== t1, 'η μετακίνηση δεν άλλαξε τίποτα');
+    await page.click('[data-fc=fit]');
+  });
+  await check('v0.3: εξαγωγή SVG και PNG, εκτύπωση PDF', async () => {
+    const [d1] = await Promise.all([page.waitForEvent('download'), page.click('[data-fc=svg]')]);
+    const path1 = await d1.path();
+    const svg = (await import('node:fs')).readFileSync(path1, 'utf8');
+    assert(svg.startsWith('<?xml') && svg.includes('<svg') && svg.includes('χ &lt; 3'), 'SVG');
+    assert(svg.includes('ΝΑΙ') && svg.includes('ΟΧΙ') && svg.includes('fill="#ffffff"'), 'περιεχόμενο SVG');
+    assert(d1.suggestedFilename().endsWith('.svg'), d1.suggestedFilename());
+    const [d2] = await Promise.all([page.waitForEvent('download'), page.click('[data-fc=png]')]);
+    const png = (await import('node:fs')).readFileSync(await d2.path());
+    assert(png.slice(1, 4).toString() === 'PNG' && png.length > 2000, 'PNG');
+    const [pop] = await Promise.all([page.context().waitForEvent('page'), page.click('[data-fc=pdf]')]);
+    await pop.waitForLoadState();
+    assert((await pop.locator('svg').count()) === 2, 'η εκτύπωση περιέχει όλα τα διαγράμματα');
+    await pop.close();
+  });
+  await check('v0.3: διάγραμμα σε κώδικα με σφάλμα → σαφές μήνυμα, χωρίς λάθος διάγραμμα', async () => {
+    await setCode(page, 'ΑΝ χ > 1\nΓΡΑΨΕ χ\nΤΕΛΟΣ_ΑΝ');
+    await page.waitForFunction(() => document.querySelector('#dock .panel-empty')?.textContent.includes('χωρίς σφάλματα'), null, { timeout: 5000 });
+    assert((await page.locator('#dock .flow-svg').count()) === 0, 'δεν έπρεπε να υπάρχει διάγραμμα');
+    await setCode(page, FCODE);
+    await page.waitForSelector('#dock .flow-svg');
+  });
+  await check('v0.3: ο φιλοξενών μπορεί να απενεργοποιήσει εργαλεία (δεν εμφανίζονται ποτέ μόνα τους)', async () => {
+    await page.evaluate(() => window.AEPPInterpreter.setAllowedTools(['variables']));
+    assert(await page.isHidden('#dock'), 'το dock έπρεπε να κρυφτεί');
+    await page.click('#btn-tools');
+    assert(await page.isDisabled('#tg-flowchart'), 'το checkbox έπρεπε να είναι απενεργό');
+    await page.keyboard.press('Escape');
+    assert(await page.isHidden('#btn-step'), 'το κουμπί βηματικής εκτέλεσης έπρεπε να κρυφτεί');
+    await page.evaluate(() => window.AEPPInterpreter.setAllowedTools(null));
+    assert(await page.isVisible('#dock'), 'το πάνελ έπρεπε να επανέλθει (οι προτιμήσεις του χρήστη διατηρήθηκαν)');
+    await page.evaluate(() => window.AEPPInterpreter.setPanels({ flowchart: false }));
+  });
   if (shots) await page.screenshot({ path: join(shots, '1280-dark-panels.png') });
   await ctx.close();
 }
