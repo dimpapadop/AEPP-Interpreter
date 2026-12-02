@@ -54,8 +54,11 @@
         "catalog_view": "studio_grade_b_exercises",
         "sources_view": "studio_grade_b_sources",
         "legacy_mode_note": "mode read_only_preview retained for older teacher clients; operational_enabled is authoritative in v0.5.0",
+        "taxonomy_version": 1,
         "unit_filter_mode": "candidate_inferred",
+        "taxonomy_registry": "AEPP_STUDIO_FILTERS.specification.grade_taxonomies.GEL2",
         "operational_enabled": true,
+        "taxonomy_metadata_key": "b_taxonomy_v1",
         "curriculum_scope_field": "curriculum_status_2026_27",
         "historical_scope_values": [
           "historical_out_of_scope"
@@ -117,6 +120,35 @@
       "legacy_compatibility": "Keep v0.4.3a teacher UI and existing student release unchanged until both pass regression; old URLs continue default G; do not activate B classes in unscoped legacy UI."
     },
     "cross_thread": {
+      "github": {
+        "branch": "studio-unified",
+        "commit": "4574d2d87b8dbdd14f9cc01e5c2b50c4422c707f",
+        "student": "studio/student.html",
+        "teacher": "studio/teacher.html",
+        "verified": "Branch head, paths, package.json version; local JavaScript syntax check; real build/browser and live school login still pending",
+        "repository": "https://github.com/dimpapadop/AEPP-Interpreter",
+        "visibility": "public_sanitized_source_no_school_config_or_student_data",
+        "master_rules": "docs/studio/MASTER_RULES.md",
+        "known_pending": [
+          "question_forms registry has 7 but current HTML uses 5 hardcoded options",
+          "difficulty options still static; migrate to dynamic registry preserving prior classifications",
+          "verify 0.5.2 build and same-origin API, microphone and shared-lab storage isolation"
+        ],
+        "required_read": "Read GitHub AGENTS.md and master rules plus live specification/progress of all four school protocols before any work. GitHub stores source and dated snapshots; Supabase remains authoritative for live taxonomy and progress.",
+        "release_status": "integration_candidate_not_deployed",
+        "snapshot_counts": {
+          "tags": 755,
+          "groups": 51,
+          "members": 628,
+          "criteria": 10,
+          "protocols": 4
+        },
+        "agent_instructions": "AGENTS.md",
+        "protocol_snapshots": "docs/studio/protocols/",
+        "dictionary_snapshot": "docs/studio/dictionary.json",
+        "studio_base_version": "0.5.0",
+        "interpreter_source_version": "0.5.2"
+      },
       "workflow": "Πριν από οποιαδήποτε αλλαγή ανάκτησε specification και progress. Μετά από κάθε επιτυχή εργασία ενημέρωσε progress με έκδοση, SQL ελέγχους, αλλαγές, εκκρεμότητες και rollback. Μην επαναλαμβάνεις πιστοποιημένες εργασίες χωρίς λόγο. Μη δηλώνεις ολοκλήρωση χωρίς αποδεικτικό.",
       "mandatory_read": [
         "AEPP_ARCHITECTURE",

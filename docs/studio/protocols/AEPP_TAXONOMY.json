@@ -893,6 +893,14 @@
       "Do not automatically classify all programs as sequence, selection or loops merely because syntax or generic terms occur; tag meaningful techniques only."
     ],
     "dictionary_state": "seeded_and_structurally_verified",
+    "grade_b_taxonomy": {
+      "version": 1,
+      "registry": "AEPP_STUDIO_FILTERS.specification.grade_taxonomies.GEL2",
+      "metadata_key": "b_taxonomy_v1",
+      "approved_units": 4,
+      "grade_isolated": true,
+      "approved_techniques": 33
+    },
     "loop_filter_rule": {
       "codes": [
         "known_count",

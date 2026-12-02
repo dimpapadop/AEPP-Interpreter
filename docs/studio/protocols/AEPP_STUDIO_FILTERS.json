@@ -85,6 +85,299 @@
     "hidden_criteria": [
       "type"
     ],
+    "grade_taxonomies": {
+      "GEL2": {
+        "grade": "GEL2",
+        "units": [
+          {
+            "id": -2000,
+            "code": "gel2_general",
+            "title": "Θεωρητικές – Γενικά",
+            "sort_order": 1,
+            "techniques": [
+              {
+                "id": -2001,
+                "code": "gel2_general_01",
+                "title": "Πρόβλημα – Κατανόηση και ανάλυση",
+                "sort_order": 1,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2002,
+                "code": "gel2_general_02",
+                "title": "Αλγόριθμος – Χαρακτηριστικά και κριτήρια",
+                "sort_order": 2,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2003,
+                "code": "gel2_general_03",
+                "title": "Αναπαράσταση αλγορίθμων",
+                "sort_order": 3,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2004,
+                "code": "gel2_general_04",
+                "title": "Μεταβλητές, σταθερές και τύποι δεδομένων",
+                "sort_order": 4,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2005,
+                "code": "gel2_general_05",
+                "title": "Αριθμητικοί, σχεσιακοί και λογικοί τελεστές",
+                "sort_order": 5,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2006,
+                "code": "gel2_general_06",
+                "title": "Προγραμματισμός – Γλώσσες προγραμματισμού",
+                "sort_order": 6,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2007,
+                "code": "gel2_general_07",
+                "title": "Λάθη – Εκσφαλμάτωση",
+                "sort_order": 7,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2008,
+                "code": "gel2_general_08",
+                "title": "Λειτουργικά συστήματα",
+                "sort_order": 8,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2009,
+                "code": "gel2_general_09",
+                "title": "Πληροφοριακά συστήματα",
+                "sort_order": 9,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2010,
+                "code": "gel2_general_10",
+                "title": "Δίκτυα υπολογιστών",
+                "sort_order": 10,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2011,
+                "code": "gel2_general_11",
+                "title": "Τεχνητή νοημοσύνη",
+                "sort_order": 11,
+                "criterion_code": "technique"
+              }
+            ],
+            "criterion_code": "unit"
+          },
+          {
+            "id": -2100,
+            "code": "gel2_sequence",
+            "title": "Δομή ακολουθίας",
+            "sort_order": 2,
+            "techniques": [
+              {
+                "id": -2101,
+                "code": "gel2_sequence_01",
+                "title": "Εντολές εκχώρησης, εισόδου και εξόδου",
+                "sort_order": 1,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2102,
+                "code": "gel2_sequence_02",
+                "title": "Αριθμητικές εκφράσεις – Προτεραιότητα πράξεων",
+                "sort_order": 2,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2103,
+                "code": "gel2_sequence_03",
+                "title": "Απλοί και σύνθετοι υπολογισμοί",
+                "sort_order": 3,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2104,
+                "code": "gel2_sequence_04",
+                "title": "Ποσοστά – Εκπτώσεις – Προσαυξήσεις",
+                "sort_order": 4,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2105,
+                "code": "gel2_sequence_05",
+                "title": "Μετατροπές μονάδων",
+                "sort_order": 5,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2106,
+                "code": "gel2_sequence_06",
+                "title": "DIV – MOD",
+                "sort_order": 6,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2107,
+                "code": "gel2_sequence_07",
+                "title": "Αντιμετάθεση τιμών μεταβλητών",
+                "sort_order": 7,
+                "criterion_code": "technique"
+              }
+            ],
+            "criterion_code": "unit"
+          },
+          {
+            "id": -2200,
+            "code": "gel2_selection",
+            "title": "Δομή επιλογής",
+            "sort_order": 3,
+            "techniques": [
+              {
+                "id": -2201,
+                "code": "gel2_selection_01",
+                "title": "Απλή επιλογή",
+                "sort_order": 1,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2202,
+                "code": "gel2_selection_02",
+                "title": "Σύνθετη επιλογή",
+                "sort_order": 2,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2203,
+                "code": "gel2_selection_03",
+                "title": "Πολλαπλή επιλογή",
+                "sort_order": 3,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2204,
+                "code": "gel2_selection_04",
+                "title": "Εμφωλευμένη επιλογή",
+                "sort_order": 4,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2205,
+                "code": "gel2_selection_05",
+                "title": "Σύνθετες συνθήκες – Λογικοί τελεστές",
+                "sort_order": 5,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2206,
+                "code": "gel2_selection_06",
+                "title": "Κλιμακωτή χρέωση",
+                "sort_order": 6,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2207,
+                "code": "gel2_selection_07",
+                "title": "Μετατροπές δομών επιλογής",
+                "sort_order": 7,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2208,
+                "code": "gel2_selection_08",
+                "title": "DIV – MOD με επιλογή",
+                "sort_order": 8,
+                "criterion_code": "technique"
+              }
+            ],
+            "criterion_code": "unit"
+          },
+          {
+            "id": -2300,
+            "code": "gel2_loops",
+            "title": "Δομή επανάληψης",
+            "sort_order": 4,
+            "techniques": [
+              {
+                "id": -2301,
+                "code": "gel2_loops_01",
+                "title": "Γνωστό πλήθος επαναλήψεων",
+                "sort_order": 1,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2302,
+                "code": "gel2_loops_02",
+                "title": "Άγνωστο πλήθος επαναλήψεων",
+                "sort_order": 2,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2303,
+                "code": "gel2_loops_03",
+                "title": "Μετρητές και αθροιστές (ποσοστά, μέσος όρος)",
+                "sort_order": 3,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2304,
+                "code": "gel2_loops_04",
+                "title": "Ελάχιστα και μέγιστα",
+                "sort_order": 4,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2305,
+                "code": "gel2_loops_05",
+                "title": "Μετατροπές δομών επανάληψης",
+                "sort_order": 5,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2306,
+                "code": "gel2_loops_06",
+                "title": "Έλεγχος εγκυρότητας",
+                "sort_order": 6,
+                "criterion_code": "technique"
+              },
+              {
+                "id": -2307,
+                "code": "gel2_loops_07",
+                "title": "Εμφωλευμένες επαναλήψεις",
+                "sort_order": 7,
+                "criterion_code": "technique"
+              }
+            ],
+            "criterion_code": "unit"
+          }
+        ],
+        "status": "approved",
+        "storage": "exercises.metadata.b_taxonomy_v1",
+        "version": 1,
+        "matching": "primary_unit_and_direct_technique",
+        "unit_order": "sort_order",
+        "approved_on": "2026-12-02",
+        "empty_options": "show_all_approved",
+        "review_policy": "Candidate individual prompt review; graphics/partial original needs separate QC; never force labels; preserve old links; exclude historical programmatic arrays from current scalar units.",
+        "technique_order": "sort_order",
+        "horizontal_filters": {
+          "difficulty": "AEPP_TAXONOMY.specification.difficulty_rubric",
+          "presentation": "AEPP_STUDIO_FILTERS.specification.exercise_presentation",
+          "question_forms": "AEPP_STUDIO_FILTERS.specification.question_forms",
+          "practice_extra_kinds": [
+            "exam_question"
+          ],
+          "assignment_status_independent": true
+        },
+        "legacy_compatibility": "Old teacher keeps legacy tags; new teacher uses grade-specific registry and metadata only for unit/technique. No changes to GEL3 tags or global dictionary."
+      }
+    },
     "managed_unit_scope": "unit and selected technique are mandatory; remaining filters retain existing behavior",
     "unconfigured_units": "preserve_legacy_inferred_behavior",
     "exercise_presentation": {
