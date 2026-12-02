@@ -103,3 +103,6 @@ studio_source_filters και studio_source_filter_members, σειρά sort_order
 
 ## 9. Εγκεκριμένο μητρώο Β΄ (2/12/2026)
 Ισχύει το [GEL2_TAXONOMY.md](GEL2_TAXONOMY.md) και το ζωντανό μητρώο `AEPP_STUDIO_FILTERS.specification.grade_taxonomies.GEL2`. Teacher 0.5.1: 4 ενότητες / 33 τεχνικές δυναμικά, οριζόντια φίλτρα Β΄, χωρίς τροποποίηση Γ΄. Το νέο μητρώο υπερισχύει της παλαιότερης candidate_inferred προβολής για Β΄ μόνο στον νέο Teacher. Η πλήρης οπτική πιστοποίηση και η πραγματική δοκιμή server παραμένουν εκκρεμείς.
+
+## 10. Γ΄ — επίσημα βιβλία και πολλαπλές αντιστοιχίσεις (2/12/2026)
+Ισχύει το [GEL3_BOOK_MAPPING.md](GEL3_BOOK_MAPPING.md). Teacher 0.5.2 διαβάζει δυναμικά taxonomy_book_sections και studio_book_section_facets, με φυσική αριθμητική σειρά και ρητή ιεραρχία. Πηγή, παράγραφος και τεχνική ανεξάρτητες· διατηρούνται οι παλιές ετικέτες. Πλήρης κάλυψη Β1 δεν ισοδυναμεί με πλήρη ατομική πιστοποίηση. Ελέγχετε πάντα το live progress.
